@@ -1,0 +1,111 @@
+#include "render.h"
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+namespace bfs {
+Surface snapshot(const Project &project, const Body &body) {
+  Surface s{body.points, body.skin, {}};
+  for (auto &bone : project.bones)
+    s.colors.emplace_back(bone.color);
+  return s;
+}
+namespace {
+float dot(Vec a, Vec b) { return Vec::dotProduct(a, b); }
+QRgb shade(QColor base, Vec n, float power) {
+  static const Vec key = Vec(-.5, .82, .72).normalized(),
+                   half = (key + Vec(0, 0, 1)).normalized();
+  float diffuse =
+      .32f + power * (.74f * std::max(0.f, dot(key, n)) + .12f * (1 + n.y()));
+  float shine = power * (.25f * std::pow(std::max(0.f, dot(n, half)), 32.f) +
+                         .16f * std::pow(1 - std::abs(n.z()), 3.f));
+  auto channel = [&](int x) {
+    return std::clamp(qRound(x * diffuse + 255 * shine), 0, 255);
+  };
+  return qRgb(channel(base.red()), channel(base.green()), channel(base.blue()));
+}
+float edge(Vec a, Vec b, float x, float y) {
+  return (b.x() - a.x()) * (y - a.y()) - (b.y() - a.y()) * (x - a.x());
+}
+} // namespace
+QImage render(const Surface &s, const Camera &c) {
+  if (s.faces.empty() || c.width < 1 || c.height < 1 || c.width > 2048 ||
+      c.height > 2048)
+    return {};
+  int w = c.width * 2, h = c.height * 2;
+  QImage img(w, h, QImage::Format_ARGB32_Premultiplied);
+  if (img.isNull())
+    return {};
+  img.fill(c.background);
+  std::vector<float> depth(w * h, -INFINITY);
+  auto pos = s.points;
+  auto rotation = QQuaternion::fromEulerAngles(c.pitch, -c.yaw, 0);
+  Vec low = rotation * pos.front(), high = low;
+  for (auto &p : pos) {
+    p = rotation * p;
+    for (int k = 0; k < 3; k++) {
+      low[k] = std::min(low[k], p[k]);
+      high[k] = std::max(high[k], p[k]);
+    }
+  }
+  Vec center = (low + high) * .5f;
+  float focal = .5f * h / std::tan(c.fov * std::numbers::pi_v<float> / 360);
+  float span = .00001f, distance = 0;
+  // Fit all vertices before projection. The near plane remains in front of the
+  // closest vertex.
+  for (auto &p : pos) {
+    p -= center;
+    float extent = std::max(std::abs(p.x()) / w, std::abs(p.y()) / h) / .43f;
+    span = std::max(span, extent);
+    distance = std::max(distance, p.z() + focal * extent);
+  }
+  distance += std::max(.01f, (high - low).length() * .06f);
+  std::vector<Vec> normals(pos.size());
+  for (auto f : s.faces) {
+    Vec n = Vec::crossProduct(pos[f.b] - pos[f.a], pos[f.c] - pos[f.a]);
+    for (int i : {f.a, f.b, f.c})
+      normals[i] += n;
+  }
+  for (auto &n : normals)
+    n.normalize();
+  for (auto &p : pos) {
+    float inv = 1 / (distance - p.z());
+    float scale = c.perspective ? focal * inv : 1 / span;
+    p = Vec(w * .5f + p.x() * scale, h * .5f - p.y() * scale,
+            c.perspective ? inv : p.z());
+  }
+  for (auto f : s.faces) {
+    Vec a = pos[f.a], b = pos[f.b], d = pos[f.c];
+    float area = edge(a, b, d.x(), d.y());
+    if (std::abs(area) < 1e-6f)
+      continue;
+    int xmin = std::max(0, int(std::min({a.x(), b.x(), d.x()}))),
+        xmax = std::min(w - 1, int(std::max({a.x(), b.x(), d.x()})));
+    int ymin = std::max(0, int(std::min({a.y(), b.y(), d.y()}))),
+        ymax = std::min(h - 1, int(std::max({a.y(), b.y(), d.y()})));
+    for (int y = ymin; y <= ymax; y++) {
+      auto row = reinterpret_cast<QRgb *>(img.scanLine(y));
+      for (int x = xmin; x <= xmax; x++) {
+        float u = edge(b, d, x + .5f, y + .5f) / area,
+              v = edge(d, a, x + .5f, y + .5f) / area, t = 1 - u - v;
+        if (std::min({u, v, t}) < -.00001f)
+          continue;
+        float z = u * a.z() + v * b.z() + t * d.z();
+        float &prev = depth[y * w + x];
+        if (z <= prev)
+          continue;
+        prev = z;
+        if (c.perspective) {
+          u *= a.z();
+          v *= b.z();
+          t *= d.z();
+        }
+        Vec normal = (normals[f.a] * u + normals[f.b] * v + normals[f.c] * t)
+                         .normalized();
+        row[x] = shade(s.colors[f.bone], normal, c.light * .01f);
+      }
+    }
+  }
+  return img.scaled(c.width, c.height, Qt::IgnoreAspectRatio,
+                    Qt::SmoothTransformation);
+}
+} // namespace bfs

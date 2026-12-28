@@ -60,3 +60,21 @@ with tempfile.TemporaryDirectory() as folder:
                          dict(op='load',file='arm.bfs')])
     assert loaded[1]['revision']==2 and loaded[1]['result']==state
     assert loaded[2]['result']['bounds']==state['bounds']
+
+with tempfile.TemporaryDirectory() as folder:
+    rows = batch(folder, [
+        dict(op='create', model=model),
+        dict(op='render', file='a.png', options=dict(width=321,height=256)),
+        dict(op='render', file='bad.png', options=dict(width=2049)),
+        dict(op='render', file='bad.obj'),
+        dict(op='render', file='a.png'),
+        dict(op='inspect'),
+        apply(('lower', {'bendDeg': 0})),
+        dict(op='render', file='b.png', options=dict(width=321,height=256)),
+    ])
+    assert rows[1]['ok'] and rows[1]['revision']==1
+    assert [r['error']['code'] for r in rows[2:5]]==['RANGE','FILE','EXISTS']
+    assert rows[5]['result']['model']==model and rows[5]['revision']==1
+    a=(Path(folder)/'a.png').read_bytes()
+    assert a.startswith(b'\x89PNG') and a[16:24]==bytes.fromhex('0000014100000100')
+    assert rows[-1]['revision']==2 and a!=(Path(folder)/'b.png').read_bytes()

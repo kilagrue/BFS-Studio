@@ -1,4 +1,4 @@
-# BFS 0.4 · AI 建模接口 v1
+# BFS 0.5 · AI 建模接口 v1
 
 bfs-cli 是供宿主调用的本地工具。无需显示器、模型密钥或网络。宿主将 AI 生成的参数按 request.schema.json 校验后，送入常驻进程的标准输入。每行一个 UTF-8 JSON 对象，每行返回一个 JSON 结果并刷新。最大请求 262144 字节。examples/ai-create.json 为易读格式，传入前需压缩成一行。
 
@@ -11,7 +11,7 @@ mkdir run && cd run
 cat replies.jsonl
 ```
 
-应得到六条成功响应以及 arm.bfs4、arm.obj、arm.bfs。包内 demo 目录提供参考结果。每条响应都要检查 ok，进程退出码不代表业务成功。
+应得到六条成功响应以及 arm.bfs4、arm.obj、arm.bfs。包内 demo 目录提供渲染参考图。每条响应都要检查 ok，进程退出码不代表业务成功。
 
 ## 源码构建
 需要 C++20、CMake 3.20+、Qt 6.4+ Core 和 Gui 开发库。Python 3 用于协议集成测试。可选 -DBFS_EDITOR=ON 同时构建 0.3 桌面编辑器，需要 Qt Widgets。
@@ -39,4 +39,24 @@ ctest --test-dir build --output-on-failure
 启动进程时由宿主指定专用工作目录。文件名主体仅允许英文字母、数字、下划线和短横线，最长 80 字符。写入请用新文件名。进程退出、create 或 load 会丢弃未保存状态。
 
 ## 建模约束
-单根树，最多 64 根骨，父骨可写在子骨之后。三层对象共用唯一 ID 空间。每骨恰好一肉，每肉恰好一皮。length 和 radius 使用场景单位，分别为 1–6 和 0.2–1.2，程序强制步长 0.1。初始方向为局部 +X，bendDeg 绕 Z，yawDeg 绕 Y，整数度 ±180。刚度和阻尼为 0–100 整数。皮色为 #RRGGBB。连接受限时保留独立封口，仍可能互穿。Schema 校验结构，跨对象关系、步长和修改后的完整模型由程序校验。当前为静态建模接口，尚无渲染或模拟步进命令。
+单根树，最多 64 根骨，父骨可写在子骨之后。三层对象共用唯一 ID 空间。每骨恰好一肉，每肉恰好一皮。length 和 radius 使用场景单位，分别为 1–6 和 0.2–1.2，程序强制步长 0.1。初始方向为局部 +X，bendDeg 绕 Z，yawDeg 绕 Y，整数度 ±180。刚度和阻尼为 0–100 整数。皮色为 #RRGGBB。连接受限时保留独立封口，仍可能互穿。Schema 校验结构，跨对象关系、步长和修改后的完整模型由程序校验。支持静态模型渲染，尚无模拟步进命令。
+
+## render · 静态 PNG
+在创建或载入模型后发送一条请求。也可在全新目录中执行 ../bfs-cli < ../examples/render.jsonl 一次生成四个视角。
+
+```json
+{"apiVersion":1,"requestId":"shot1","op":"render","file":"shot.png","options":{"view":"perspective","width":960,"height":720,"yaw":30,"pitch":20,"light":100,"background":"transparent"}}
+```
+
+file 必须为未使用的 .png 本地文件名。options 可省略。返回 result.file 和 result.bytes，不改变 revision。宿主按文件名读取图片后可将其传给视觉模型，再发送 apply 和带新文件名及请求 ID 的 render。
+
+|设置|范围与默认值|
+|---|---|
+|width、height|各 32–2048 像素，默认 960 × 720|
+|view|front 默认正视、side 侧视、top 顶视均为正交。perspective 为透视|
+|yaw、pitch|覆盖视角预设，分别为 −180 至 180、−90 至 90 度。正、侧、顶、透视预设依次为 (0,0)、(90,0)、(0,90)、(30,20)|
+|fov|透视垂直视场角 15–100 度，默认 40|
+|light|主光强度 0–200，默认 100。保留环境光|
+|background|默认 transparent 或 #RRGGBB|
+
+数值选项均为整数。CPU 渲染器只显示皮肤，按当前模型自动取景，相机距离保证全部顶点在相机前方。模型变动后构图可能变化。使用深度缓冲、平滑法线和每像素四个采样点。当前无自由相机位置、投影阴影、纹理或透明材质。

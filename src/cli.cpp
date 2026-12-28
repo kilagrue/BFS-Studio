@@ -1,4 +1,6 @@
 #include "model.h"
+#include "render.h"
+#include <QBuffer>
 #include <QColor>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -15,8 +17,9 @@ using A = QJsonArray;
 using S = QString;
 using J = QJsonValue;
 const QStringList layers = {"bones", "flesh", "skins"};
-const QStringList operations = {"capabilities", "validate", "create", "inspect",
-                                "apply",        "save",     "load",   "export"};
+const QStringList operations = {"capabilities", "validate", "create",
+                                "inspect",      "apply",    "save",
+                                "load",         "export",   "render"};
 [[noreturn]] void fail(S code, S path, S message) {
   throw O{{"code", code}, {"path", path}, {"message", message}};
 }
@@ -230,15 +233,18 @@ O describe(const Compiled &c) {
 }
 S filename(J value, S op) {
   S name = value.toString();
-  static QRegularExpression safe("\\A[A-Za-z0-9_-]{1,80}\\.(bfs|bfs4|obj)\\z");
+  static QRegularExpression safe(
+      "\\A[A-Za-z0-9_-]{1,80}\\.(bfs|bfs4|obj|png)\\z");
   QFileInfo info(name);
   if (!safe.match(name).hasMatch() || info.isSymLink() ||
       (info.exists() && !info.isFile()) ||
+      ((op == "render") != name.endsWith(".png")) ||
       (op == "load" && name.endsWith(".obj")) ||
       (op == "save" && !name.endsWith(".bfs4")) ||
       (op == "export" && name.endsWith(".bfs4")))
     fail("FILE", "/file",
-         "Local basename only: load .bfs/.bfs4, save .bfs4, export .obj/.bfs");
+         "Local basename only: load .bfs/.bfs4, save .bfs4, export .obj/.bfs, "
+         "render .png");
   return name;
 }
 class Session {
@@ -259,17 +265,26 @@ class Session {
       keys << "expectedRevision" << "changes";
     if (op == "save" || op == "load" || op == "export")
       keys << "file";
+    if (op == "render") {
+      keys << "file";
+      if (req.contains("options"))
+        keys << "options";
+    }
     fields(req, "", keys);
     if (op == "capabilities")
-      return {{"operations", A::fromStringList(operations)},
-              {"maxBones", 64},
-              {"maxChanges", 256},
-              {"attachment", "one flesh per bone, one skin per flesh"},
-              {"length", A{1, 6, .1}},
-              {"radius", A{.2, 1.2, .1}},
-              {"anglesDeg", A{-180, 180, 1}},
-              {"material", A{0, 100, 1}},
-              {"units", "scene units, degrees"}};
+      return {
+          {"operations", A::fromStringList(operations)},
+          {"maxBones", 64},
+          {"render", O{{"format", "PNG"},
+                       {"size", A{32, 2048}},
+                       {"views", A{"front", "side", "top", "perspective"}}}},
+          {"maxChanges", 256},
+          {"attachment", "one flesh per bone, one skin per flesh"},
+          {"length", A{1, 6, .1}},
+          {"radius", A{.2, 1.2, .1}},
+          {"anglesDeg", A{-180, 180, 1}},
+          {"material", A{0, 100, 1}},
+          {"units", "scene units, degrees"}};
     if (op == "create" || op == "validate" || op == "apply" || op == "load") {
       O candidate = req["model"].toObject();
       int next = revision + 1;
@@ -318,7 +333,52 @@ class Session {
     }
     S name = filename(req["file"], op);
     QByteArray data;
-    if (op == "save")
+    if (op == "render") {
+      if (req.contains("options") && !req["options"].isObject())
+        fail("TYPE", "/options", "Expected object");
+      O opts = req["options"].toObject();
+      fields(opts, "/options",
+             {"width", "height", "view", "yaw", "pitch", "fov", "light",
+              "background"},
+             false);
+      auto get = [&](S key, int def, int lo, int hi) {
+        return opts.contains(key) ? number(opts[key], "/options/" + key, lo, hi)
+                                  : def;
+      };
+      Camera camera;
+      camera.width = get("width", 960, 32, 2048);
+      camera.height = get("height", 720, 32, 2048);
+      S view = opts.contains("view") ? opts["view"].toString() : "front";
+      if (!QStringList{"front", "side", "top", "perspective"}.contains(view))
+        fail("VIEW", "/options/view",
+             "Expected front, side, top or perspective");
+      camera.perspective = view == "perspective";
+      camera.yaw = get("yaw",
+                       camera.perspective ? 30
+                       : view == "side"   ? 90
+                                          : 0,
+                       -180, 180);
+      camera.pitch = get("pitch",
+                         camera.perspective ? 20
+                         : view == "top"    ? 90
+                                            : 0,
+                         -90, 90);
+      camera.fov = get("fov", 40, 15, 100);
+      camera.light = get("light", 100, 0, 200);
+      if (opts.contains("background") && opts["background"] != "transparent") {
+        auto bg = opts["background"].toString();
+        if (bg.size() != 7 || !bg.startsWith('#') || !QColor(bg).isValid())
+          fail("COLOR", "/options/background",
+               "Expected transparent or #RRGGBB");
+        camera.background = QColor(bg);
+      }
+      Body body;
+      body.build(c.project);
+      QBuffer buffer(&data);
+      buffer.open(QIODevice::WriteOnly);
+      if (!render(snapshot(c.project, body), camera).save(&buffer, "PNG"))
+        fail("PNG", "/file", "Image encoding failed");
+    } else if (op == "save")
       data =
           QJsonDocument(
               O{{"format", "BFS4"}, {"revision", revision}, {"model", model}})

@@ -68,3 +68,6 @@ profile 是沿骨长 25%、37.5%、50%、62.5%、75% 五个位置的半径百分
 ```json
 {"apiVersion":1,"requestId":"shape1","op":"apply","expectedRevision":2,"changes":[{"id":"lowerVolume","set":{"profile":[100,100,130,100,100],"pins":4}}]}
 ```
+
+## 0.9
+见 [姿态、矩阵、探针和诊断](POSE.md)。

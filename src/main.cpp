@@ -53,6 +53,9 @@ public:
       return;
     b.length = std::clamp(qRound(local.length() * 10), 10, 60);
     local.normalize();
+    // Authoring a tip replaces this bone's relative pose with a new bind
+    // direction.
+    b.pose = QQuaternion();
     b.bend =
         qRound(qRadiansToDegrees(std::asin(std::clamp(local.y(), -1.f, 1.f))));
     b.twist = qRound(qRadiansToDegrees(std::atan2(-local.z(), local.x())));

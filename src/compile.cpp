@@ -1,4 +1,5 @@
 #include "compile.h"
+#include "pose.h"
 #include <QColor>
 #include <QRegularExpression>
 #include <QSet>
@@ -54,7 +55,10 @@ Compiled compileModel(O model) {
       ids.insert(id);
       paths[id] = path;
       if (layer == "bones") {
-        fields(o, path, {"id", "parent", "length", "bendDeg", "yawDeg"});
+        auto base = o;
+        base.remove("pose");
+        base.remove("offset");
+        fields(base, path, {"id", "parent", "length", "bendDeg", "yawDeg"});
         bones[id] = o;
         pending << id;
       } else {
@@ -125,6 +129,13 @@ Compiled compileModel(O model) {
            number(f["stiffness"], fp + "/stiffness", 0, 100),
            number(f["damping"], fp + "/damping", 0, 100), color});
       auto &added = out.project.bones.back();
+      if (b.contains("pose"))
+        added.pose = quaternion(b["pose"], path + "/pose");
+      if (b.contains("offset")) {
+        if (parent >= 0)
+          fail("ROOT", path + "/offset", "Translation is root only");
+        added.offset = vector3(b["offset"], path + "/offset");
+      }
       added.boneId = id;
       added.fleshId = fid;
       added.skinId = s["id"].toString();
@@ -166,6 +177,12 @@ O migrate(Project p) {
           {"length", b.length / 10.},
           {"bendDeg", b.bend},
           {"yawDeg", b.twist}});
+    auto joint = bones.last().toObject();
+    if (!b.pose.isIdentity())
+      joint["pose"] = xyzw(b.pose);
+    if (!b.offset.isNull())
+      joint["offset"] = xyz(b.offset);
+    bones[i] = joint;
     O f{{"id", b.fleshId},
         {"bone", b.boneId},
         {"radius", b.radius / 10.},
@@ -205,6 +222,8 @@ O patch(O model, A edits) {
         if (item["id"] != id)
           continue;
         auto allowed = item.keys();
+        if (layer == "bones")
+          allowed << "pose" << "offset";
         if (layer == "flesh")
           allowed << "profile" << "pins";
         fields(props, path + "/set", allowed, false);

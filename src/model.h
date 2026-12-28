@@ -13,6 +13,11 @@ struct Bone {
   QString boneId, fleshId, skinId;
   std::array<int, 5> profile{100, 100, 100, 100, 100};
   int pins = 0;
+  QQuaternion pose;
+  Vec offset;
+  QQuaternion local() const {
+    return (QQuaternion::fromEulerAngles(0, twist, bend) * pose).normalized();
+  }
 };
 struct Project {
   std::vector<Bone> bones{{}, {0, 26, 5, 38}};

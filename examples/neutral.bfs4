@@ -1,0 +1,412 @@
+{
+    "format": "BFS4",
+    "model": {
+        "bones": [
+            {
+                "bendDeg": 90,
+                "id": "pelvis",
+                "length": 1,
+                "parent": null,
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 0,
+                "id": "spine",
+                "length": 1.9,
+                "parent": "pelvis",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 0,
+                "id": "chest",
+                "length": 2.2,
+                "parent": "spine",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 0,
+                "id": "neck",
+                "length": 1,
+                "parent": "chest",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 0,
+                "id": "head",
+                "length": 2.1,
+                "parent": "neck",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -90,
+                "id": "clavicle_L",
+                "length": 1.6,
+                "parent": "chest",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -60,
+                "id": "upperArm_L",
+                "length": 2.8,
+                "parent": "clavicle_L",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -10,
+                "id": "forearm_L",
+                "length": 2.4,
+                "parent": "upperArm_L",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -5,
+                "id": "hand_L",
+                "length": 1.3,
+                "parent": "forearm_L",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -90,
+                "id": "hip_L",
+                "length": 1,
+                "parent": "pelvis",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -85,
+                "id": "thigh_L",
+                "length": 4.3,
+                "parent": "hip_L",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": -5,
+                "id": "shin_L",
+                "length": 4.1,
+                "parent": "thigh_L",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 0,
+                "id": "foot_L",
+                "length": 1.9,
+                "parent": "shin_L",
+                "yawDeg": -90
+            },
+            {
+                "bendDeg": 90,
+                "id": "clavicle_R",
+                "length": 1.6,
+                "parent": "chest",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 60,
+                "id": "upperArm_R",
+                "length": 2.8,
+                "parent": "clavicle_R",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 10,
+                "id": "forearm_R",
+                "length": 2.4,
+                "parent": "upperArm_R",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 5,
+                "id": "hand_R",
+                "length": 1.3,
+                "parent": "forearm_R",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 90,
+                "id": "hip_R",
+                "length": 1,
+                "parent": "pelvis",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 85,
+                "id": "thigh_R",
+                "length": 4.3,
+                "parent": "hip_R",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 5,
+                "id": "shin_R",
+                "length": 4.1,
+                "parent": "thigh_R",
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 0,
+                "id": "foot_R",
+                "length": 1.9,
+                "parent": "shin_R",
+                "yawDeg": -90
+            }
+        ],
+        "flesh": [
+            {
+                "bone": "pelvis",
+                "damping": 35,
+                "id": "pelvis_volume",
+                "radius": 1.1,
+                "stiffness": 65
+            },
+            {
+                "bone": "spine",
+                "damping": 35,
+                "id": "spine_volume",
+                "radius": 1,
+                "stiffness": 65
+            },
+            {
+                "bone": "chest",
+                "damping": 35,
+                "id": "chest_volume",
+                "radius": 1.2,
+                "stiffness": 65
+            },
+            {
+                "bone": "neck",
+                "damping": 35,
+                "id": "neck_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            },
+            {
+                "bone": "head",
+                "damping": 35,
+                "id": "head_volume",
+                "radius": 1,
+                "stiffness": 65
+            },
+            {
+                "bone": "clavicle_L",
+                "damping": 35,
+                "id": "clavicle_L_volume",
+                "radius": 0.6,
+                "stiffness": 65
+            },
+            {
+                "bone": "upperArm_L",
+                "damping": 35,
+                "id": "upperArm_L_volume",
+                "radius": 0.5,
+                "stiffness": 65
+            },
+            {
+                "bone": "forearm_L",
+                "damping": 35,
+                "id": "forearm_L_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            },
+            {
+                "bone": "hand_L",
+                "damping": 35,
+                "id": "hand_L_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            },
+            {
+                "bone": "hip_L",
+                "damping": 35,
+                "id": "hip_L_volume",
+                "radius": 0.8,
+                "stiffness": 65
+            },
+            {
+                "bone": "thigh_L",
+                "damping": 35,
+                "id": "thigh_L_volume",
+                "radius": 0.8,
+                "stiffness": 65
+            },
+            {
+                "bone": "shin_L",
+                "damping": 35,
+                "id": "shin_L_volume",
+                "radius": 0.6,
+                "stiffness": 65
+            },
+            {
+                "bone": "foot_L",
+                "damping": 35,
+                "id": "foot_L_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            },
+            {
+                "bone": "clavicle_R",
+                "damping": 35,
+                "id": "clavicle_R_volume",
+                "radius": 0.6,
+                "stiffness": 65
+            },
+            {
+                "bone": "upperArm_R",
+                "damping": 35,
+                "id": "upperArm_R_volume",
+                "radius": 0.5,
+                "stiffness": 65
+            },
+            {
+                "bone": "forearm_R",
+                "damping": 35,
+                "id": "forearm_R_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            },
+            {
+                "bone": "hand_R",
+                "damping": 35,
+                "id": "hand_R_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            },
+            {
+                "bone": "hip_R",
+                "damping": 35,
+                "id": "hip_R_volume",
+                "radius": 0.8,
+                "stiffness": 65
+            },
+            {
+                "bone": "thigh_R",
+                "damping": 35,
+                "id": "thigh_R_volume",
+                "radius": 0.8,
+                "stiffness": 65
+            },
+            {
+                "bone": "shin_R",
+                "damping": 35,
+                "id": "shin_R_volume",
+                "radius": 0.6,
+                "stiffness": 65
+            },
+            {
+                "bone": "foot_R",
+                "damping": 35,
+                "id": "foot_R_volume",
+                "radius": 0.4,
+                "stiffness": 65
+            }
+        ],
+        "id": "humanoid",
+        "skins": [
+            {
+                "color": "#415788",
+                "flesh": "pelvis_volume",
+                "id": "pelvis_skin"
+            },
+            {
+                "color": "#34b8b2",
+                "flesh": "spine_volume",
+                "id": "spine_skin"
+            },
+            {
+                "color": "#34b8b2",
+                "flesh": "chest_volume",
+                "id": "chest_skin"
+            },
+            {
+                "color": "#ffe3c0",
+                "flesh": "neck_volume",
+                "id": "neck_skin"
+            },
+            {
+                "color": "#ffe3c0",
+                "flesh": "head_volume",
+                "id": "head_skin"
+            },
+            {
+                "color": "#34b8b2",
+                "flesh": "clavicle_L_volume",
+                "id": "clavicle_L_skin"
+            },
+            {
+                "color": "#34b8b2",
+                "flesh": "upperArm_L_volume",
+                "id": "upperArm_L_skin"
+            },
+            {
+                "color": "#ffe3c0",
+                "flesh": "forearm_L_volume",
+                "id": "forearm_L_skin"
+            },
+            {
+                "color": "#eb9849",
+                "flesh": "hand_L_volume",
+                "id": "hand_L_skin"
+            },
+            {
+                "color": "#415788",
+                "flesh": "hip_L_volume",
+                "id": "hip_L_skin"
+            },
+            {
+                "color": "#415788",
+                "flesh": "thigh_L_volume",
+                "id": "thigh_L_skin"
+            },
+            {
+                "color": "#233452",
+                "flesh": "shin_L_volume",
+                "id": "shin_L_skin"
+            },
+            {
+                "color": "#eb9849",
+                "flesh": "foot_L_volume",
+                "id": "foot_L_skin"
+            },
+            {
+                "color": "#34b8b2",
+                "flesh": "clavicle_R_volume",
+                "id": "clavicle_R_skin"
+            },
+            {
+                "color": "#34b8b2",
+                "flesh": "upperArm_R_volume",
+                "id": "upperArm_R_skin"
+            },
+            {
+                "color": "#ffe3c0",
+                "flesh": "forearm_R_volume",
+                "id": "forearm_R_skin"
+            },
+            {
+                "color": "#eb9849",
+                "flesh": "hand_R_volume",
+                "id": "hand_R_skin"
+            },
+            {
+                "color": "#415788",
+                "flesh": "hip_R_volume",
+                "id": "hip_R_skin"
+            },
+            {
+                "color": "#415788",
+                "flesh": "thigh_R_volume",
+                "id": "thigh_R_skin"
+            },
+            {
+                "color": "#233452",
+                "flesh": "shin_R_volume",
+                "id": "shin_R_skin"
+            },
+            {
+                "color": "#eb9849",
+                "flesh": "foot_R_volume",
+                "id": "foot_R_skin"
+            }
+        ]
+    },
+    "revision": 1
+}

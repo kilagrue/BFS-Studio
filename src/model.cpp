@@ -147,6 +147,27 @@ void Body::build(const Project &doc) {
           skin.push_back({O, A, B, n, shade});
       }
   }
+  // Topology, rest volumes and edge lengths come from the bind pose only.
+  // Move each cross section with its bone and bisect welded joint rotations.
+  auto bindOrigins = anchors, bindTips = tips;
+  std::vector<QQuaternion> delta(count);
+  for (int i = 0; i < count; i++) {
+    const auto &b = doc.bones[i];
+    auto bind = rotations[i];
+    anchors[i] = i ? tips[b.parent] : b.offset;
+    rotations[i] =
+        ((i ? rotations[b.parent] : QQuaternion()) * b.local()).normalized();
+    tips[i] = anchors[i] + rotations[i] * Vec(.1f * b.length, 0, 0);
+    delta[i] = (rotations[i] * bind.conjugated()).normalized();
+  }
+  for (int j = 0; j < int(rest.size()); j++) {
+    int i = owner[j];
+    if (children[i] == 1 && join[next[i]] && j >= ends[i]) {
+      auto half = QQuaternion::slerp(delta[i], delta[next[i]], .5f);
+      rest[j] = tips[i] + half * (rest[j] - bindTips[i]);
+    } else
+      rest[j] = anchors[i] + delta[i] * (rest[j] - bindOrigins[i]);
+  }
   points = rest;
   velocity.resize(points.size());
 }

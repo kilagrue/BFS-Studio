@@ -1,5 +1,6 @@
 #include "compile.h"
 #include "model.h"
+#include "pose.h"
 #include "render.h"
 #include <QBuffer>
 #include <QColor>
@@ -13,10 +14,12 @@
 #include <cmath>
 #include <iostream>
 using namespace bfs;
-const QStringList operations = {"capabilities", "validate", "create",
-                                "inspect",      "apply",    "save",
-                                "load",         "export",   "render"};
-A xyz(Vec v) { return {v.x(), v.y(), v.z()}; }
+const QStringList operations = {
+    "capabilities", "validate",   "create",   "inspect",     "apply",
+    "save",         "load",       "export",   "render",      "skeleton.create",
+    "pose.set",     "pose.reset", "pose.get", "pose.matrix", "probe.read",
+    "diagnose"};
+
 O describe(const Compiled &c) {
   Body body;
   body.build(c.project);
@@ -32,14 +35,33 @@ O describe(const Compiled &c) {
                     {"start", xyz(body.anchors[i])},
                     {"end", xyz(body.tips[i])}});
   int capped = c.order.size() - 1 - body.welded;
+  int invalid = 0;
+  float worst = 0;
+  for (auto &t : body.cells) {
+    auto [a, b, d, e] = t.ids;
+    auto &p = body.points;
+    float current = Vec::dotProduct(
+        p[b] - p[a], Vec::crossProduct(p[d] - p[a], p[e] - p[a]));
+    if (t.volume * current <= 0)
+      invalid++;
+  }
+  for (int i = 0; i < c.order.size(); i++)
+    worst = std::max(worst, std::abs((body.tips[i] - body.anchors[i]).length() -
+                                     .1f * c.project.bones[i].length));
+  A warnings;
+  if (capped)
+    warnings.append(O{{"code", "SEPARATE_CAPS"}, {"count", capped}});
+  if (invalid)
+    warnings.append(O{{"code", "INVERTED_OR_COLLAPSED"}, {"count", invalid}});
   return {{"joints", joints},
+          {"maxLengthError", worst},
+          {"invalidCells", invalid},
           {"bounds", A{xyz(low), xyz(high)}},
           {"nodes", int(body.points.size())},
           {"tetrahedra", int(body.cells.size())},
           {"triangles", int(body.skin.size())},
           {"welded", body.welded},
-          {"warnings",
-           capped ? A{O{{"code", "SEPARATE_CAPS"}, {"count", capped}}} : A{}}};
+          {"warnings", warnings}};
 }
 S filename(J value, S op) {
   S name = value.toString();
@@ -80,11 +102,33 @@ class Session {
       if (req.contains("options"))
         keys << "options";
     }
+    bool editPose = op == "pose.set" || op == "pose.reset";
+    bool readPose = op == "pose.get" || op == "pose.matrix";
+    if (editPose)
+      keys << "expectedRevision";
+    if (op == "pose.set") {
+      keys << "rotations";
+      if (req.contains("offset"))
+        keys << "offset";
+    }
+    if (readPose && req.contains("ids"))
+      keys << "ids";
+    if (op == "probe.read")
+      keys << "probes";
     fields(req, "", keys);
+    if (op == "skeleton.create") {
+      auto candidate = humanoid();
+      auto result = describe(compileModel(candidate));
+      model = candidate;
+      revision++;
+      return result;
+    }
     if (op == "capabilities")
       return {
           {"operations", A::fromStringList(operations)},
           {"maxBones", 64},
+          {"probes",
+           A{"start", "end", "direction", "lengthError", "distance", "angle"}},
           {"render", O{{"format", "PNG"},
                        {"size", A{32, 2048}},
                        {"views", A{"front", "side", "top", "perspective"}}}},
@@ -135,7 +179,20 @@ class Session {
     }
     if (model.empty())
       fail("EMPTY", "/op", "Create or load first");
+    if (editPose) {
+      if (req["expectedRevision"].toInt(-1) != revision)
+        fail("STALE", "/expectedRevision", "Inspect current revision");
+      auto candidate = poseEdit(model, req);
+      auto result = describe(compileModel(candidate));
+      model = candidate;
+      revision++;
+      return result;
+    }
     auto c = compileModel(model);
+    if (readPose || op == "probe.read")
+      return samplePose(c, req);
+    if (op == "diagnose")
+      return describe(c);
     if (op == "inspect") {
       auto result = describe(c);
       result["model"] = model;

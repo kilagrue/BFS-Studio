@@ -34,7 +34,7 @@ bfs.Engine().use { engine ->
 头文件 src/bfs_api.h。句柄为 uint64_t，创建失败返回 0，其他带状态的函数负值表示失败，立即读取线程本地 bfs_error()。load/apply 返回版本，mesh 传 NULL 和 0 查询字节数，实际写入时返回字节数。save/png 成功时返回 0，调用者须把输出的 bfs_bytes 交给 bfs_free 恰好一次。销毁句柄后新调用失败，已经取得实例的调用允许结束。不同线程不得并发写同一输出缓冲区。
 
 ## 源码构建
-设置 JAVA_HOME 指向完整的 JDK 17+，安装 Qt 6.4+ 开发库、CMake 3.20+、C++20 编译器及 Python 3。可追加 -DBFS_EDITOR=ON -DBFS_VIEWER=ON 运行全部六组测试。
+设置 JAVA_HOME 指向完整的 JDK 17+，安装 Qt 6.4+ 开发库、CMake 3.20+、C++20 编译器及 Python 3。可追加 -DBFS_EDITOR=ON -DBFS_VIEWER=ON 运行全部七组测试。
 
 ```sh
 cmake -S . -B build -DBFS_JNI=ON -DCMAKE_BUILD_TYPE=Release

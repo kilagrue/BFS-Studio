@@ -85,6 +85,21 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 100
+              },
+              "profile": {
+                "type": "array",
+                "minItems": 5,
+                "maxItems": 5,
+                "items": {
+                  "type": "integer",
+                  "minimum": 50,
+                  "maximum": 150
+                }
+              },
+              "pins": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 31
               }
             },
             "required": [
@@ -314,6 +329,21 @@
                   "color": {
                     "type": "string",
                     "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "profile": {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 50,
+                      "maximum": 150
+                    }
+                  },
+                  "pins": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 31
                   }
                 },
                 "minProperties": 1,

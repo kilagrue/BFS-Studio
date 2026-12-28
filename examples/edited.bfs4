@@ -1,0 +1,59 @@
+{
+    "format": "BFS4",
+    "model": {
+        "bones": [
+            {
+                "bendDeg": 0,
+                "id": "upper",
+                "length": 3,
+                "parent": null,
+                "yawDeg": 0
+            },
+            {
+                "bendDeg": 55,
+                "id": "lower",
+                "length": 2.6,
+                "parent": "upper",
+                "yawDeg": 0
+            }
+        ],
+        "flesh": [
+            {
+                "bone": "upper",
+                "damping": 30,
+                "id": "upperVolume",
+                "radius": 0.6,
+                "stiffness": 60
+            },
+            {
+                "bone": "lower",
+                "damping": 30,
+                "id": "lowerVolume",
+                "pins": 4,
+                "profile": [
+                    100,
+                    100,
+                    130,
+                    100,
+                    100
+                ],
+                "radius": 0.5,
+                "stiffness": 60
+            }
+        ],
+        "id": "arm",
+        "skins": [
+            {
+                "color": "#ab9bfa",
+                "flesh": "upperVolume",
+                "id": "upperSurface"
+            },
+            {
+                "color": "#ff8866",
+                "flesh": "lowerVolume",
+                "id": "lowerSurface"
+            }
+        ]
+    },
+    "revision": 8
+}

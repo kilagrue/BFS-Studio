@@ -10,9 +10,13 @@ struct Bone {
   int parent = -1, length = 30, radius = 6, bend = 0, twist = 0, stiffness = 60,
       damping = 30;
   QString color = "#ab9bfa";
+  QString boneId, fleshId, skinId;
+  std::array<int, 5> profile{100, 100, 100, 100, 100};
+  int pins = 0;
 };
 struct Project {
   std::vector<Bone> bones{{}, {0, 26, 5, 38}};
+  QString modelId = "legacy";
   QByteArray encode() const;
   bool decode(QByteArray data);
 };
@@ -32,7 +36,7 @@ struct Body {
     float volume, lambda;
   };
   std::vector<Vec> points, rest, velocity, anchors, tips;
-  std::vector<int> owner;
+  std::vector<int> owner, section;
   std::vector<float> weight;
   std::vector<Edge> edges;
   std::vector<Tet> cells;

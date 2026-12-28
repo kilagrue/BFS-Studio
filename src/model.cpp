@@ -100,6 +100,9 @@ void Body::build(const Project &doc) {
     for (int r = incoming; r <= rings; r++) {
       float t = float(r) / rings,
             rad = b.radius * .1f * (.48f + .52f * std::sin(t * 3.14159265f));
+      const int band = r >= 2 && r <= 6 ? r - 2 : -1;
+      if (band >= 0)
+        rad *= b.profile[band] * .01f;
       for (int j = -1; j < sides; j++) {
         float a = j * 6.2831853f / sides;
         auto frame = frames[n];
@@ -111,7 +114,9 @@ void Body::build(const Project &doc) {
             start + (tips[n] - start) * t +
             frame * Vec(0, j < 0 ? 0 : rad * cos(a), j < 0 ? 0 : rad * sin(a)));
         owner.push_back(n);
-        weight.push_back(j < 0 ? 0 : 1);
+        section.push_back(band);
+        weight.push_back(j < 0 || (band >= 0 && (b.pins & (1 << band))) ? 0
+                                                                        : 1);
       }
     }
     auto cell = [&](int a, int b, int c, int d) {

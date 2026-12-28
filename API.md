@@ -14,7 +14,7 @@ cat replies.jsonl
 应得到六条成功响应以及 arm.bfs4、arm.obj、arm.bfs。包内 demo 目录提供渲染参考图。每条响应都要检查 ok，进程退出码不代表业务成功。
 
 ## 源码构建
-需要 C++20、CMake 3.20+、Qt 6.4+ Core 和 Gui 开发库。Python 3 用于协议集成测试。可选 -DBFS_EDITOR=ON 同时构建 0.3 桌面编辑器，需要 Qt Widgets。
+需要 C++20、CMake 3.20+、Qt 6.4+ Core 和 Gui 开发库。Python 3 用于协议集成测试。可选 -DBFS_EDITOR=ON 同时构建 0.8 桌面编辑器，需要 Qt Widgets。
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -60,3 +60,11 @@ file 必须为未使用的 .png 本地文件名。options 可省略。返回 res
 |background|默认 transparent 或 #RRGGBB|
 
 数值选项均为整数。CPU 渲染器只显示皮肤，按当前模型自动取景，相机距离保证全部顶点在相机前方。模型变动后构图可能变化。使用深度缓冲、平滑法线和每像素四个采样点。当前无自由相机位置、投影阴影、纹理或透明材质。
+
+## 0.8 肉层可选字段
+
+profile 是沿骨长 25%、37.5%、50%、62.5%、75% 五个位置的半径百分比，必须一次给出五个 50–150 范围的整数，默认均为 100。pins 是 0–31 的整数掩码，最低位控制第一圈，依次类推，默认 0。固定仅作用于指定圈，中心轴始终固定。下面的示例适用于新进程打开 examples/arm.bfs4 后的版本 2。运行中请使用实际返回的 revision。
+
+```json
+{"apiVersion":1,"requestId":"shape1","op":"apply","expectedRevision":2,"changes":[{"id":"lowerVolume","set":{"profile":[100,100,130,100,100],"pins":4}}]}
+```

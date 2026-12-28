@@ -60,9 +60,13 @@ Compiled compileModel(O model) {
       } else {
         bool meat = layer == "flesh";
         S ref = meat ? "bone" : "flesh";
-        if (meat)
-          fields(o, path, {"id", "bone", "radius", "stiffness", "damping"});
-        else
+        if (meat) {
+          auto required = o;
+          required.remove("profile");
+          required.remove("pins");
+          fields(required, path,
+                 {"id", "bone", "radius", "stiffness", "damping"});
+        } else
           fields(o, path, {"id", "flesh", "color"});
         auto target = ident(o[ref], path + "/" + ref);
         auto &table = meat ? flesh : skins;
@@ -120,12 +124,27 @@ Compiled compileModel(O model) {
            number(b["yawDeg"], path + "/yawDeg", -180, 180),
            number(f["stiffness"], fp + "/stiffness", 0, 100),
            number(f["damping"], fp + "/damping", 0, 100), color});
+      auto &added = out.project.bones.back();
+      added.boneId = id;
+      added.fleshId = fid;
+      added.skinId = s["id"].toString();
+      if (f.contains("pins"))
+        added.pins = number(f["pins"], fp + "/pins", 0, 31);
+      if (f.contains("profile")) {
+        auto values = f["profile"].toArray();
+        if (values.size() != 5)
+          fail("COUNT", fp + "/profile", "Expected five percentages");
+        for (int j = 0; j < 5; j++)
+          added.profile[j] =
+              number(values[j], fp + "/profile/" + S::number(j), 50, 150);
+      }
       out.order << id;
       pending.removeOne(id);
     }
     if (before == pending.size())
       fail("CYCLE", paths[pending.first()] + "/parent", "Cyclic ancestry");
   }
+  out.project.modelId = model["id"].toString();
   return out;
 }
 } // namespace bfs
@@ -133,26 +152,38 @@ Compiled compileModel(O model) {
 namespace bfs {
 O migrate(Project p) {
   A bones, flesh, skins;
-  int n = 0;
-  for (auto b : p.bones) {
-    S i = S::number(n++);
+  for (int i = 0; i < int(p.bones.size()); i++) {
+    auto &b = p.bones[i];
+    if (b.boneId.isEmpty()) {
+      auto suffix = S::number(i);
+      b.boneId = "b" + suffix;
+      b.fleshId = "f" + suffix;
+      b.skinId = "s" + suffix;
+    }
     bones.append(
-        O{{"id", "b" + i},
-          {"parent", b.parent < 0 ? J(J::Null) : J("b" + S::number(b.parent))},
+        O{{"id", b.boneId},
+          {"parent", b.parent < 0 ? J(J::Null) : J(p.bones[b.parent].boneId)},
           {"length", b.length / 10.},
           {"bendDeg", b.bend},
           {"yawDeg", b.twist}});
-    flesh.append(O{{"id", "f" + i},
-                   {"bone", "b" + i},
-                   {"radius", b.radius / 10.},
-                   {"stiffness", b.stiffness},
-                   {"damping", b.damping}});
-    skins.append(O{{"id", "s" + i},
-                   {"flesh", "f" + i},
-                   {"color", QColor(b.color).name()}});
+    O f{{"id", b.fleshId},
+        {"bone", b.boneId},
+        {"radius", b.radius / 10.},
+        {"stiffness", b.stiffness},
+        {"damping", b.damping}};
+    if (b.profile != Bone{}.profile) {
+      A a;
+      for (int v : b.profile)
+        a.append(v);
+      f["profile"] = a;
+    }
+    if (b.pins)
+      f["pins"] = b.pins;
+    flesh.append(f);
+    skins.append(O{{"id", b.skinId}, {"flesh", b.fleshId}, {"color", b.color}});
   }
   return {
-      {"id", "legacy"}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
+      {"id", p.modelId}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
 }
 O patch(O model, A edits) {
   if (edits.empty() || edits.size() > 256)
@@ -173,7 +204,10 @@ O patch(O model, A edits) {
         auto item = items[j].toObject();
         if (item["id"] != id)
           continue;
-        fields(props, path + "/set", item.keys(), false);
+        auto allowed = item.keys();
+        if (layer == "flesh")
+          allowed << "profile" << "pins";
+        fields(props, path + "/set", allowed, false);
         for (auto key : props.keys())
           item[key] = props[key];
         items[j] = item;

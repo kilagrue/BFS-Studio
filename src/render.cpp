@@ -27,7 +27,8 @@ float edge(Vec a, Vec b, float x, float y) {
   return (b.x() - a.x()) * (y - a.y()) - (b.y() - a.y()) * (x - a.x());
 }
 } // namespace
-QImage render(const Surface &s, const Camera &c) {
+QImage render(const Surface &s, const Camera &c,
+              const std::atomic_bool *cancel) {
   if (s.faces.empty() || c.width < 1 || c.height < 1 || c.width > 2048 ||
       c.height > 2048)
     return {};
@@ -61,6 +62,8 @@ QImage render(const Surface &s, const Camera &c) {
   distance += std::max(.01f, (high - low).length() * .06f);
   std::vector<Vec> normals(pos.size());
   for (auto f : s.faces) {
+    if (cancel && *cancel)
+      return {};
     Vec n = Vec::crossProduct(pos[f.b] - pos[f.a], pos[f.c] - pos[f.a]);
     for (int i : {f.a, f.b, f.c})
       normals[i] += n;
@@ -70,10 +73,13 @@ QImage render(const Surface &s, const Camera &c) {
   for (auto &p : pos) {
     float inv = 1 / (distance - p.z());
     float scale = c.perspective ? focal * inv : 1 / span;
-    p = Vec(w * .5f + p.x() * scale, h * .5f - p.y() * scale,
-            c.perspective ? inv : p.z());
+    scale *= c.zoom;
+    p = Vec(w * (.5f + c.offsetX) + p.x() * scale,
+            h * (.5f + c.offsetY) - p.y() * scale, c.perspective ? inv : p.z());
   }
   for (auto f : s.faces) {
+    if (cancel && *cancel)
+      return {};
     Vec a = pos[f.a], b = pos[f.b], d = pos[f.c];
     float area = edge(a, b, d.x(), d.y());
     if (std::abs(area) < 1e-6f)

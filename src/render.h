@@ -1,10 +1,12 @@
 #pragma once
 #include "model.h"
 #include <QImage>
+#include <atomic>
 namespace bfs {
 struct Camera {
   int width = 960, height = 720;
   float yaw = 0, pitch = 0, fov = 40, light = 100;
+  float zoom = 1, offsetX = 0, offsetY = 0;
   bool perspective = false;
   QColor background = Qt::transparent;
 };
@@ -14,5 +16,6 @@ struct Surface {
   std::vector<QColor> colors;
 };
 Surface snapshot(const Project &, const Body &);
-QImage render(const Surface &, const Camera &);
+QImage render(const Surface &, const Camera &,
+              const std::atomic_bool *cancel = nullptr);
 } // namespace bfs

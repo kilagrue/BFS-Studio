@@ -1,4 +1,5 @@
-# BFS 0.10
+# BFS 0.11
+[动作函数、循环采样与序列帧导出](MOTION.md) · 示例见 examples/wave-motion.json。
 [反向运动学、联动与限位](RIG.md) · 示例见 examples/rig.jsonl。
 [人型骨架、姿态矩阵与探针](POSE.md) · 示例见 examples/pose.jsonl。
 [桌面 JVM 与 C ABI 接入](JNI.md) · 使用 -DBFS_JNI=ON 构建。

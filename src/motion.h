@@ -1,0 +1,16 @@
+#pragma once
+#include "rig.h"
+namespace bfs {
+struct Motion {
+  O base, clip;
+  int frames = 0, fps = 0;
+  bool loop = false;
+  Motion() = default;
+  Motion(O model, O definition);
+  RigSolution sample(double seconds) const;
+  O bake() const;
+
+private:
+  RigSolution atPhase(double u) const;
+};
+} // namespace bfs

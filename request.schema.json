@@ -170,6 +170,478 @@
         "skins"
       ],
       "additionalProperties": false
+    },
+    "channel": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        {
+          "type": "object",
+          "required": [
+            "bezier"
+          ],
+          "properties": {
+            "bezier": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "wave",
+            "base",
+            "amplitude",
+            "cycles",
+            "phase"
+          ],
+          "properties": {
+            "wave": {
+              "enum": [
+                "sin",
+                "cos"
+              ]
+            },
+            "base": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "amplitude": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "cycles": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "phase": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "frames",
+        "fps",
+        "loop",
+        "layers",
+        "constraints"
+      ],
+      "properties": {
+        "frames": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 600
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "bone",
+                  "mode",
+                  "weight",
+                  "euler"
+                ],
+                "properties": {
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "mode": {
+                    "enum": [
+                      "add",
+                      "replace"
+                    ]
+                  },
+                  "weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "euler": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/channel"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "bone",
+                  "mode",
+                  "weight",
+                  "offset"
+                ],
+                "properties": {
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "mode": {
+                    "enum": [
+                      "add",
+                      "replace"
+                    ]
+                  },
+                  "weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "offset": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/channel"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "bone",
+                  "mode",
+                  "weight",
+                  "keys"
+                ],
+                "properties": {
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "mode": {
+                    "enum": [
+                      "add",
+                      "replace"
+                    ]
+                  },
+                  "weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "keys": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": -1,
+                            "maximum": 1
+                          },
+                          "minItems": 4,
+                          "maxItems": 4
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minItems": 1,
+                    "maxItems": 128
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "ik"
+                  },
+                  "chain": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "minItems": 2,
+                    "maxItems": 64
+                  },
+                  "target": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/channel"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "pole": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/channel"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                },
+                "required": [
+                  "type",
+                  "chain",
+                  "target"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "mirror"
+                  },
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "axis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "bone",
+                  "source",
+                  "axis"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "aim"
+                  },
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "target": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/channel"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "axis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "bone",
+                  "target"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "limit"
+                  },
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "axis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  },
+                  "min": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "type",
+                  "bone",
+                  "axis",
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "driver"
+                  },
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "axis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  },
+                  "sourceAxis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  },
+                  "ratio": {
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "type",
+                  "bone",
+                  "source",
+                  "axis",
+                  "sourceAxis",
+                  "ratio"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "driver"
+                  },
+                  "bone": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "axis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  },
+                  "sourceAxis": {
+                    "enum": [
+                      "x",
+                      "y",
+                      "z"
+                    ]
+                  },
+                  "curve": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minItems": 2,
+                    "maxItems": 64
+                  }
+                },
+                "required": [
+                  "type",
+                  "bone",
+                  "source",
+                  "axis",
+                  "sourceAxis",
+                  "curve"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": false
     }
   },
   "oneOf": [
@@ -556,6 +1028,37 @@
             "background": {
               "type": "string",
               "pattern": "^(transparent|#[0-9a-fA-F]{6})$"
+            },
+            "orthoHeight": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10000
+            },
+            "focus": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "dependentRequired": {
+            "focus": [
+              "orthoHeight"
+            ]
+          },
+          "not": {
+            "required": [
+              "orthoHeight",
+              "view"
+            ],
+            "properties": {
+              "view": {
+                "const": "perspective"
+              }
             }
           }
         }
@@ -1169,6 +1672,91 @@
         "expectedRevision",
         "constraints"
       ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op",
+        "clip",
+        "expectedRevision"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "motion.create"
+        },
+        "clip": {
+          "$ref": "#/$defs/motion"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000000
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op",
+        "time",
+        "expectedRevision"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "motion.sample"
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000000000
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op"
+      ],
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "motion.bake"
+        }
+      },
       "additionalProperties": false
     }
   ]

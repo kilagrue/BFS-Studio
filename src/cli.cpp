@@ -1,5 +1,6 @@
 #include "compile.h"
 #include "model.h"
+#include "motion.h"
 #include "pose.h"
 #include "render.h"
 #include "rig.h"
@@ -15,11 +16,17 @@
 #include <cmath>
 #include <iostream>
 using namespace bfs;
-const QStringList operations = {
-    "capabilities", "validate",   "create",   "inspect",     "apply",
-    "save",         "load",       "export",   "render",      "skeleton.create",
-    "pose.set",     "pose.reset", "pose.get", "pose.matrix", "probe.read",
-    "diagnose",     "ik.solve",   "rig.solve"};
+const QStringList operations = {"capabilities",  "validate",
+                                "create",        "inspect",
+                                "apply",         "save",
+                                "load",          "export",
+                                "render",        "skeleton.create",
+                                "pose.set",      "pose.reset",
+                                "pose.get",      "pose.matrix",
+                                "probe.read",    "diagnose",
+                                "ik.solve",      "rig.solve",
+                                "motion.create", "motion.sample",
+                                "motion.bake"};
 
 O describe(const Compiled &c) {
   Body body;
@@ -82,6 +89,7 @@ S filename(J value, S op) {
 }
 class Session {
   O model;
+  Motion motion;
   int revision = 0;
   QMap<S, std::pair<O, O>> cache;
   QQueue<S> fifo;
@@ -124,10 +132,15 @@ class Session {
       keys << "ids";
     if (op == "probe.read")
       keys << "probes";
+    if (op == "motion.create")
+      keys << "clip" << "expectedRevision";
+    if (op == "motion.sample")
+      keys << "time" << "expectedRevision";
     fields(req, "", keys);
     if (op == "skeleton.create") {
       auto candidate = humanoid();
       auto result = describe(compileModel(candidate));
+      motion = {};
       model = candidate;
       revision++;
       return result;
@@ -181,6 +194,7 @@ class Session {
       auto c = compileModel(candidate);
       auto result = describe(c);
       if (op != "validate") {
+        motion = {};
         model = candidate;
         revision = next;
       }
@@ -188,6 +202,28 @@ class Session {
     }
     if (model.empty())
       fail("EMPTY", "/op", "Create or load first");
+    if (op == "motion.bake")
+      return motion.bake();
+    if (op == "motion.create" || op == "motion.sample") {
+      if (req["expectedRevision"].toInt(-1) != revision)
+        fail("STALE", "/expectedRevision", "Inspect current revision");
+      if (op == "motion.create") {
+        motion = Motion(model, req["clip"].toObject());
+        revision++;
+        return {{"frames", motion.frames},
+                {"fps", motion.fps},
+                {"loop", motion.loop}};
+      }
+      double seconds = req["time"].toDouble(-1);
+      if (seconds < 0 || seconds > 86400)
+        fail("RANGE", "/time", "Expected 0..86400 seconds");
+      auto frame = motion.sample(seconds);
+      auto result = describe(compileModel(frame.model));
+      result["constraints"] = frame.reports;
+      model = frame.model;
+      revision++;
+      return result;
+    }
     if (rig) {
       if (req["expectedRevision"].toInt(-1) != revision)
         fail("STALE", "/expectedRevision", "Inspect current revision");
@@ -202,6 +238,7 @@ class Session {
       auto solution = solveRig(model, constraints);
       auto report = describe(compileModel(solution.model));
       report["constraints"] = solution.reports;
+      motion = {};
       model = solution.model;
       revision++;
       return report;
@@ -211,6 +248,7 @@ class Session {
         fail("STALE", "/expectedRevision", "Inspect current revision");
       auto candidate = poseEdit(model, req);
       auto result = describe(compileModel(candidate));
+      motion = {};
       model = candidate;
       revision++;
       return result;
@@ -233,13 +271,22 @@ class Session {
       O opts = req["options"].toObject();
       fields(opts, "/options",
              {"width", "height", "view", "yaw", "pitch", "fov", "light",
-              "background"},
+              "background", "orthoHeight", "focus"},
              false);
       auto get = [&](S key, int def, int lo, int hi) {
         return opts.contains(key) ? number(opts[key], "/options/" + key, lo, hi)
                                   : def;
       };
       Camera camera;
+      if (opts.contains("orthoHeight") || opts.contains("focus")) {
+        camera.orthoHeight = opts["orthoHeight"].toDouble();
+        if (camera.orthoHeight < .1 || camera.orthoHeight > 10000 ||
+            opts["view"] == "perspective")
+          fail("CAMERA", "/options/orthoHeight",
+               "Expected orthographic height 0.1..10000");
+        if (opts.contains("focus"))
+          camera.focus = vector3(opts["focus"], "/options/focus");
+      }
       camera.width = get("width", 960, 32, 2048);
       camera.height = get("height", 720, 32, 2048);
       S view = opts.contains("view") ? opts["view"].toString() : "front";

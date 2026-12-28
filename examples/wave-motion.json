@@ -1,0 +1,12 @@
+{
+  "frames": 48, "fps": 24, "loop": true,
+  "layers": [
+    {"bone":"chest","mode":"add","weight":0.6,"euler":[0,0,{"wave":"cos","base":0,"amplitude":3,"cycles":1,"phase":0}]},
+    {"bone":"head","mode":"replace","weight":0.85,"keys":[[0,[0,0,0,1]],[0.25,[0,0,0.06975647,0.99756405]],[0.75,[0,0,-0.0348995,0.99939083]],[1,[0,0,0,1]]]},
+    {"bone":"hand_L","mode":"replace","weight":1,"euler":[0,0,{"wave":"sin","base":18,"amplitude":27,"cycles":3,"phase":-24}]},
+    {"bone":"forearm_R","mode":"add","weight":1,"euler":[0,0,{"bezier":[-8,-14,-14,-8]}]}
+  ],
+  "constraints":[
+    {"type":"ik","chain":["upperArm_L","forearm_L"],"target":[{"wave":"sin","base":5.02,"amplitude":0.70,"cycles":3,"phase":0},{"wave":"cos","base":7.65,"amplitude":0.14,"cycles":6,"phase":0},0.45],"pole":[7,2,0]}
+  ]
+}

@@ -7,6 +7,8 @@ struct Camera {
   int width = 960, height = 720;
   float yaw = 0, pitch = 0, fov = 40, light = 100;
   float zoom = 1, offsetX = 0, offsetY = 0;
+  float orthoHeight = 0;
+  Vec focus;
   bool perspective = false;
   QColor background = Qt::transparent;
 };

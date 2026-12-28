@@ -49,6 +49,8 @@ QImage render(const Surface &s, const Camera &c,
     }
   }
   Vec center = (low + high) * .5f;
+  if (c.orthoHeight > 0)
+    center = rotation * c.focus;
   float focal = .5f * h / std::tan(c.fov * std::numbers::pi_v<float> / 360);
   float span = .00001f, distance = 0;
   // Fit all vertices before projection. The near plane remains in front of the
@@ -59,6 +61,8 @@ QImage render(const Surface &s, const Camera &c,
     span = std::max(span, extent);
     distance = std::max(distance, p.z() + focal * extent);
   }
+  if (c.orthoHeight > 0)
+    span = c.orthoHeight / h;
   distance += std::max(.01f, (high - low).length() * .06f);
   std::vector<Vec> normals(pos.size());
   for (auto f : s.faces) {

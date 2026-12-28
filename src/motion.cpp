@@ -1,0 +1,196 @@
+#include "motion.h"
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+namespace bfs {
+namespace {
+double scalar(J x, S path, double low, double high) {
+  double d = x.toDouble(low - 1);
+  if (!std::isfinite(d) || d < low || d > high)
+    fail("RANGE", path, S("Expected %1..%2").arg(low).arg(high));
+  return d;
+}
+double channel(J x, S path, double u) {
+  if (x.isDouble())
+    return scalar(x, path, -10000, 10000);
+  auto o = x.toObject();
+  if (o.contains("bezier")) {
+    fields(o, path, {"bezier"});
+    auto controls = o["bezier"].toArray();
+    if (controls.size() != 4)
+      fail("CURVE", path, "Expected four cubic controls");
+    double a[4];
+    for (int i = 0; i < 4; i++)
+      a[i] =
+          scalar(controls[i], path + "/bezier/" + S::number(i), -10000, 10000);
+    for (int n = 3; n > 0; n--)
+      for (int i = 0; i < n; i++)
+        a[i] = std::lerp(a[i], a[i + 1], u);
+    return a[0];
+  }
+  fields(o, path, {"wave", "base", "amplitude", "cycles", "phase"});
+  S wave = o["wave"].toString();
+  if (wave != "sin" && wave != "cos")
+    fail("WAVE", path + "/wave", "Expected sin or cos");
+  double theta = 2 * std::numbers::pi *
+                 (u * scalar(o["cycles"], path + "/cycles", 0, 120) +
+                  scalar(o["phase"], path + "/phase", -360, 360) / 360);
+  return scalar(o["base"], path + "/base", -10000, 10000) +
+         scalar(o["amplitude"], path + "/amplitude", -10000, 10000) *
+             (wave == "sin" ? std::sin(theta) : std::cos(theta));
+}
+A triple(J v, S path, double u) {
+  A values = v.toArray(), out;
+  if (values.size() != 3)
+    fail("VECTOR", path, "Expected three channels");
+  for (int k = 0; k < 3; k++)
+    out.append(channel(values[k], path + "/" + S::number(k), u));
+  return out;
+}
+QQuaternion rotation(O layer, S path, double u) {
+  if (layer.contains("euler")) {
+    auto e = triple(layer["euler"], path + "/euler", u);
+    return QQuaternion::fromEulerAngles(e[0].toDouble(), e[1].toDouble(),
+                                        e[2].toDouble())
+        .normalized();
+  }
+  A keys = layer["keys"].toArray();
+  if (keys.empty() || keys.size() > 128)
+    fail("KEYS", path + "/keys", "Expected 1..128 keys");
+  double prev = -1;
+  QQuaternion last, out;
+  for (int i = 0; i < keys.size(); i++) {
+    auto key = keys[i].toArray();
+    auto at = path + "/keys/" + S::number(i);
+    if (key.size() != 2)
+      fail("KEYS", at, "Expected [phase, quaternion]");
+    double phase = scalar(key[0], at + "/0", 0, 1);
+    if (phase <= prev)
+      fail("KEYS", at, "Phases must increase");
+    auto q = quaternion(key[1], at + "/1");
+    if (i == 0)
+      out = q;
+    else if (u > prev)
+      out =
+          QQuaternion::slerp(last, q, std::min(1., (u - prev) / (phase - prev)))
+              .normalized();
+    last = q;
+    prev = phase;
+  }
+  return out;
+}
+} // namespace
+Motion::Motion(O model, O definition) : base(model), clip(definition) {
+  fields(clip, "/clip", {"frames", "fps", "loop", "layers", "constraints"});
+  frames = number(clip["frames"], "/clip/frames", 2, 600);
+  fps = number(clip["fps"], "/clip/fps", 1, 120);
+  if (!clip["loop"].isBool())
+    fail("TYPE", "/clip/loop", "Expected boolean");
+  loop = clip["loop"].toBool();
+  if (!clip["layers"].isArray() || !clip["constraints"].isArray() ||
+      clip["layers"].toArray().size() > 128 ||
+      clip["constraints"].toArray().size() > 64)
+    fail("COUNT", "/clip", "Expected up to 128 layers and 64 rules");
+  sample(0);
+}
+RigSolution Motion::sample(double seconds) const {
+  if (!frames)
+    fail("EMPTY", "/clip", "Create a motion first");
+  double u = seconds * fps / (loop ? frames : frames - 1);
+  u = loop ? u - std::floor(u) : std::clamp(u, 0., 1.);
+  return atPhase(u);
+}
+RigSolution Motion::atPhase(double u) const {
+  // Each query starts at the captured pose, even after random seeks.
+  auto compiled = compileModel(base);
+  auto &bones = compiled.project.bones;
+  int i = 0;
+  for (auto v : clip["layers"].toArray()) {
+    auto o = v.toObject();
+    auto path = "/clip/layers/" + S::number(i++);
+    S key = o.contains("offset")  ? "offset"
+            : o.contains("euler") ? "euler"
+                                  : "keys";
+    fields(o, path, {"bone", "mode", "weight", key});
+    int index = compiled.order.indexOf(o["bone"].toString());
+    if (index < 0)
+      fail("REFERENCE", path + "/bone", "Unknown bone");
+    auto &b = bones[index];
+    bool add = o["mode"] == "add";
+    if (!add && o["mode"] != "replace")
+      fail("MODE", path + "/mode", "Expected replace or add");
+    float w = scalar(o["weight"], path + "/weight", 0, 1);
+    if (key == "offset") {
+      if (index)
+        fail("ROOT", path + "/bone", "Root only");
+      Vec target =
+          vector3(triple(o[key], path + "/offset", u), path + "/offset");
+      b.offset += (add ? target : target - b.offset) * w;
+    } else {
+      auto q = rotation(o, path, u);
+      b.pose = QQuaternion::slerp(b.pose, add ? b.pose * q : q, w).normalized();
+    }
+  }
+  auto model = migrate(compiled.project);
+  compileModel(model);
+  A rules = clip["constraints"].toArray();
+  for (int k = 0; k < rules.size(); k++) {
+    O rule = rules[k].toObject();
+    for (S name : QStringList{"target", "pole"})
+      if (rule.contains(name))
+        rule[name] = triple(
+            rule[name], "/clip/constraints/" + S::number(k) + "/" + name, u);
+    rules[k] = rule;
+  }
+  if (rules.empty())
+    return {model, {}};
+  return solveRig(model, rules);
+}
+O Motion::bake() const {
+  if (!frames)
+    fail("EMPTY", "/clip", "Create a motion first");
+  A samples;
+  double maxError = 0;
+  int failed = 0;
+  for (int i = 0; i < frames; i++) {
+    auto solution = sample(double(i) / fps);
+    auto c = compileModel(solution.model);
+    A rotations;
+    for (auto &b : c.project.bones)
+      rotations.append(J(xyzw(b.pose)));
+    for (auto item : solution.reports) {
+      auto rule = item.toObject();
+      if (rule.contains("converged") && !rule["converged"].toBool())
+        failed++;
+      maxError = std::max(maxError, rule["residual"].toDouble());
+    }
+    samples.append(O{{"time", double(i) / fps},
+                     {"offset", xyz(c.project.bones.front().offset)},
+                     {"rotations", rotations}});
+  }
+  O diagnostics;
+  if (loop) {
+    // Evaluate the end before wrapping to avoid hiding discontinuous clips.
+    auto startPose = compileModel(sample(0).model).project;
+    auto endPose = compileModel(atPhase(1).model).project;
+    float angle = 0;
+    for (size_t i = 0; i < startPose.bones.size(); i++) {
+      auto q = startPose.bones[i].pose.conjugated() * endPose.bones[i].pose;
+      angle = std::max(
+          angle, 360.f / std::numbers::pi_v<float> *
+                     std::atan2(q.vector().length(), std::abs(q.scalar())));
+    }
+    diagnostics = {{"maxRotationDeg", angle},
+                   {"rootDistance", (startPose.bones.front().offset -
+                                     endPose.bones.front().offset)
+                                        .length()}};
+  }
+  return {{"seam", diagnostics},
+          {"fps", fps},
+          {"loop", loop},
+          {"ids", A::fromStringList(compileModel(base).order)},
+          {"frames", samples},
+          {"maxIKResidual", maxError},
+          {"failedGoals", failed}};
+}
+} // namespace bfs

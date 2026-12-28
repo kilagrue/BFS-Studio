@@ -74,3 +74,5 @@ profile 是沿骨长 25%、37.5%、50%、62.5%、75% 五个位置的半径百分
 
 ## 0.10
 [ik.solve 和 rig.solve](RIG.md) 支持双骨 IK、多骨链 FABRIK、驱动、镜像、朝向和单轴限位。
+
+动作接口 motion.create、motion.sample、motion.bake 见 [动作指南](MOTION.md)。

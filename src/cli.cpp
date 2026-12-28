@@ -4,6 +4,7 @@
 #include "pose.h"
 #include "render.h"
 #include "rig.h"
+#include "surface.h"
 #include <QBuffer>
 #include <QColor>
 #include <QFileInfo>
@@ -163,7 +164,13 @@ class Session {
       keys << "time" << "expectedRevision";
     if (op == "skeleton.create" && req.contains("shape"))
       keys << "shape";
+    if ((op == "render" || op == "export") && req.contains("surface"))
+      keys << "surface";
     fields(req, "", keys);
+    bool fused = req.contains("surface");
+    if (fused && (req["surface"] != "fused" ||
+                  (op == "export" && !req["file"].toString().endsWith(".obj"))))
+      fail("SURFACE", "/surface", "Expected fused for PNG or OBJ");
     if (op == "skeleton.create") {
       auto candidate = humanoid(req.value("shape"));
       auto result = describe(compileModel(candidate));
@@ -292,6 +299,14 @@ class Session {
     }
     S name = filename(req["file"], op);
     QByteArray data;
+    O output;
+    auto fuse = [&](Body &body) {
+      if (!fused)
+        return;
+      body = fusedSkin(body);
+      output["vertices"] = int(body.points.size());
+      output["triangles"] = int(body.skin.size());
+    };
     if (op == "render") {
       if (req.contains("options") && !req["options"].isObject())
         fail("TYPE", "/options", "Expected object");
@@ -308,7 +323,7 @@ class Session {
       if (opts.contains("orthoHeight") || opts.contains("focus")) {
         camera.orthoHeight = opts["orthoHeight"].toDouble();
         if (camera.orthoHeight < .1 || camera.orthoHeight > 10000 ||
-            opts["view"] == "perspective")
+            opts.value("view") == "perspective")
           fail("CAMERA", "/options/orthoHeight",
                "Expected orthographic height 0.1..10000");
         if (opts.contains("focus"))
@@ -342,6 +357,7 @@ class Session {
       }
       Body body;
       body.build(c.project);
+      fuse(body);
       QBuffer buffer(&data);
       buffer.open(QIODevice::WriteOnly);
       if (!render(snapshot(c.project, body), camera).save(&buffer, "PNG"))
@@ -354,6 +370,7 @@ class Session {
     else if (name.endsWith(".obj")) {
       Body b;
       b.build(c.project);
+      fuse(b);
       data = b.obj();
     } else
       data = c.project.encode();
@@ -363,7 +380,9 @@ class Session {
     if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size() ||
         !f.commit())
       fail("WRITE", "/file", "Save failed");
-    return {{"file", name}, {"bytes", data.size()}};
+    output["file"] = name;
+    output["bytes"] = data.size();
+    return output;
   }
 
 public:

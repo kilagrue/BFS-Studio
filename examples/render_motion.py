@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-def render(cli, directory, preset=None):
+def render(cli, directory, preset=None, surface=None):
     clip = json.loads(Path(__file__).with_name("wave-motion.json").read_text())
     directory.mkdir()
     with subprocess.Popen([cli],cwd=directory,stdin=subprocess.PIPE,
@@ -56,7 +56,7 @@ def render(cli, directory, preset=None):
             tissue.append(dict(time=frame["time"], tissue=state["tissue"]))
             if state["invalidCells"]:
                 invalid.append(i)
-            call("render",file=f"wave-{i:03d}.png",options=dict(
+            call("render", **({"surface": surface} if surface else {}),file=f"wave-{i:03d}.png",options=dict(
                 width=480,height=576,focus=[0,1,0],orthoHeight=20,view="front"))
         (directory/"motion.json").write_text(json.dumps(motion))
         (directory/"tissue.json").write_text(json.dumps(tissue))

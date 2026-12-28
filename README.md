@@ -1,4 +1,5 @@
-# BFS 0.13
+# BFS 0.14
+[连续体表生成与导出](API.md#连续体表)
 [参数化人型与椭圆截面](API.md#参数化人型)
 [肢体形变与逐骨诊断](API.md#肢体形变)
 [动作函数、循环采样与序列帧导出](MOTION.md) · 示例见 examples/wave-motion.json。

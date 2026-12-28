@@ -970,6 +970,9 @@
         "file": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{1,80}\\.(obj|bfs)$"
+        },
+        "surface": {
+          "const": "fused"
         }
       },
       "required": [
@@ -978,7 +981,16 @@
         "op",
         "file"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentSchemas": {
+        "surface": {
+          "properties": {
+            "file": {
+              "pattern": "\\.obj$"
+            }
+          }
+        }
+      }
     },
     {
       "type": "object",
@@ -1082,6 +1094,9 @@
               }
             }
           }
+        },
+        "surface": {
+          "const": "fused"
         }
       }
     },

@@ -1,0 +1,4 @@
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{}}
+{"apiVersion":1,"requestId":"before","op":"render","file":"before.png","options":{"view":"front","width":480,"height":576,"focus":[0,1,0],"orthoHeight":20}}
+{"apiVersion":1,"requestId":"after","op":"render","surface":"fused","file":"after.png","options":{"view":"front","width":480,"height":576,"focus":[0,1,0],"orthoHeight":20}}
+{"apiVersion":1,"requestId":"mesh","op":"export","surface":"fused","file":"body.obj"}

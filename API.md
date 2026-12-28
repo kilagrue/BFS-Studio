@@ -107,3 +107,16 @@ python3 examples/render_motion.py ./bfs-cli frames athletic
 ```
 
 [三种预设](examples/shapes.json) 可选 compact、standard、athletic。脚本根据左肩和臂长换算挥手目标及肘部参考点，输出 body.bfs4、clip.json、motion.json、tissue.json 和 48 张透明 PNG。其他动作需单独设置目标。
+
+## 连续体表
+
+在 render 或 export 请求的顶层添加 `"surface":"fused"`，可生成 PNG 或 OBJ。省略该字段沿用分段表面。见 [对比示例](examples/surface.jsonl)。在运行包根目录执行以下命令，输出文件和 frames 目录须尚未创建。
+
+```sh
+./bfs-cli < examples/surface.jsonl
+python3 examples/render_motion.py ./bfs-cli frames standard fused
+```
+
+算法对当前肉体四面体的并集采样，细网格间距为 0.05，合并采样并平滑后用行进四面体提取等值面。PNG 使用共享顶点法线及根骨对应的皮肤颜色。OBJ 仅含顶点与三角面。返回的 vertices 和 triangles 为融合后的数量。模型、物理网格、版本号和 .bfs4 均不受影响。
+
+每帧重新生成，顶点编号不跨帧保持。不支持分区贴图，细小结构可能丢失，靠得过近的肢体可能粘连。INVALID_CELLS 表示原网格异常，可用 diagnose 定位。SURFACE_EMPTY 表示没有提取到表面。SURFACE_LIMIT 表示超过网格、运算量或顶点预算，建议缩小模型范围或使用默认模式。

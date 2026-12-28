@@ -72,3 +72,28 @@ jbyteArray Java_bfs_Engine_output(JNIEnv *env, jclass, jlong id, jboolean save,
   bfs_free(out);
   return arr;
 }
+jbyteArray Java_bfs_Engine_solveBytes(JNIEnv *env, jclass, jlong id,
+                                      jbyteArray input, jint expected) {
+  int n = input ? env->GetArrayLength(input) : 0;
+  if (n < 1 || n > 262144) {
+    raise(env, "Invalid input length");
+    return nullptr;
+  }
+  auto src = env->GetByteArrayElements(input, nullptr);
+  if (!src)
+    return nullptr;
+  bfs_bytes out{};
+  int rev =
+      bfs_solve(id, reinterpret_cast<const char *>(src), n, expected, &out);
+  env->ReleaseByteArrayElements(input, src, JNI_ABORT);
+  if (rev < 0) {
+    raise(env, bfs_error());
+    return nullptr;
+  }
+  auto result = env->NewByteArray(out.size);
+  if (result)
+    env->SetByteArrayRegion(result, 0, out.size,
+                            reinterpret_cast<const jbyte *>(out.data));
+  bfs_free(out);
+  return result;
+}

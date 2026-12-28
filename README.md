@@ -1,4 +1,5 @@
-# BFS 0.9
+# BFS 0.10
+[反向运动学、联动与限位](RIG.md) · 示例见 examples/rig.jsonl。
 [人型骨架、姿态矩阵与探针](POSE.md) · 示例见 examples/pose.jsonl。
 [桌面 JVM 与 C ABI 接入](JNI.md) · 使用 -DBFS_JNI=ON 构建。
 [独立渲染界面使用说明](VIEWER.md) · 构建时添加 -DBFS_VIEWER=ON。

@@ -1,0 +1,6 @@
+{"apiVersion": 1, "requestId": "rig0", "op": "skeleton.create"}
+{"apiVersion": 1, "requestId": "rig1", "op": "ik.solve", "expectedRevision": 1, "chain": ["upperArm_L", "forearm_L"], "target": [5.7, 7.15, 0.6], "pole": [6, 2, 0]}
+{"apiVersion": 1, "requestId": "rig2", "op": "rig.solve", "expectedRevision": 2, "constraints": [{"type": "ik", "chain": ["upperArm_R", "forearm_R", "hand_R"], "target": [-5.8, 2.7, 2], "pole": [-4, 0, 0]}, {"type": "aim", "bone": "head", "axis": "z", "target": [4, 7, 9]}, {"type": "driver", "bone": "hand_L", "source": "forearm_L", "sourceAxis": "z", "axis": "z", "curve": [[-180, -25], [0, 0], [90, 18], [180, 20]]}, {"type": "limit", "bone": "hand_L", "axis": "z", "min": -15, "max": 15}]}
+{"apiVersion": 1, "requestId": "rig3", "op": "probe.read", "probes": [{"type": "end", "bone": "forearm_L"}, {"type": "end", "bone": "hand_R"}]}
+{"apiVersion": 1, "requestId": "rig4", "op": "save", "file": "reach.bfs4"}
+{"apiVersion": 1, "requestId": "rig5", "op": "render", "file": "reach.png", "options": {"width": 720, "height": 840, "background": "#152032", "view": "front"}}

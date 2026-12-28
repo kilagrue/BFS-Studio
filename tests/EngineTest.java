@@ -48,6 +48,12 @@ class EngineTest {
             check(!a.mesh().equals(original));
             try(Engine copy=new Engine()){
                 check(copy.load(a.save())==2 && copy.mesh().equals(a.mesh()));
+                String rules="[{\"type\":\"ik\",\"chain\":[\"upper\",\"lower\"],\"target\":[3,1,0]}]";
+                reject(()->copy.solve(1,rules));
+                reject(()->copy.solve(2,"[]"));
+                String report=copy.solve(2,rules);
+                check(report.contains("\"revision\":3") && report.contains("\"converged\":true"));
+                check(!copy.mesh().equals(a.mesh()));
             }
             check(b.load(Files.readAllBytes(dir.resolve("branch.bfs")))>1);
             check(b.load(Files.readAllBytes(dir.resolve("arm.bfs4")))>2);

@@ -1,6 +1,7 @@
 #include "bfs_api.h"
 #include "compile.h"
 #include "render.h"
+#include "rig.h"
 #include <QBuffer>
 #include <cstring>
 #include <memory>
@@ -198,3 +199,21 @@ int bfs_png(bfs_handle id, int width, int height, int yaw, int pitch,
   });
 }
 void bfs_free(bfs_bytes bytes) { delete[] bytes.data; }
+int bfs_solve(bfs_handle id, const char *data, int size, int expected,
+              bfs_bytes *out) {
+  return call(id, [&](Engine &e) {
+    if (!out)
+      return error("Missing output");
+    if (expected != e.revision)
+      return error("STALE revision");
+    auto result = solveRig(e.model, parse(data, size).array());
+    auto bytes = QJsonDocument(O{{"revision", expected + 1},
+                                 {"constraints", result.reports}})
+                     .toJson(QJsonDocument::Compact);
+    auto ptr = std::make_unique<unsigned char[]>(bytes.size());
+    std::memcpy(ptr.get(), bytes.constData(), bytes.size());
+    int revision = e.replace(result.model, expected + 1);
+    *out = {ptr.release(), int(bytes.size())};
+    return revision;
+  });
+}

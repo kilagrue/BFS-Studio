@@ -26,6 +26,11 @@ public final class Engine implements AutoCloseable {
         if (revision < 1) throw new IllegalArgumentException("Expected positive revision");
         return input(handle, changes.getBytes(StandardCharsets.UTF_8), revision);
     }
+    private static native byte[] solveBytes(long id, byte[] input, int expected);
+    public synchronized String solve(int revision, String constraints) {
+        return new String(solveBytes(handle, constraints.getBytes(StandardCharsets.UTF_8),
+                                     revision), StandardCharsets.UTF_8);
+    }
     public synchronized void step(int ticks) {
         if (ticks < 1) throw new IllegalArgumentException("Expected positive step count");
         simulate(handle, ticks);

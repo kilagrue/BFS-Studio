@@ -2,6 +2,7 @@
 #include "model.h"
 #include "pose.h"
 #include "render.h"
+#include "rig.h"
 #include <QBuffer>
 #include <QColor>
 #include <QFileInfo>
@@ -18,7 +19,7 @@ const QStringList operations = {
     "capabilities", "validate",   "create",   "inspect",     "apply",
     "save",         "load",       "export",   "render",      "skeleton.create",
     "pose.set",     "pose.reset", "pose.get", "pose.matrix", "probe.read",
-    "diagnose"};
+    "diagnose",     "ik.solve",   "rig.solve"};
 
 O describe(const Compiled &c) {
   Body body;
@@ -104,7 +105,15 @@ class Session {
     }
     bool editPose = op == "pose.set" || op == "pose.reset";
     bool readPose = op == "pose.get" || op == "pose.matrix";
-    if (editPose)
+    bool rig = op == "rig.solve" || op == "ik.solve";
+    if (op == "rig.solve")
+      keys << "constraints";
+    if (op == "ik.solve") {
+      keys << "chain" << "target";
+      if (req.contains("pole"))
+        keys << "pole";
+    }
+    if (editPose || rig)
       keys << "expectedRevision";
     if (op == "pose.set") {
       keys << "rotations";
@@ -179,6 +188,24 @@ class Session {
     }
     if (model.empty())
       fail("EMPTY", "/op", "Create or load first");
+    if (rig) {
+      if (req["expectedRevision"].toInt(-1) != revision)
+        fail("STALE", "/expectedRevision", "Inspect current revision");
+      A constraints = req["constraints"].toArray();
+      if (op == "ik.solve") {
+        O one{
+            {"type", "ik"}, {"chain", req["chain"]}, {"target", req["target"]}};
+        if (req.contains("pole"))
+          one["pole"] = req["pole"];
+        constraints = A{one};
+      }
+      auto solution = solveRig(model, constraints);
+      auto report = describe(compileModel(solution.model));
+      report["constraints"] = solution.reports;
+      model = solution.model;
+      revision++;
+      return report;
+    }
     if (editPose) {
       if (req["expectedRevision"].toInt(-1) != revision)
         fail("STALE", "/expectedRevision", "Inspect current revision");

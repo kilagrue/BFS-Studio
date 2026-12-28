@@ -42,3 +42,5 @@ cmake --build build -j
 ctest --test-dir build --output-on-failure
 java -Djava.library.path=build -cp build/bfs.jar examples/Demo.java
 ```
+
+0.10 增加 [Engine.solve 和 bfs_solve](RIG.md)。

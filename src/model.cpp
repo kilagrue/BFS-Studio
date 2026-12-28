@@ -1,0 +1,169 @@
+#include "model.h"
+#include <QColor>
+#include <QIODevice>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QQuaternion>
+#include <QTextStream>
+#include <cmath>
+#include <set>
+namespace bfs {
+QByteArray Project::encode() const {
+  QJsonArray rows;
+  for (auto &b : bones)
+    rows.append(QJsonArray{b.parent, b.length, b.radius, b.bend, b.twist,
+                           b.stiffness, b.damping, b.color});
+  return QJsonDocument(QJsonObject{{"bfs", 1}, {"bones", rows}}).toJson();
+}
+bool Project::decode(QByteArray data) {
+  auto root = QJsonDocument::fromJson(data).object();
+  auto rows = root["bones"].toArray();
+  if (root["bfs"].toInt() != 1 || rows.empty() || rows.size() > 64)
+    return false;
+  std::vector<Bone> next;
+  for (auto row : rows) {
+    auto a = row.toArray();
+    if (a.size() != 8)
+      return false;
+    Bone b;
+    int i = 0;
+    for (int *field : {&b.parent, &b.length, &b.radius, &b.bend, &b.twist,
+                       &b.stiffness, &b.damping})
+      *field = a[i++].toInt(-999);
+    b.color = a[7].toString();
+    if ((next.empty() ? b.parent != -1
+                      : b.parent < 0 || b.parent >= int(next.size())) ||
+        b.length < 10 || b.length > 60 || b.radius < 2 || b.radius > 12 ||
+        b.bend < -180 || b.bend > 180 || b.twist < -180 || b.twist > 180 ||
+        b.stiffness < 0 || b.stiffness > 100 || b.damping < 0 ||
+        b.damping > 100 || !QColor(b.color).isValid())
+      return false;
+    next.push_back(b);
+  }
+  bones = next;
+  return true;
+}
+static Vec cross(Vec a, Vec b) { return Vec::crossProduct(a, b); }
+static float dot(Vec a, Vec b) { return Vec::dotProduct(a, b); }
+void Body::build(const Project &doc) {
+  *this = Body{};
+  std::vector<QQuaternion> rotations;
+  std::set<std::pair<int, int>> unique;
+  constexpr int sides = 12, rings = 8;
+  for (int n = 0; n < int(doc.bones.size()); n++) {
+    auto b = doc.bones[n];
+    Vec start = n ? tips[b.parent] : Vec{};
+    auto rot = (n ? rotations[b.parent] : QQuaternion()) *
+               QQuaternion::fromEulerAngles(0, b.twist, b.bend);
+    rotations.push_back(rot);
+    anchors.push_back(start);
+    tips.push_back(start + rot * Vec(b.length * .1f, 0, 0));
+    int offset = rest.size();
+    auto index = [=](int r, int j) {
+      return offset + r * (sides + 1) + 1 + j % sides;
+    };
+    for (int r = 0; r <= rings; r++) {
+      float t = float(r) / rings,
+            rad = b.radius * .1f * (.48f + .52f * std::sin(t * 3.14159265f));
+      for (int j = -1; j < sides; j++) {
+        float a = j * 6.2831853f / sides;
+        rest.push_back(start + rot * Vec(t * b.length * .1f,
+                                         j < 0 ? 0 : rad * cos(a),
+                                         j < 0 ? 0 : rad * sin(a)));
+        owner.push_back(n);
+        weight.push_back(j < 0 ? 0 : 1);
+      }
+    }
+    auto cell = [&](int a, int b, int c, int d) {
+      std::array<int, 4> ids{a, b, c, d};
+      cells.push_back(
+          {ids,
+           dot(rest[b] - rest[a], cross(rest[c] - rest[a], rest[d] - rest[a])),
+           0});
+      for (int i : ids)
+        for (int j : ids)
+          if (i < j && (weight[i] + weight[j]) && unique.emplace(i, j).second)
+            edges.push_back({i, j, (rest[i] - rest[j]).length(), 0});
+    };
+    // Split each triangular prism consistently across shared radial faces.
+    for (int r = 0; r < rings; r++)
+      for (int j = 0; j < sides; j++) {
+        int o = index(r, -1), a = index(r, j), b = index(r, j + 1),
+            O = index(r + 1, -1), A = index(r + 1, j), B = index(r + 1, j + 1);
+        cell(o, a, b, B);
+        cell(o, a, A, B);
+        cell(o, O, A, B);
+        bool shade = (r + j) % 2;
+        skin.push_back({a, b, B, n, shade});
+        skin.push_back({a, B, A, n, shade});
+        if (!r)
+          skin.push_back({o, b, a, n, shade});
+        if (r == rings - 1)
+          skin.push_back({O, A, B, n, shade});
+      }
+  }
+  points = rest;
+  velocity.resize(points.size());
+}
+void Body::step(const Project &doc, int grabbed, Vec goal) {
+  constexpr float dt = 1.f / 120;
+  auto old = points;
+  for (int i = 0; i < int(points.size()); i++)
+    if (weight[i]) {
+      auto &b = doc.bones[owner[i]];
+      velocity[i] += (Vec(0, -3, 0) + (rest[i] - points[i]) * 18) * dt;
+      velocity[i] *= std::exp(-dt * (1 + .24f * b.damping));
+      points[i] += velocity[i] * dt;
+    }
+  for (auto &e : edges)
+    e.lambda = 0;
+  for (auto &t : cells)
+    t.lambda = 0;
+  for (int pass = 0; pass < 5; pass++) {
+    for (auto &e : edges) {
+      int i = e.i, j = e.j;
+      Vec d = points[i] - points[j];
+      float len = d.length();
+      if (len < 1e-7f)
+        continue;
+      float softness = 1 - doc.bones[owner[i]].stiffness * .01f;
+      float alpha = .015f + 8 * softness * softness;
+      float dl =
+          (e.length - len - alpha * e.lambda) / (weight[i] + weight[j] + alpha);
+      e.lambda += dl;
+      points[i] += d * (weight[i] * dl / len);
+      points[j] -= d * (weight[j] * dl / len);
+    }
+    for (auto &t : cells) {
+      auto [a, b, c, d] = t.ids;
+      Vec x = points[b] - points[a], y = points[c] - points[a],
+          z = points[d] - points[a];
+      Vec g[4] = {{}, cross(y, z), cross(z, x), cross(x, y)};
+      g[0] = -g[1] - g[2] - g[3];
+      constexpr float alpha = .00015f;
+      float den = alpha;
+      for (int k = 0; k < 4; k++)
+        den += weight[t.ids[k]] * g[k].lengthSquared();
+      float dl = (t.volume - dot(x, g[1]) - alpha * t.lambda) / den;
+      t.lambda += dl;
+      for (int k = 0; k < 4; k++)
+        points[t.ids[k]] += g[k] * (weight[t.ids[k]] * dl);
+    }
+    if (grabbed >= 0 && grabbed < int(points.size()) && weight[grabbed])
+      points[grabbed] += (goal - points[grabbed]) * .35f;
+  }
+  for (int i = 0; i < int(points.size()); i++)
+    velocity[i] = (points[i] - old[i]) / dt;
+}
+QByteArray Body::obj() const {
+  QByteArray out;
+  QTextStream s(&out, QIODevice::WriteOnly);
+  s.setRealNumberPrecision(9);
+  for (auto p : points)
+    s << "v " << p.x() << " " << p.y() << " " << p.z() << "\n";
+  for (auto f : skin)
+    s << "f " << f.a + 1 << " " << f.b + 1 << " " << f.c + 1 << "\n";
+  s.flush();
+  return out;
+}
+} // namespace bfs

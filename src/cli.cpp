@@ -16,64 +16,6 @@ using namespace bfs;
 const QStringList operations = {"capabilities", "validate", "create",
                                 "inspect",      "apply",    "save",
                                 "load",         "export",   "render"};
-O migrate(Project p) {
-  A bones, flesh, skins;
-  int n = 0;
-  for (auto b : p.bones) {
-    S i = S::number(n++);
-    bones.append(
-        O{{"id", "b" + i},
-          {"parent", b.parent < 0 ? J(J::Null) : J("b" + S::number(b.parent))},
-          {"length", b.length / 10.},
-          {"bendDeg", b.bend},
-          {"yawDeg", b.twist}});
-    flesh.append(O{{"id", "f" + i},
-                   {"bone", "b" + i},
-                   {"radius", b.radius / 10.},
-                   {"stiffness", b.stiffness},
-                   {"damping", b.damping}});
-    skins.append(O{{"id", "s" + i},
-                   {"flesh", "f" + i},
-                   {"color", QColor(b.color).name()}});
-  }
-  return {
-      {"id", "legacy"}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
-}
-O patch(O model, A edits) {
-  if (edits.empty() || edits.size() > 256)
-    fail("COUNT", "/changes", "Expected 1..256 changes");
-  int i = 0;
-  for (auto value : edits) {
-    auto edit = value.toObject();
-    S path = "/changes/" + S::number(i++);
-    fields(edit, path, {"id", "set"});
-    S id = ident(edit["id"], path + "/id");
-    auto props = edit["set"].toObject();
-    if (props.empty() || props.contains("id"))
-      fail("PATCH", path + "/set", "Set at least one field, id is immutable");
-    bool found = false;
-    for (auto layer : layers) {
-      auto items = model[layer].toArray();
-      for (int j = 0; j < items.size(); j++) {
-        auto item = items[j].toObject();
-        if (item["id"] != id)
-          continue;
-        fields(props, path + "/set", item.keys(), false);
-        for (auto key : props.keys())
-          item[key] = props[key];
-        items[j] = item;
-        model[layer] = items;
-        found = true;
-        break;
-      }
-      if (found)
-        break;
-    }
-    if (!found)
-      fail("REFERENCE", path + "/id", "Unknown object");
-  }
-  return model;
-}
 A xyz(Vec v) { return {v.x(), v.y(), v.z()}; }
 O describe(const Compiled &c) {
   Body body;

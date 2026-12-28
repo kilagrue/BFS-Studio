@@ -19,3 +19,8 @@ S ident(J, S);
 int number(J, S, int, int, int scale = 1);
 Compiled compileModel(O);
 } // namespace bfs
+
+namespace bfs {
+O migrate(Project);
+O patch(O, A);
+} // namespace bfs

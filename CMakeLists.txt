@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(BFSStudio VERSION 0.6 LANGUAGES CXX)
+project(BFSStudio VERSION 0.7 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(MSVC)
@@ -47,4 +47,25 @@ if(BFS_VIEWER)
  target_link_libraries(bfs-viewer PRIVATE bfs Qt6::Widgets)
  add_test(NAME viewer COMMAND bfs-viewer --test "${CMAKE_CURRENT_SOURCE_DIR}/examples")
  set_tests_properties(viewer PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 25)
+endif()
+
+option(BFS_JNI "Build the desktop JVM binding" OFF)
+if(BFS_JNI)
+ find_package(Java 17 REQUIRED COMPONENTS Development)
+ find_path(BFS_JNI_INCLUDE jni.h HINTS "$ENV{JAVA_HOME}/include" REQUIRED)
+ find_path(BFS_JNI_PLATFORM jni_md.h HINTS "${BFS_JNI_INCLUDE}" PATH_SUFFIXES linux win32 darwin REQUIRED)
+ set_target_properties(bfs PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ set(JAVA_OUT "${CMAKE_CURRENT_BINARY_DIR}/classes")
+ set(BINDING "${CMAKE_CURRENT_BINARY_DIR}/bfs.jar")
+ set(HEADER "${CMAKE_CURRENT_BINARY_DIR}/bfs_Engine.h")
+ add_custom_command(OUTPUT "${BINDING}" "${HEADER}"
+   COMMAND "${CMAKE_COMMAND}" -E make_directory "${JAVA_OUT}"
+   COMMAND "${Java_JAVAC_EXECUTABLE}" --release 17 -encoding UTF-8 -d "${JAVA_OUT}" -h "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/java/bfs/Engine.java"
+   COMMAND "${Java_JAR_EXECUTABLE}" cf "${BINDING}" -C "${JAVA_OUT}" bfs
+   DEPENDS java/bfs/Engine.java VERBATIM)
+ add_library(bfs_jni SHARED src/engine.cpp src/jni.cpp "${HEADER}")
+ target_include_directories(bfs_jni PRIVATE "${BFS_JNI_INCLUDE}" "${BFS_JNI_PLATFORM}" "${CMAKE_CURRENT_BINARY_DIR}")
+ target_link_libraries(bfs_jni PRIVATE bfs)
+ set_target_properties(bfs_jni PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+ add_test(NAME jvm COMMAND "${Java_JAVA_EXECUTABLE}" -Xcheck:jni "-Djava.library.path=$<TARGET_FILE_DIR:bfs_jni>" -cp "${BINDING}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/EngineTest.java" "${CMAKE_CURRENT_SOURCE_DIR}/examples")
 endif()

@@ -1,0 +1,5 @@
+{
+  "compact": {"shoulders": 93, "chest": 92, "waist": 95, "hips": 105, "depth": 95, "torso": 95, "legs": 88},
+  "standard": {},
+  "athletic": {"shoulders": 118, "chest": 118, "waist": 89, "hips": 100, "arms": 105, "legs": 110, "depth": 110}
+}

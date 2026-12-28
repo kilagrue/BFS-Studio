@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-def render(cli, directory):
+def render(cli, directory, preset=None):
     clip = json.loads(Path(__file__).with_name("wave-motion.json").read_text())
     directory.mkdir()
     with subprocess.Popen([cli],cwd=directory,stdin=subprocess.PIPE,
@@ -22,7 +22,31 @@ def render(cli, directory):
                 raise RuntimeError(reply["error"])
             revision = reply["revision"]
             return reply["result"]
-        call("skeleton.create")
+        options = {}
+        if preset:
+            shapes = json.loads(Path(__file__).with_name("shapes.json").read_text())
+            options["shape"] = shapes[preset]
+        body = call("skeleton.create", **options)
+        if preset:
+            # The sample was authored around the default left shoulder and reach.
+            import math
+            bones = {j["id"]: j for j in body["joints"]}
+            shoulder = bones["upperArm_L"]["start"]
+            reach = sum(math.dist(bones[k]["start"], bones[k]["end"])
+                        for k in ("upperArm_L", "forearm_L"))
+            scale = reach / 5.2
+            goal = clip["constraints"][0]
+            for axis, origin in enumerate((1.6, 5.1, 0)):
+                shift = shoulder[axis] - origin * scale
+                channel = goal["target"][axis]
+                if isinstance(channel, dict):
+                    channel["base"] = shift + scale * channel["base"]
+                    channel["amplitude"] *= scale
+                else:
+                    goal["target"][axis] = shift + scale * channel
+                goal["pole"][axis] = shift + scale * goal["pole"][axis]
+            (directory/"clip.json").write_text(json.dumps(clip))
+            call("save", file="body.bfs4")
         call("motion.create",clip=clip)
         motion=call("motion.bake")
         tissue=[]
@@ -43,4 +67,4 @@ def render(cli, directory):
             raise RuntimeError("CLI exited with an error")
 
 if __name__=="__main__":
-    render(str(Path(sys.argv[1]).resolve()),Path(sys.argv[2]))
+    render(str(Path(sys.argv[1]).resolve()),Path(sys.argv[2]), *sys.argv[3:])

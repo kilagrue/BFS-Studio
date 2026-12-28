@@ -1,4 +1,5 @@
-# BFS 0.12
+# BFS 0.13
+[参数化人型与椭圆截面](API.md#参数化人型)
 [肢体形变与逐骨诊断](API.md#肢体形变)
 [动作函数、循环采样与序列帧导出](MOTION.md) · 示例见 examples/wave-motion.json。
 [反向运动学、联动与限位](RIG.md) · 示例见 examples/rig.jsonl。

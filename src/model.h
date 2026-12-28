@@ -13,6 +13,7 @@ struct Bone {
   QString boneId, fleshId, skinId;
   std::array<int, 5> profile{100, 100, 100, 100, 100};
   int pins = 0;
+  std::array<std::array<int, 2>, 9> contour{};
   QQuaternion pose;
   Vec offset;
   QQuaternion local() const {

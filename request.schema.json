@@ -120,6 +120,9 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 31
+              },
+              "contour": {
+                "$ref": "#/$defs/contour"
               }
             },
             "required": [
@@ -642,6 +645,21 @@
         }
       },
       "additionalProperties": false
+    },
+    "contour": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 200
+        }
+      }
     }
   },
   "oneOf": [
@@ -856,6 +874,9 @@
                       "minimum": -10000,
                       "maximum": 10000
                     }
+                  },
+                  "contour": {
+                    "$ref": "#/$defs/contour"
                   }
                 },
                 "minProperties": 1,
@@ -1076,6 +1097,52 @@
         },
         "op": {
           "const": "skeleton.create"
+        },
+        "shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shoulders": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "chest": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "waist": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "hips": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "arms": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "legs": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            },
+            "torso": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
+            }
+          }
         }
       },
       "required": [

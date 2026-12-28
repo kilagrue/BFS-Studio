@@ -28,7 +28,7 @@ QQuaternion quaternion(J value, S path) {
     fail("QUATERNION", path, "Expected unit quaternion [x,y,z,w]");
   return q.normalized();
 }
-O humanoid() {
+O humanoid(J shape) {
   Project p;
   p.modelId = "humanoid";
   p.bones.clear();
@@ -47,7 +47,7 @@ O humanoid() {
   int spine = add("spine", pelvis, 19, 10, 0, teal);
   int chest = add("chest", spine, 22, 12, 0, teal);
   int neck = add("neck", chest, 10, 4, 0, ivory);
-  add("head", neck, 21, 10, 0, ivory);
+  int head = add("head", neck, 21, 10, 0, ivory);
   for (int sign : {1, -1}) {
     S side = sign > 0 ? "_L" : "_R";
     int shoulder = add("clavicle" + side, chest, 16, 6, -sign * 90, teal);
@@ -58,6 +58,61 @@ O humanoid() {
     int thigh = add("thigh" + side, hip, 43, 8, -sign * 85, blue);
     int shin = add("shin" + side, thigh, 41, 6, -sign * 5, dark);
     add("foot" + side, shin, 19, 4, 0, gold, -90);
+  }
+  if (!shape.isUndefined()) {
+    if (!shape.isObject())
+      fail("TYPE", "/shape", "Expected an object");
+    auto o = shape.toObject();
+    fields(o, "/shape",
+           {"shoulders", "chest", "waist", "hips", "depth", "arms", "legs",
+            "torso"},
+           false);
+    auto ratio = [&](S key) {
+      return o.contains(key) ? number(o[key], "/shape/" + key, 80, 120) * .01
+                             : 1.;
+    };
+    double shoulder = ratio("shoulders"), bust = ratio("chest"),
+           waist = ratio("waist"), hips = ratio("hips"), depth = ratio("depth"),
+           arms = ratio("arms"), legs = ratio("legs"), torso = ratio("torso");
+    // Width and depth in world units, from the proximal to the distal ring.
+    auto contour = [&](int i, std::array<double, 9> w,
+                       std::array<double, 9> d) {
+      auto &b = p.bones[i];
+      for (int r = 0; r < 9; r++)
+        b.contour[r] = {qRound(1000 * w[r] / b.radius),
+                        qRound(1000 * d[r] * depth / b.radius)};
+    };
+    double hip = 1.38 * hips, mid = 1.03 * waist, rib = 1.26 * bust,
+           top = 1.62 * shoulder;
+    contour(pelvis,
+            {hip * .72, hip * .84, hip * .92, hip * .98, hip, hip, hip * .99,
+             hip * .98, hip * .97},
+            {.65, .79, .88, .93, .95, .96, .96, .95, .94});
+    contour(spine,
+            {hip * .97, hip * .94, hip * .82 + mid * .1, hip * .45 + mid * .5,
+             mid, mid, mid * .8 + rib * .2, mid * .4 + rib * .6, rib},
+            {.94, .91, .86, .81, .78, .78, .8, .84, .87});
+    contour(chest,
+            {rib, rib * 1.05, rib * 1.1, rib * 1.14, rib * 1.16, rib * 1.16,
+             rib * .65 + top * .35, top * .92, top * .80},
+            {.87, .91, .96, 1, 1.03, 1.02, .96, .83, .65});
+    contour(head, {.42, .62, .76, .83, .86, .86, .8, .65, .3},
+            {.55, .8, .93, 1, 1.02, 1, .94, .76, .35});
+    for (auto &b : p.bones) {
+      auto id = b.boneId.section('_', 0, 0);
+      double scale = 1;
+      if (id == "clavicle")
+        scale = shoulder;
+      if (id == "hip")
+        scale = hips;
+      if (id == "upperArm" || id == "forearm")
+        scale = arms;
+      if (id == "thigh" || id == "shin")
+        scale = legs;
+      if (id == "spine" || id == "chest")
+        scale = torso;
+      b.length = qRound(b.length * scale);
+    }
   }
   return migrate(p);
 }

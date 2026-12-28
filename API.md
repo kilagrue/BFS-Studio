@@ -89,3 +89,21 @@ profile 是沿骨长 25%、37.5%、50%、62.5%、75% 五个位置的半径百分
 pose.set、motion.sample 和 diagnose 的结果含 tissue 数组，按 bone 定位。标准左右 upperArm → forearm 和 thigh → shin 单子骨链根据子骨局部 X 轴偏转角 θ 计算 activation = min(1, 1 − cos θ)。绕自身长轴扭转不会触发。五个内部截面重新分配半径，保持骨轴和接缝位置不变。centerScale 表示中间截面的半径倍率。
 
 volumeRatio 为各骨段当前四面体绝对体积之和除以绑定体积之和。minCellRatio 为最小带符号体积比，接近零时需要留意塌陷。invalidCells 为翻转或塌陷数，非零时应先调整姿态。求解器在 0.85 至 1.15 倍范围内搜索体积补偿，发现异常或目标不可达时保留原姿态网格。该方法只约束激活骨段的总体积，不模拟独立肌束或肌肉碰撞。
+
+## 参数化人型
+
+```json
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{"shoulders":118,"chest":118,"waist":89,"hips":100,"arms":105,"legs":110,"depth":110}}
+```
+
+省略 shape 保持旧版外形。空对象启用新轮廓。各项为 80 至 120 的整数百分比，默认 100。shoulders 控制锁骨长度和胸廓上缘，chest 控制胸廓宽度，waist 控制腰宽，hips 控制骨盆宽度与髋骨长度，depth 调整躯干与头部前后厚度。arms、legs、torso 分别调整双臂、双腿和脊柱与胸段长度，按 0.1 单位取整，手脚尺寸不变。inspect 和 .bfs4 保存生成后的骨长及截面，原始参数请另外保存。
+
+可在 flesh 上通过 apply 设置 contour。沿骨轴从起点到终点依次给出九对整数，每对为截面局部两个半轴相对于 radius 的百分比，允许 10 至 200。中间五环再叠加 profile。焊接处共用父骨末环，分叉处仍独立封口。编辑后用 diagnose 检查 invalidCells。
+
+在运行包目录执行以下命令，输出目录应尚未创建。
+
+```sh
+python3 examples/render_motion.py ./bfs-cli frames athletic
+```
+
+[三种预设](examples/shapes.json) 可选 compact、standard、athletic。脚本根据左肩和臂长换算挥手目标及肘部参考点，输出 body.bfs4、clip.json、motion.json、tissue.json 和 48 张透明 PNG。其他动作需单独设置目标。

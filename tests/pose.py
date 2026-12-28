@@ -59,5 +59,23 @@ with tempfile.TemporaryDirectory() as d:
     for t in active.values():
         assert t["centerScale"]>1.08 and abs(t["volumeRatio"]-1)<1e-5
         assert t["minCellRatio"]>0
+    shaped=call('skeleton.create',shape=dict(shoulders=120,waist=80,hips=120,arms=110,legs=90))
+    assert shaped['invalidCells']==0
+    ends={j['id']:j['end'] for j in shaped['joints']}
+    for bone in ('clavicle','upperArm','forearm','hip','thigh','shin'):
+        x,y,z=ends[bone+'_L']
+        assert close([-x,y,z],ends[bone+'_R'])
+    assert abs(ends['clavicle_L'][0]-1.9)<1e-5
+    saved=call('inspect')['model']
+    flesh={f['bone']:f for f in saved['flesh']}
+    assert flesh['spine']['contour'][4]==[82,78]
+    call('save',file='shape.bfs4')
+    for shape in (None,{'legs':79},{'chest':121},{'waist':80.5},{'bad':100}):
+        call('skeleton.create',False,shape=shape)
+    call('apply',False,expectedRevision=8,changes=[dict(id=flesh['chest']['id'],set={'contour':[[100,100]]})])
+    assert call('inspect')['model']==saved
+    call('skeleton.create')
+    call('load',file='shape.bfs4')
+    assert call('inspect')['model']==saved
     p.stdin.close()
     assert p.wait()==0

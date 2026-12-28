@@ -161,9 +161,11 @@ class Session {
       keys << "clip" << "expectedRevision";
     if (op == "motion.sample")
       keys << "time" << "expectedRevision";
+    if (op == "skeleton.create" && req.contains("shape"))
+      keys << "shape";
     fields(req, "", keys);
     if (op == "skeleton.create") {
-      auto candidate = humanoid();
+      auto candidate = humanoid(req.value("shape"));
       auto result = describe(compileModel(candidate));
       motion = {};
       model = candidate;

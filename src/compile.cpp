@@ -68,6 +68,7 @@ Compiled compileModel(O model) {
           auto required = o;
           required.remove("profile");
           required.remove("pins");
+          required.remove("contour");
           fields(required, path,
                  {"id", "bone", "radius", "stiffness", "damping"});
         } else
@@ -139,6 +140,20 @@ Compiled compileModel(O model) {
       added.boneId = id;
       added.fleshId = fid;
       added.skinId = s["id"].toString();
+      if (f.contains("contour")) {
+        auto rings = f["contour"].toArray();
+        if (rings.size() != 9)
+          fail("COUNT", fp + "/contour", "Expected nine rings");
+        for (int r = 0; r < 9; r++) {
+          auto pair = rings[r].toArray();
+          S path = fp + "/contour/" + S::number(r);
+          if (pair.size() != 2)
+            fail("COUNT", path, "Expected two radius percentages");
+          for (int k = 0; k < 2; k++)
+            added.contour[r][k] =
+                number(pair[k], path + "/" + S::number(k), 10, 200);
+        }
+      }
       if (f.contains("pins"))
         added.pins = number(f["pins"], fp + "/pins", 0, 31);
       if (f.contains("profile")) {
@@ -188,6 +203,12 @@ O migrate(Project p) {
         {"radius", b.radius / 10.},
         {"stiffness", b.stiffness},
         {"damping", b.damping}};
+    if (b.contour[0][0]) {
+      A rings;
+      for (auto pair : b.contour)
+        rings.append(A{pair[0], pair[1]});
+      f["contour"] = rings;
+    }
     if (b.profile != Bone{}.profile) {
       A a;
       for (int v : b.profile)
@@ -225,7 +246,7 @@ O patch(O model, A edits) {
         if (layer == "bones")
           allowed << "pose" << "offset";
         if (layer == "flesh")
-          allowed << "profile" << "pins";
+          allowed << "profile" << "pins" << "contour";
         fields(props, path + "/set", allowed, false);
         for (auto key : props.keys())
           item[key] = props[key];

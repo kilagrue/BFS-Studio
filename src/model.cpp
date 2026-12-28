@@ -102,18 +102,26 @@ void Body::build(const Project &doc) {
       float t = float(r) / rings,
             rad = b.radius * .1f * (.48f + .52f * std::sin(t * 3.14159265f));
       const int band = r >= 2 && r <= 6 ? r - 2 : -1;
-      if (band >= 0)
+      float depth = rad;
+      if (b.contour[r][0]) {
+        rad = b.radius * .001f * b.contour[r][0];
+        depth = b.radius * .001f * b.contour[r][1];
+      }
+      if (band >= 0) {
         rad *= b.profile[band] * .01f;
+        depth *= b.profile[band] * .01f;
+      }
       for (int j = -1; j < sides; j++) {
         float a = j * 6.2831853f / sides;
         auto frame = frames[n];
         if (r == rings && outgoing) {
           frame = seams[n];
-          rad = .048f * std::min(b.radius, doc.bones[next[n]].radius);
+          if (!b.contour[r][0])
+            depth = rad = .048f * std::min(b.radius, doc.bones[next[n]].radius);
         }
-        rest.push_back(
-            start + (tips[n] - start) * t +
-            frame * Vec(0, j < 0 ? 0 : rad * cos(a), j < 0 ? 0 : rad * sin(a)));
+        rest.push_back(start + (tips[n] - start) * t +
+                       frame * Vec(0, j < 0 ? 0 : rad * cos(a),
+                                   j < 0 ? 0 : depth * sin(a)));
         owner.push_back(n);
         section.push_back(band);
         weight.push_back(j < 0 || (band >= 0 && (b.pins & (1 << band))) ? 0

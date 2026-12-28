@@ -120,3 +120,18 @@ python3 examples/render_motion.py ./bfs-cli frames standard fused
 算法对当前肉体四面体的并集采样，细网格间距为 0.05，合并采样并平滑后用行进四面体提取等值面。PNG 使用共享顶点法线及根骨对应的皮肤颜色。OBJ 仅含顶点与三角面。返回的 vertices 和 triangles 为融合后的数量。模型、物理网格、版本号和 .bfs4 均不受影响。
 
 每帧重新生成，顶点编号不跨帧保持。不支持分区贴图，细小结构可能丢失，靠得过近的肢体可能粘连。INVALID_CELLS 表示原网格异常，可用 diagnose 定位。SURFACE_EMPTY 表示没有提取到表面。SURFACE_LIMIT 表示超过网格、运算量或顶点预算，建议缩小模型范围或使用默认模式。
+
+## 绑定皮肤
+
+在 render 和 export 的顶层使用 `"surface":"bound"`。此模式只用于 CLI 的 PNG 与 OBJ 输出，默认模式与 fused 保持兼容。运行包示例需要未使用的输出文件名和目录。
+
+```sh
+./bfs-cli < examples/bound.jsonl
+python3 examples/render_motion.py ./bfs-cli frames standard bound
+```
+
+[完整请求](examples/bound.jsonl) 创建人型并导出弯肘前后的两个网格。在绑定姿态下生成一次连续表面，每个顶点记录附近 32 个肉体表面节点的权重和骨骼局部偏移。姿态改变时根据节点位置和骨骼旋转更新顶点，平滑关节过渡。按绑定权重混合各部位 skins.color，渲染时插值顶点色。通过 apply 修改对应皮肤的 color 后，下一次渲染会重建绑定。
+
+同一模型只改变姿态时，顶点顺序、面索引、顶点色保持一致。临时接触的手臂和躯干不会新增连接。绑定时已重叠的部位可能连在一起，运动中仍有穿插或拉伸的可能。INVALID_CELLS 仅检查肉体四面体，不检查外表面自交。
+
+返回 vertices、triangles 和 vertexColors。OBJ 采用 v x y z r g b 扩展，颜色范围为 0 至 1，部分查看器会忽略颜色。当前未生成 UV 或图片纹理。绑定缓存属于当前会话，保存的 .bfs4 仍是可编辑模型。

@@ -111,7 +111,15 @@ QImage render(const Surface &s, const Camera &c,
         }
         Vec normal = (normals[f.a] * u + normals[f.b] * v + normals[f.c] * t)
                          .normalized();
-        row[x] = shade(s.colors[f.bone], normal, c.light * .01f);
+        auto color = s.colors[f.bone];
+        if (s.vertexColors.size() == pos.size()) {
+          auto &rgb = s.vertexColors;
+          auto value =
+              (rgb[f.a] * u + rgb[f.b] * v + rgb[f.c] * t) / (u + v + t);
+          color =
+              QColor(qRound(value.x()), qRound(value.y()), qRound(value.z()));
+        }
+        row[x] = shade(color, normal, c.light * .01f);
       }
     }
   }

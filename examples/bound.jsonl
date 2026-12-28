@@ -1,0 +1,6 @@
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{}}
+{"apiVersion":1,"requestId":"before","op":"render","file":"before.png","options":{"view":"front","width":480,"height":576,"focus":[0,1,0],"orthoHeight":20}}
+{"apiVersion":1,"requestId":"after","op":"render","surface":"bound","file":"after.png","options":{"view":"front","width":480,"height":576,"focus":[0,1,0],"orthoHeight":20}}
+{"apiVersion":1,"requestId":"mesh","op":"export","surface":"bound","file":"body.obj"}
+{"apiVersion":1,"requestId":"move","op":"pose.set","expectedRevision":1,"rotations":{"forearm_L":[0,0,75]}}
+{"apiVersion":1,"requestId":"moved","op":"export","surface":"bound","file":"posed.obj"}

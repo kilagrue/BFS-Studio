@@ -1,3 +1,4 @@
+#include "binding.h"
 #include "compile.h"
 #include "model.h"
 #include "motion.h"
@@ -116,6 +117,7 @@ S filename(J value, S op) {
 class Session {
   O model;
   Motion motion;
+  SkinBinding binding;
   int revision = 0;
   QMap<S, std::pair<O, O>> cache;
   QQueue<S> fifo;
@@ -167,10 +169,11 @@ class Session {
     if ((op == "render" || op == "export") && req.contains("surface"))
       keys << "surface";
     fields(req, "", keys);
+    bool bound = req.value("surface") == "bound";
     bool fused = req.contains("surface");
-    if (fused && (req["surface"] != "fused" ||
+    if (fused && ((!bound && req["surface"] != "fused") ||
                   (op == "export" && !req["file"].toString().endsWith(".obj"))))
-      fail("SURFACE", "/surface", "Expected fused for PNG or OBJ");
+      fail("SURFACE", "/surface", "Expected fused or bound for PNG or OBJ");
     if (op == "skeleton.create") {
       auto candidate = humanoid(req.value("shape"));
       auto result = describe(compileModel(candidate));
@@ -300,12 +303,20 @@ class Session {
     S name = filename(req["file"], op);
     QByteArray data;
     O output;
-    auto fuse = [&](Body &body) {
+    auto fuse = [&](Body &body) -> const Surface * {
       if (!fused)
-        return;
+        return nullptr;
+      if (bound) {
+        auto &mesh = binding.pose(c.project, body);
+        output["vertices"] = int(mesh.points.size());
+        output["triangles"] = int(mesh.faces.size());
+        output["vertexColors"] = true;
+        return &mesh;
+      }
       body = fusedSkin(body);
       output["vertices"] = int(body.points.size());
       output["triangles"] = int(body.skin.size());
+      return nullptr;
     };
     if (op == "render") {
       if (req.contains("options") && !req["options"].isObject())
@@ -357,10 +368,12 @@ class Session {
       }
       Body body;
       body.build(c.project);
-      fuse(body);
+      auto mesh = fuse(body);
       QBuffer buffer(&data);
       buffer.open(QIODevice::WriteOnly);
-      if (!render(snapshot(c.project, body), camera).save(&buffer, "PNG"))
+      if (!(mesh ? render(*mesh, camera)
+                 : render(snapshot(c.project, body), camera))
+               .save(&buffer, "PNG"))
         fail("PNG", "/file", "Image encoding failed");
     } else if (op == "save")
       data =
@@ -370,8 +383,7 @@ class Session {
     else if (name.endsWith(".obj")) {
       Body b;
       b.build(c.project);
-      fuse(b);
-      data = b.obj();
+      data = fuse(b) ? binding.obj() : b.obj();
     } else
       data = c.project.encode();
     if (QFileInfo::exists(name))

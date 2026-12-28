@@ -16,6 +16,7 @@ struct Surface {
   std::vector<Vec> points;
   std::vector<Face> faces;
   std::vector<QColor> colors;
+  std::vector<Vec> vertexColors;
 };
 Surface snapshot(const Project &, const Body &);
 QImage render(const Surface &, const Camera &,

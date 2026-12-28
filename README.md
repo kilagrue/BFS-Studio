@@ -1,4 +1,5 @@
-# BFS 0.11
+# BFS 0.12
+[肢体形变与逐骨诊断](API.md#肢体形变)
 [动作函数、循环采样与序列帧导出](MOTION.md) · 示例见 examples/wave-motion.json。
 [反向运动学、联动与限位](RIG.md) · 示例见 examples/rig.jsonl。
 [人型骨架、姿态矩阵与探针](POSE.md) · 示例见 examples/pose.jsonl。

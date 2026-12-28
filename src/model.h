@@ -30,6 +30,10 @@ struct Face {
   bool dark;
 };
 struct Body {
+  struct Muscle {
+    float activation = 0, centerScale = 1;
+  };
+  std::vector<Muscle> muscles;
   std::vector<QQuaternion> rotations;
   int welded = 0;
   struct Edge {

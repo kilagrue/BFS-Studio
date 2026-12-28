@@ -6,7 +6,7 @@
 python3 examples/render_motion.py ./bfs-cli frames
 ```
 
-[挥手示例](examples/wave-motion.json) 以 24 fps 输出 48 张透明 PNG 和一份 motion.json。修改示例中手腕目标的 amplitude 可改变挥手幅度。修改后检查每帧的 invalidCells，极端姿态可能造成网格翻转或塌陷。
+[挥手示例](examples/wave-motion.json) 以 24 fps 输出 48 张透明 PNG 、动作数据 motion.json 和逐帧诊断 tissue.json。修改示例中手腕目标的 amplitude 可改变挥手幅度。修改后检查每帧的 invalidCells，极端姿态可能造成网格翻转或塌陷。
 
 ## AI 调用顺序
 

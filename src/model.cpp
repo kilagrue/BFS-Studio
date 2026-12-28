@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QQuaternion>
 #include <QTextStream>
+#include <algorithm>
 #include <cmath>
 #include <set>
 namespace bfs {
@@ -167,6 +168,76 @@ void Body::build(const Project &doc) {
       rest[j] = tips[i] + half * (rest[j] - bindTips[i]);
     } else
       rest[j] = anchors[i] + delta[i] * (rest[j] - bindOrigins[i]);
+  }
+  // Redistribute the five interior rings. Shared seams and axial nodes stay
+  // fixed.
+  muscles.resize(count);
+  constexpr int stride = sides + 1, perBone = rings * sides * 3;
+  for (int i = 0; i < count; i++) {
+    if (children[i] != 1)
+      continue;
+    const auto &child = doc.bones[next[i]];
+    const auto &id = doc.bones[i].boneId;
+    float gain = 0;
+    for (const auto &side : {QString("_L"), QString("_R")}) {
+      if (id == "upperArm" + side && child.boneId == "forearm" + side)
+        gain = .16f;
+      if (id == "thigh" + side && child.boneId == "shin" + side)
+        gain = .11f;
+    }
+    if (!gain)
+      continue;
+    // Swing of the child's longitudinal axis ignores pure local twist.
+    float activation = std::clamp(
+        1.f - (child.pose.normalized() * Vec(1, 0, 0)).x(), 0.f, 1.f);
+    if (activation < 1e-6f)
+      continue;
+    auto &muscle = muscles[i];
+    muscle.activation = activation;
+    int middle = ends[i] - 4 * stride;
+    constexpr float shape[] = {-.7f, .05f, 1.f, .05f, -.7f};
+    auto deform = [&](float scale, bool bind) {
+      for (int k = 0; k < 5; k++) {
+        int center = middle + (k - 2) * stride;
+        float factor = scale * (1 + gain * activation * shape[k]);
+        for (int j = 1; j <= sides; j++) {
+          auto v = rest[center + j] - rest[center];
+          points[center + j] = rest[center] + v * factor;
+        }
+      }
+      double total = 0;
+      for (int k = i * perBone; k < (i + 1) * perBone; k++) {
+        auto &cell = cells[k];
+        if (bind) {
+          total += std::abs(cell.volume);
+          continue;
+        }
+        auto [a, b, c, d] = cell.ids;
+        float v = dot(points[b] - points[a],
+                      cross(points[c] - points[a], points[d] - points[a]));
+        if (v * cell.volume <= 0)
+          return -1.;
+        total += std::abs(v);
+      }
+      return total;
+    };
+    points = rest;
+    double target = deform(1, true);
+    float lo = .85f, hi = 1.15f;
+    double low = deform(lo, false);
+    if (low < 0 || low > target || deform(hi, false) < target)
+      continue;
+    for (int step = 0; step < 17; step++) {
+      float mid = (lo + hi) * .5f;
+      if (deform(mid, false) < target)
+        lo = mid;
+      else
+        hi = mid;
+    }
+    if (deform(hi, false) > 0) {
+      muscle.centerScale = hi * (1 + gain * activation);
+      rest = points;
+    }
   }
   points = rest;
   velocity.resize(points.size());

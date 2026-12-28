@@ -49,5 +49,15 @@ with tempfile.TemporaryDirectory() as d:
     assert call('pose.matrix')['bones']==m
     call('pose.set',expectedRevision=4,rotations={'forearm_L':[0,0,180]})
     assert call('diagnose')['invalidCells']>0
+    report=call("diagnose")
+    assert sum(t["invalidCells"] for t in report["tissue"])==report["invalidCells"]
+    call("pose.reset",expectedRevision=5)
+    flex=call("pose.set",expectedRevision=6,rotations={"forearm_L":[0,0,80],"shin_R":[0,0,80],"forearm_R":[90,0,0]})
+    assert flex["invalidCells"]==0
+    active={t["bone"]:t for t in flex["tissue"] if t["activation"]}
+    assert set(active)=={"upperArm_L","thigh_R"}
+    for t in active.values():
+        assert t["centerScale"]>1.08 and abs(t["volumeRatio"]-1)<1e-5
+        assert t["minCellRatio"]>0
     p.stdin.close()
     assert p.wait()==0

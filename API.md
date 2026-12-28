@@ -76,3 +76,16 @@ profile 是沿骨长 25%、37.5%、50%、62.5%、75% 五个位置的半径百分
 [ik.solve 和 rig.solve](RIG.md) 支持双骨 IK、多骨链 FABRIK、驱动、镜像、朝向和单轴限位。
 
 动作接口 motion.create、motion.sample、motion.bake 见 [动作指南](MOTION.md)。
+
+## 肢体形变
+
+在 skeleton.create 后发送以下 JSON 行。第一条写入需要以当前版本为准。
+
+```json
+{"apiVersion":1,"requestId":"flex","op":"pose.set","expectedRevision":1,"rotations":{"forearm_L":[0,0,80],"shin_R":[0,0,80]}}
+{"apiVersion":1,"requestId":"check","op":"diagnose"}
+```
+
+pose.set、motion.sample 和 diagnose 的结果含 tissue 数组，按 bone 定位。标准左右 upperArm → forearm 和 thigh → shin 单子骨链根据子骨局部 X 轴偏转角 θ 计算 activation = min(1, 1 − cos θ)。绕自身长轴扭转不会触发。五个内部截面重新分配半径，保持骨轴和接缝位置不变。centerScale 表示中间截面的半径倍率。
+
+volumeRatio 为各骨段当前四面体绝对体积之和除以绑定体积之和。minCellRatio 为最小带符号体积比，接近零时需要留意塌陷。invalidCells 为翻转或塌陷数，非零时应先调整姿态。求解器在 0.85 至 1.15 倍范围内搜索体积补偿，发现异常或目标不可达时保留原姿态网格。该方法只约束激活骨段的总体积，不模拟独立肌束或肌肉碰撞。

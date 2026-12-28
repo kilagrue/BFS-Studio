@@ -25,14 +25,17 @@ def render(cli, directory):
         call("skeleton.create")
         call("motion.create",clip=clip)
         motion=call("motion.bake")
+        tissue=[]
         invalid=[]
         for i,frame in enumerate(motion["frames"]):
             state=call("motion.sample",time=frame["time"])
+            tissue.append(dict(time=frame["time"], tissue=state["tissue"]))
             if state["invalidCells"]:
                 invalid.append(i)
             call("render",file=f"wave-{i:03d}.png",options=dict(
                 width=480,height=576,focus=[0,1,0],orthoHeight=20,view="front"))
         (directory/"motion.json").write_text(json.dumps(motion))
+        (directory/"tissue.json").write_text(json.dumps(tissue))
         print("Frames",len(motion["frames"]),"max IK residual",motion["maxIKResidual"],
               "missed goals",motion["failedGoals"],"frames with invalid cells",invalid)
         proc.stdin.close()

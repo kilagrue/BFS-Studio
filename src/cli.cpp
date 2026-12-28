@@ -45,13 +45,37 @@ O describe(const Compiled &c) {
   int capped = c.order.size() - 1 - body.welded;
   int invalid = 0;
   float worst = 0;
+  A tissue;
+  struct Stats {
+    double bind = 0, posed = 0, minimum = 1e30;
+    int bad = 0;
+  };
+  std::vector<Stats> stats(c.order.size());
   for (auto &t : body.cells) {
     auto [a, b, d, e] = t.ids;
     auto &p = body.points;
     float current = Vec::dotProduct(
         p[b] - p[a], Vec::crossProduct(p[d] - p[a], p[e] - p[a]));
-    if (t.volume * current <= 0)
+    // The final vertex always belongs to the distal ring of this prism.
+    auto &st = stats[body.owner[e]];
+    st.bind += std::abs(t.volume);
+    st.posed += std::abs(current);
+    st.minimum =
+        std::min(st.minimum, t.volume ? double(current) / t.volume : 0.);
+    if (t.volume * current <= 0) {
       invalid++;
+      st.bad++;
+    }
+  }
+  for (int i = 0; i < c.order.size(); i++) {
+    auto &st = stats[i];
+    auto muscle = body.muscles[i];
+    tissue.append(O{{"bone", c.order[i]},
+                    {"activation", muscle.activation},
+                    {"centerScale", muscle.centerScale},
+                    {"volumeRatio", st.bind ? st.posed / st.bind : 0.},
+                    {"minCellRatio", st.minimum},
+                    {"invalidCells", st.bad}});
   }
   for (int i = 0; i < c.order.size(); i++)
     worst = std::max(worst, std::abs((body.tips[i] - body.anchors[i]).length() -
@@ -62,6 +86,7 @@ O describe(const Compiled &c) {
   if (invalid)
     warnings.append(O{{"code", "INVERTED_OR_COLLAPSED"}, {"count", invalid}});
   return {{"joints", joints},
+          {"tissue", tissue},
           {"maxLengthError", worst},
           {"invalidCells", invalid},
           {"bounds", A{xyz(low), xyz(high)}},

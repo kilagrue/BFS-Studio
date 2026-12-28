@@ -17,6 +17,8 @@
 #include <QStatusBar>
 #include <QTimer>
 #include <QToolBar>
+#include <QtMath>
+#include <functional>
 using namespace bfs;
 class View : public QWidget {
 public:
@@ -28,7 +30,48 @@ public:
   Vec center, goal;
   QQuaternion rotation;
   QPointF last;
+  bool drawing = false, drawMode = false;
+  std::function<void(int)> selectBone;
+  std::function<void(Bone)> append;
+  int nearest(QPointF point, bool tipsOnly) {
+    double best = 18;
+    int hit = -1;
+    for (int i = 0; i < int(doc.bones.size()); i++) {
+      auto a = screen(body.anchors[i]), d = screen(body.tips[i]) - a;
+      double t =
+          tipsOnly
+              ? 1
+              : std::clamp(QPointF::dotProduct(point - a, d) /
+                               std::max(.000001, QPointF::dotProduct(d, d)),
+                           0., 1.);
+      double distance = QLineF(point, a + t * d).length();
+      if (distance < best) {
+        best = distance;
+        hit = i;
+      }
+    }
+    return hit;
+  }
+  void finish(QPointF end) {
+    drawing = false;
+    update();
+    QPointF d = end - screen(body.tips[selected]);
+    if (QLineF(QPointF(), d).length() < 12)
+      return;
+    Vec dir = body.rotations[selected].conjugated() *
+              (rotation.conjugated() * Vec(d.x(), -d.y(), 0));
+    Bone child;
+    child.parent = selected;
+    child.length = std::clamp(qRound(dir.length() * 10 / scale), 10, 60);
+    child.radius = std::min(doc.bones[selected].radius, 4);
+    dir.normalize();
+    child.bend =
+        qRound(qRadiansToDegrees(std::asin(std::clamp(dir.y(), -1.f, 1.f))));
+    child.twist = qRound(qRadiansToDegrees(std::atan2(-dir.z(), dir.x())));
+    append(child);
+  }
   void rebuild() {
+    drawing = false;
     grab = -1;
     body.build(doc);
     Vec lo, hi;
@@ -83,7 +126,7 @@ public:
         g.drawPolygon(
             QPolygonF{screen(p[f.a]), screen(p[f.b]), screen(p[f.c])});
       }
-    if (bones)
+    if (bones || drawMode)
       for (int i = 0; i < int(doc.bones.size()); i++) {
         QPointF a = screen(body.anchors[i]), b = screen(body.tips[i]);
         g.setPen(QPen(QColor("#252433"), 11, Qt::SolidLine, Qt::RoundCap));
@@ -101,12 +144,34 @@ public:
                    .arg(doc.bones.size())
                    .arg(body.cells.size())
                    .arg(faces.size()));
-    g.drawText(20, height() - 20, "左键拖动肉层     右键环视     滚轮缩放");
+    g.drawText(
+        20, 52,
+        QString("连续关节 %1 / %2").arg(body.welded).arg(doc.bones.size() - 1));
+    g.drawText(20, height() - 20,
+               drawMode ? "从骨末端拖出子骨 · 单击骨干选择"
+                        : "左键拉肉   Ctrl 选骨   Shift 从骨末端建骨   "
+                          "右键环视   滚轮缩放");
+    if (drawing) {
+      g.setPen(QPen(QColor("#ffc369"), 3, Qt::DashLine));
+      g.drawLine(screen(body.tips[selected]), last);
+      g.drawEllipse(last, 6, 6);
+    }
   }
   void mousePressEvent(QMouseEvent *e) override {
     last = e->position();
     if (e->button() != Qt::LeftButton)
       return;
+    bool build = drawMode || (e->modifiers() & Qt::ShiftModifier);
+    if (build || (e->modifiers() & Qt::ControlModifier)) {
+      int hit = nearest(last, build);
+      drawing = build && hit >= 0;
+      if (hit < 0)
+        hit = nearest(last, false);
+      if (hit >= 0)
+        selectBone(hit);
+      update();
+      return;
+    }
     float best = 36;
     for (int i = 0; i < int(body.points.size()); i++)
       if (body.weight[i]) {
@@ -123,6 +188,10 @@ public:
   void mouseMoveEvent(QMouseEvent *e) override {
     auto d = e->position() - last;
     last = e->position();
+    if (drawing) {
+      update();
+      return;
+    }
     if (grab >= 0) {
       Vec base = body.rest[grab];
       Vec delta =
@@ -136,7 +205,11 @@ public:
       update();
     }
   }
-  void mouseReleaseEvent(QMouseEvent *) override { grab = -1; }
+  void mouseReleaseEvent(QMouseEvent *e) override {
+    if (drawing && e->button() == Qt::LeftButton)
+      finish(e->position());
+    grab = -1;
+  }
   void wheelEvent(QWheelEvent *e) override {
     zoom = std::clamp(zoom * float(std::exp(e->angleDelta().y() * .001)), .2f,
                       8.f);
@@ -180,7 +253,7 @@ public:
       QSignalBlocker block(f);
       f->setValue(n);
     }
-    setWindowTitle(QString("BFS Studio  0.2    /    ") +
+    setWindowTitle(QString("BFS Studio  0.3    /    ") +
                    (path.isEmpty() ? "未命名" : path) +
                    (saved == v->doc.encode() ? "" : " *"));
     v->update();
@@ -279,6 +352,38 @@ public:
        history(redo, undo);
      })->setShortcut(QKeySequence::Redo);
     t->addSeparator();
+    v->selectBone = [this](int i) {
+      v->selected = i;
+      refresh();
+    };
+    v->append = [this](Bone b) {
+      if (v->doc.bones.size() >= 64) {
+        statusBar()->showMessage("已达 64 骨上限", 3000);
+        return;
+      }
+      record();
+      v->doc.bones.push_back(b);
+      v->selected = v->doc.bones.size() - 1;
+      changed();
+    };
+    auto draw = t->addAction("拖建骨");
+    draw->setCheckable(true);
+    connect(draw, &QAction::toggled, this, [this](bool on) {
+      v->drawMode = on;
+      v->update();
+    });
+    auto camera = [this, t](QString text, float yaw, float pitch) {
+      t->addAction(text, [this, yaw, pitch] {
+        v->yaw = yaw;
+        v->pitch = pitch;
+        v->zoom = 1;
+        v->update();
+      });
+    };
+    camera("正", 0, 0);
+    camera("顶", 0, 90);
+    camera("侧", 90, 0);
+    camera("立体", -18, 16);
     auto pause = t->addAction("暂停");
     connect(pause, &QAction::triggered, this, [this, pause] {
       v->play = !v->play;
@@ -388,6 +493,27 @@ int main(int argc, char **argv) {
   Editor e;
   e.show();
   if (app.arguments().contains("--smoke")) {
+    e.grab();
+    auto tip = e.v->screen(e.v->body.tips[1]);
+    if (e.v->nearest(tip, true) != 1)
+      return 2;
+    auto send = [&](QEvent::Type type, QPointF pos) {
+      QMouseEvent event(
+          type, pos, e.v->mapToGlobal(pos),
+          type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton,
+          type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton,
+          Qt::ShiftModifier);
+      QApplication::sendEvent(e.v, &event);
+    };
+    send(QEvent::MouseButtonPress, tip);
+    if (!e.v->drawing || e.v->selected != 1)
+      return 4;
+    send(QEvent::MouseMove, tip + QPointF(90, -42));
+    send(QEvent::MouseButtonRelease, tip + QPointF(90, -42));
+    if (e.v->doc.bones.size() != 3 || e.v->doc.bones.back().parent != 1)
+      return 3;
+    e.history(e.undo, e.redo);
+    e.v->selectBone(0);
     e.fields[0]->setValue(41);
     e.history(e.undo, e.redo);
     return e.v->doc.bones[0].length != 30 || e.grab().isNull();

@@ -1,3 +1,4 @@
+#include <QQuaternion>
 #pragma once
 #include <QJsonDocument>
 #include <QVector3D>
@@ -20,6 +21,8 @@ struct Face {
   bool dark;
 };
 struct Body {
+  std::vector<QQuaternion> rotations;
+  int welded = 0;
   struct Edge {
     int i, j;
     float length, lambda;

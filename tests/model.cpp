@@ -2,6 +2,7 @@
 #include <QFile>
 #include <cmath>
 #include <iostream>
+#include <map>
 using namespace bfs;
 #define CHECK(condition)                                                       \
   if (!(condition)) {                                                          \
@@ -20,7 +21,23 @@ int main(int argc, char **argv) {
   CHECK(!other.decode("broken") && other.encode() == bytes)
   Body body;
   body.build(doc);
-  CHECK(body.cells.size() == 4 * 288 && body.skin.size() == 4 * 216)
+  CHECK(body.cells.size() == 4 * 288 && body.skin.size() == 4 * 216 - 24 &&
+        body.welded == 1)
+  std::map<std::pair<int, int>, int> uses;
+  for (auto f : body.skin) {
+    int ids[] = {f.a, f.b, f.c, f.a};
+    for (int j = 0; j < 3; j++)
+      uses[std::minmax(ids[j], ids[j + 1])]++;
+  }
+  for (auto entry : uses)
+    CHECK(entry.second == 2)
+  Project chain;
+  Body mesh;
+  mesh.build(chain);
+  CHECK(mesh.welded == 1 && mesh.points.size() == 221)
+  chain.bones[1].bend = 179;
+  mesh.build(chain);
+  CHECK(mesh.welded == 0)
   CHECK(body.anchors[2] == body.tips[0])
   for (auto &t : body.cells)
     CHECK(std::abs(t.volume) > 1e-6)

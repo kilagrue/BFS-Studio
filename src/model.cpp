@@ -47,7 +47,10 @@ static Vec cross(Vec a, Vec b) { return Vec::crossProduct(a, b); }
 static float dot(Vec a, Vec b) { return Vec::dotProduct(a, b); }
 void Body::build(const Project &doc) {
   *this = Body{};
-  std::vector<QQuaternion> rotations;
+  const int count = doc.bones.size();
+  std::vector<int> children(count), ends(count), next(count, -1);
+  std::vector<QQuaternion> frames, seams(count);
+  std::vector<bool> join(count);
   std::set<std::pair<int, int>> unique;
   constexpr int sides = 12, rings = 8;
   for (int n = 0; n < int(doc.bones.size()); n++) {
@@ -58,18 +61,55 @@ void Body::build(const Project &doc) {
     rotations.push_back(rot);
     anchors.push_back(start);
     tips.push_back(start + rot * Vec(b.length * .1f, 0, 0));
-    int offset = rest.size();
+    Vec axis = rot * Vec(1, 0, 0);
+    auto frame = rot;
+    if (n) {
+      int parent = b.parent;
+      children[parent]++;
+      Vec before = rotations[parent] * Vec(1, 0, 0);
+      auto swing = QQuaternion::rotationTo(before, axis);
+      frame = swing * frames[parent];
+      seams[parent] =
+          QQuaternion::slerp(QQuaternion(), swing, .5f) * frames[parent];
+      float cosine = dot(before, axis);
+      // Keep the neighbouring sections on opposite sides of the joint plane.
+      auto fits = [&](Bone x) {
+        return x.radius * .68f * std::sqrt(std::max(0.f, 1 - cosine)) <
+               x.length / float(rings) * std::sqrt(std::max(0.f, 1 + cosine)) *
+                   .95f;
+      };
+      join[n] = cosine > -.5f && fits(b) && fits(doc.bones[parent]);
+      next[parent] = n;
+    }
+    frames.push_back(frame);
+  }
+  for (int n = 0; n < count; n++) {
+    auto b = doc.bones[n];
+    auto start = anchors[n];
+    bool incoming = n && children[b.parent] == 1 && join[n];
+    bool outgoing = children[n] == 1 && join[next[n]];
+    welded += incoming;
+    int shared = incoming ? ends[b.parent] : -1;
+    int offset = rest.size() - (incoming ? sides + 1 : 0);
+    ends[n] = offset + rings * (sides + 1);
     auto index = [=](int r, int j) {
+      if (!r && incoming)
+        return shared + 1 + j % sides;
       return offset + r * (sides + 1) + 1 + j % sides;
     };
-    for (int r = 0; r <= rings; r++) {
+    for (int r = incoming; r <= rings; r++) {
       float t = float(r) / rings,
             rad = b.radius * .1f * (.48f + .52f * std::sin(t * 3.14159265f));
       for (int j = -1; j < sides; j++) {
         float a = j * 6.2831853f / sides;
-        rest.push_back(start + rot * Vec(t * b.length * .1f,
-                                         j < 0 ? 0 : rad * cos(a),
-                                         j < 0 ? 0 : rad * sin(a)));
+        auto frame = frames[n];
+        if (r == rings && outgoing) {
+          frame = seams[n];
+          rad = .048f * std::min(b.radius, doc.bones[next[n]].radius);
+        }
+        rest.push_back(
+            start + (tips[n] - start) * t +
+            frame * Vec(0, j < 0 ? 0 : rad * cos(a), j < 0 ? 0 : rad * sin(a)));
         owner.push_back(n);
         weight.push_back(j < 0 ? 0 : 1);
       }
@@ -96,9 +136,9 @@ void Body::build(const Project &doc) {
         bool shade = (r + j) % 2;
         skin.push_back({a, b, B, n, shade});
         skin.push_back({a, B, A, n, shade});
-        if (!r)
+        if (!r && !incoming)
           skin.push_back({o, b, a, n, shade});
-        if (r == rings - 1)
+        if (r == rings - 1 && !outgoing)
           skin.push_back({O, A, B, n, shade});
       }
   }

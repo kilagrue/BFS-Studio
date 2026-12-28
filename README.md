@@ -1,4 +1,8 @@
+# BFS 0.4
+默认构建 [AI 建模接口](API.md)。参见 [路线图](ROADMAP.md)。以下为可选桌面编辑器说明，编译时需加 -DBFS_EDITOR=ON。
+
 # BFS Studio 0.3
+
 C++20 / Qt 6 Widgets。原生桌面开发版。使用 Qt 的 CPU 绘图和正交相机。
 
 ## 编译

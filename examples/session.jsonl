@@ -1,0 +1,6 @@
+{"apiVersion": 1, "requestId": "arm-001", "op": "create", "model": {"id": "arm", "bones": [{"id": "upper", "parent": null, "length": 3.0, "bendDeg": 0, "yawDeg": 0}, {"id": "lower", "parent": "upper", "length": 2.6, "bendDeg": 38, "yawDeg": 0}], "flesh": [{"id": "upperVolume", "bone": "upper", "radius": 0.6, "stiffness": 60, "damping": 30}, {"id": "lowerVolume", "bone": "lower", "radius": 0.5, "stiffness": 60, "damping": 30}], "skins": [{"id": "upperSurface", "flesh": "upperVolume", "color": "#ab9bfa"}, {"id": "lowerSurface", "flesh": "lowerVolume", "color": "#65cebe"}]}}
+{"apiVersion": 1, "requestId": "demo-1", "op": "apply", "expectedRevision": 1, "changes": [{"id": "lower", "set": {"bendDeg": 55}}, {"id": "lowerSurface", "set": {"color": "#ff8866"}}]}
+{"apiVersion": 1, "requestId": "demo-2", "op": "inspect"}
+{"apiVersion": 1, "requestId": "demo-3", "op": "save", "file": "arm.bfs4"}
+{"apiVersion": 1, "requestId": "demo-4", "op": "export", "file": "arm.obj"}
+{"apiVersion": 1, "requestId": "demo-5", "op": "export", "file": "arm.bfs"}

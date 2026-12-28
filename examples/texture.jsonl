@@ -1,0 +1,3 @@
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{}}
+{"apiVersion":1,"requestId":"render","op":"render","file":"patterned.png","surface":"bound","textures":{"chest":{"file":"pattern.png"},"upperArm_L":{"file":"pattern.png","opacity":90},"upperArm_R":{"file":"pattern.png","opacity":90}},"options":{"width":640,"height":768,"view":"front","orthoHeight":20,"focus":[0,1,0]}}
+{"apiVersion":1,"requestId":"mesh","op":"export","surface":"bound","uv":true,"file":"mapped.obj"}

@@ -4,9 +4,13 @@
 #include <QIODevice>
 #include <QTextStream>
 #include <algorithm>
+#include <cmath>
+#include <numbers>
 namespace bfs {
 void SkinBinding::build(const Project &project) {
   bind.build(project);
+  for (auto &b : project.bones)
+    bindNames << b.boneId;
   mesh = snapshot(project, fusedSkin(bind));
   // Use only nodes incident on the skin, never internal axial samples.
   std::vector<bool> visible(bind.points.size());
@@ -44,6 +48,30 @@ void SkinBinding::build(const Project &project) {
     for (auto &link : set)
       link.weight /= total;
     mesh.vertexColors.push_back(rgb / total);
+  }
+  // Pick a single chart per triangle in bind space. Per-corner UVs let a
+  // triangle cross the wrap seam without interpolating through the whole map.
+  mesh.uv.reserve(mesh.faces.size());
+  std::vector<float> scores(project.bones.size());
+  for (auto &f : mesh.faces) {
+    std::fill(scores.begin(), scores.end(), 0.f);
+    for (int j : {f.a, f.b, f.c})
+      for (auto &link : links[j])
+        scores[bind.owner[link.node]] += link.weight;
+    f.bone =
+        int(std::max_element(scores.begin(), scores.end()) - scores.begin());
+    int b = f.bone;
+    auto map = [&](int i) {
+      auto p =
+          bind.rotations[b].conjugated() * (mesh.points[i] - bind.anchors[b]);
+      return Vec(
+          .5f + std::atan2(p.y(), p.z()) / (2 * std::numbers::pi_v<float>),
+          std::clamp(p.x() / (project.bones[b].length * .1f), 0.f, 1.f), 0);
+    };
+    std::array<Vec, 3> tri{map(f.a), map(f.b), map(f.c)};
+    for (int i : {1, 2})
+      tri[i][0] -= std::round(tri[i].x() - tri[0].x());
+    mesh.uv.push_back(tri);
   }
 }
 const Surface &SkinBinding::pose(Project project, const Body &body) {
@@ -95,7 +123,7 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
   }
   return mesh;
 }
-QByteArray SkinBinding::obj() const {
+QByteArray SkinBinding::obj(bool uv) const {
   QByteArray data;
   QTextStream out(&data, QIODevice::WriteOnly);
   out.setRealNumberPrecision(9);
@@ -104,8 +132,24 @@ QByteArray SkinBinding::obj() const {
     out << "v " << p.x() << " " << p.y() << " " << p.z() << " " << c.x() << " "
         << c.y() << " " << c.z() << "\n";
   }
-  for (auto f : mesh.faces)
-    out << "f " << f.a + 1 << " " << f.b + 1 << " " << f.c + 1 << "\n";
+  if (uv) {
+    for (auto &tri : mesh.uv)
+      for (auto v : tri)
+        out << "vt " << v.x() << " " << v.y() << "\n";
+    int corner = 1, previous = -1;
+    for (auto f : mesh.faces) {
+      if (f.bone != previous) {
+        previous = f.bone;
+        out << "g " << bindNames[f.bone] << "\n";
+      }
+      out << "f";
+      for (int i : {f.a, f.b, f.c})
+        out << " " << i + 1 << "/" << corner++;
+      out << "\n";
+    }
+  } else
+    for (auto f : mesh.faces)
+      out << "f " << f.a + 1 << " " << f.b + 1 << " " << f.c + 1 << "\n";
   out.flush();
   return data;
 }

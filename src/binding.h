@@ -10,12 +10,13 @@ class SkinBinding {
   };
   QJsonObject key;
   Body bind;
+  QStringList bindNames;
   Surface mesh;
   std::vector<std::array<Link, 32>> links;
   void build(const Project &);
 
 public:
   const Surface &pose(Project project, const Body &body);
-  QByteArray obj() const;
+  QByteArray obj(bool uv = false) const;
 };
 } // namespace bfs

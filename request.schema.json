@@ -972,7 +972,13 @@
           "pattern": "^[A-Za-z0-9_-]{1,80}\\.(obj|bfs)$"
         },
         "surface": {
-          "enum": ["fused", "bound"]
+          "enum": [
+            "fused",
+            "bound"
+          ]
+        },
+        "uv": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -987,6 +993,16 @@
           "properties": {
             "file": {
               "pattern": "\\.obj$"
+            }
+          }
+        },
+        "uv": {
+          "required": [
+            "surface"
+          ],
+          "properties": {
+            "surface": {
+              "const": "bound"
             }
           }
         }
@@ -1096,7 +1112,48 @@
           }
         },
         "surface": {
-          "enum": ["fused", "bound"]
+          "enum": [
+            "fused",
+            "bound"
+          ]
+        },
+        "textures": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "file"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,80}\\.png$"
+              },
+              "opacity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      },
+      "dependentSchemas": {
+        "textures": {
+          "required": [
+            "surface"
+          ],
+          "properties": {
+            "surface": {
+              "const": "bound"
+            }
+          }
         }
       }
     },

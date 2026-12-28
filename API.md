@@ -134,4 +134,22 @@ python3 examples/render_motion.py ./bfs-cli frames standard bound
 
 同一模型只改变姿态时，顶点顺序、面索引、顶点色保持一致。临时接触的手臂和躯干不会新增连接。绑定时已重叠的部位可能连在一起，运动中仍有穿插或拉伸的可能。INVALID_CELLS 仅检查肉体四面体，不检查外表面自交。
 
-返回 vertices、triangles 和 vertexColors。OBJ 采用 v x y z r g b 扩展，颜色范围为 0 至 1，部分查看器会忽略颜色。当前未生成 UV 或图片纹理。绑定缓存属于当前会话，保存的 .bfs4 仍是可编辑模型。
+返回 vertices、triangles 和 vertexColors。OBJ 采用 v x y z r g b 扩展，颜色范围为 0 至 1，部分查看器会忽略颜色。默认不包含 UV，可按下节启用。绑定缓存属于当前会话，保存的 .bfs4 仍是可编辑模型。
+
+## 皮肤贴图
+
+运行包根目录下执行以下命令，使用空的输出位置。第一条会生成或覆盖 pattern.png，第二条输出 patterned.png 和 mapped.obj，第三条导出带贴图的挥手动作。
+
+```sh
+python3 examples/pattern.py
+./bfs-cli < examples/texture.jsonl
+python3 examples/render_motion.py ./bfs-cli frames standard bound pattern
+```
+
+[请求示例](examples/texture.jsonl) 中的 render 在顶层指定 `"surface":"bound"` 和 `"textures":{"chest":{"file":"pattern.png","opacity":90}}`。键是骨骼 ID。opacity 为 0 至 100 的整数，默认 100，与 PNG 的 Alpha 相乘后覆盖顶点色，再计算光照。透明部分显示原肤色。贴图只用于本次请求，另存 PNG 和映射配置，.bfs4 不嵌入图片。
+
+每张 PNG 限 16 MiB、2048 × 2048，单次最多 64 个部位，不同文件合计最多 8388608 像素。只读工作目录中的普通文件，文件名主体限 1 至 80 个英文字母、数字、下划线或短横线，扩展名为 .png。
+
+每个三角面按绑定权重选择主骨，在骨骼局部空间做圆柱投影。U 环绕局部 X 轴，局部正 Z 对应图像横向中心，接缝处允许 U 超出 0 至 1，采样时水平重复。V 从骨根到骨尖由 0 增至 1，图像顶部对应骨尖。各部位独立使用整张图，端面和关节处可能出现拉伸或断纹。
+
+export 请求指定 `"surface":"bound","uv":true` 可输出 OBJ 的 vt、面角索引和按主骨命名的 g 分组。没有 MTL 文件，在外部工具中需按分组指定图片并启用水平重复。

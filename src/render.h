@@ -3,6 +3,10 @@
 #include <QImage>
 #include <atomic>
 namespace bfs {
+struct Texture {
+  QImage image;
+  float opacity = 1;
+};
 struct Camera {
   int width = 960, height = 720;
   float yaw = 0, pitch = 0, fov = 40, light = 100;
@@ -11,12 +15,14 @@ struct Camera {
   Vec focus;
   bool perspective = false;
   QColor background = Qt::transparent;
+  std::vector<Texture> textures;
 };
 struct Surface {
   std::vector<Vec> points;
   std::vector<Face> faces;
   std::vector<QColor> colors;
   std::vector<Vec> vertexColors;
+  std::vector<std::array<Vec, 3>> uv;
 };
 Surface snapshot(const Project &, const Body &);
 QImage render(const Surface &, const Camera &,

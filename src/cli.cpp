@@ -9,6 +9,7 @@
 #include <QBuffer>
 #include <QColor>
 #include <QFileInfo>
+#include <QImageReader>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QQueue>
@@ -168,8 +169,16 @@ class Session {
       keys << "shape";
     if ((op == "render" || op == "export") && req.contains("surface"))
       keys << "surface";
+    if (op == "render" && req.contains("textures"))
+      keys << "textures";
+    if (op == "export" && req.contains("uv"))
+      keys << "uv";
     fields(req, "", keys);
     bool bound = req.value("surface") == "bound";
+    if ((req.contains("textures") || req.contains("uv")) && !bound)
+      fail("SURFACE", "/surface", "Textures and UVs require bound");
+    if (req.contains("uv") && !req["uv"].isBool())
+      fail("TYPE", "/uv", "Expected boolean");
     bool fused = req.contains("surface");
     if (fused && ((!bound && req["surface"] != "fused") ||
                   (op == "export" && !req["file"].toString().endsWith(".obj"))))
@@ -331,6 +340,46 @@ class Session {
                                   : def;
       };
       Camera camera;
+      if (req.contains("textures")) {
+        auto records = req["textures"].toObject();
+        if (records.empty() || records.size() > 64)
+          fail("TEXTURE", "/textures", "Expected 1..64 bone mappings");
+        camera.textures.resize(c.order.size());
+        QMap<S, QImage> images;
+        qint64 pixels = 0;
+        for (auto id : records.keys()) {
+          S path = "/textures/" + id;
+          int index = c.order.indexOf(id);
+          if (index < 0)
+            fail("TEXTURE", path, "Unknown bone");
+          auto item = records[id].toObject();
+          fields(item, path, {"file", "opacity"}, false);
+          S file = filename(item["file"], "render");
+          auto &slot = camera.textures[index];
+          if (item.contains("opacity"))
+            slot.opacity =
+                number(item["opacity"], path + "/opacity", 0, 100) * .01f;
+          if (!images.contains(file)) {
+            QFileInfo info(file);
+            if (!info.isFile() || info.size() > 16777216)
+              fail("TEXTURE", path, "Expected local PNG up to 16 MiB");
+            QImageReader reader(file, "png");
+            reader.setAutoDetectImageFormat(false);
+            auto size = reader.size();
+            if (size.isEmpty() || size.width() > 2048 || size.height() > 2048 ||
+                (pixels += size.width() * size.height()) > 8388608)
+              fail("TEXTURE", path, "Invalid PNG or texture budget exceeded");
+            auto im = reader.read();
+            if (im.isNull())
+              fail("TEXTURE", path, "PNG decode failed");
+            images[file] =
+                im.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+          }
+          slot.image = images[file];
+        }
+        output["texturedBones"] = records.size();
+      }
+
       if (opts.contains("orthoHeight") || opts.contains("focus")) {
         camera.orthoHeight = opts["orthoHeight"].toDouble();
         if (camera.orthoHeight < .1 || camera.orthoHeight > 10000 ||
@@ -383,7 +432,7 @@ class Session {
     else if (name.endsWith(".obj")) {
       Body b;
       b.build(c.project);
-      data = fuse(b) ? binding.obj() : b.obj();
+      data = fuse(b) ? binding.obj(req.value("uv").toBool()) : b.obj();
     } else
       data = c.project.encode();
     if (QFileInfo::exists(name))

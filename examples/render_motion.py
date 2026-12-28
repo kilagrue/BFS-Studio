@@ -4,9 +4,18 @@ from pathlib import Path
 import subprocess
 import sys
 
-def render(cli, directory, preset=None, surface=None):
+def render(cli, directory, preset=None, surface=None, texture=None):
     clip = json.loads(Path(__file__).with_name("wave-motion.json").read_text())
     directory.mkdir()
+    material = {"surface":surface} if surface else {}
+    if texture:
+        if texture != "pattern" or surface != "bound":
+            raise ValueError("Use bound pattern")
+        from pattern import pattern
+        pattern(directory/"pattern.png")
+        demo = Path(__file__).with_name("texture.jsonl").read_text().splitlines()
+        material["textures"] = json.loads(demo[1])["textures"]
+        (directory/"material.json").write_text(json.dumps(material))
     with subprocess.Popen([cli],cwd=directory,stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE,text=True) as proc:
         revision = serial = 0
@@ -56,7 +65,7 @@ def render(cli, directory, preset=None, surface=None):
             tissue.append(dict(time=frame["time"], tissue=state["tissue"]))
             if state["invalidCells"]:
                 invalid.append(i)
-            call("render", **({"surface": surface} if surface else {}),file=f"wave-{i:03d}.png",options=dict(
+            call("render", **material,file=f"wave-{i:03d}.png",options=dict(
                 width=480,height=576,focus=[0,1,0],orthoHeight=20,view="front"))
         (directory/"motion.json").write_text(json.dumps(motion))
         (directory/"tissue.json").write_text(json.dumps(tissue))

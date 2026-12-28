@@ -23,6 +23,25 @@ QRgb shade(QColor base, Vec n, float power) {
   };
   return qRgb(channel(base.red()), channel(base.green()), channel(base.blue()));
 }
+// Premultiplied bilinear filtering keeps transparent texels from bleeding.
+QColor sample(const Texture &tex, Vec uv, QColor base) {
+  const auto &im = tex.image;
+  float x = (uv.x() - std::floor(uv.x())) * im.width() - .5f;
+  float y = std::clamp(1.f - uv.y(), 0.f, 1.f) * (im.height() - 1);
+  int i = int(std::floor(x)), j = int(y);
+  float a = x - i, b = y - j, alpha = 0;
+  Vec rgb;
+  for (int dy : {0, 1})
+    for (int dx : {0, 1}) {
+      auto pixel = im.pixel((i + dx + im.width()) % im.width(),
+                            std::min(j + dy, im.height() - 1));
+      float w = tex.opacity * (dx ? a : 1 - a) * (dy ? b : 1 - b);
+      alpha += w * qAlpha(pixel) / 255.f;
+      rgb += w * Vec(qRed(pixel), qGreen(pixel), qBlue(pixel));
+    }
+  rgb += (1 - alpha) * Vec(base.red(), base.green(), base.blue());
+  return QColor(qRound(rgb.x()), qRound(rgb.y()), qRound(rgb.z()));
+}
 float edge(Vec a, Vec b, float x, float y) {
   return (b.x() - a.x()) * (y - a.y()) - (b.y() - a.y()) * (x - a.x());
 }
@@ -81,7 +100,8 @@ QImage render(const Surface &s, const Camera &c,
     p = Vec(w * (.5f + c.offsetX) + p.x() * scale,
             h * (.5f + c.offsetY) - p.y() * scale, c.perspective ? inv : p.z());
   }
-  for (auto f : s.faces) {
+  for (size_t index = 0; index < s.faces.size(); index++) {
+    auto f = s.faces[index];
     if (cancel && *cancel)
       return {};
     Vec a = pos[f.a], b = pos[f.b], d = pos[f.c];
@@ -118,6 +138,13 @@ QImage render(const Surface &s, const Camera &c,
               (rgb[f.a] * u + rgb[f.b] * v + rgb[f.c] * t) / (u + v + t);
           color =
               QColor(qRound(value.x()), qRound(value.y()), qRound(value.z()));
+        }
+        if (index < s.uv.size() && size_t(f.bone) < c.textures.size() &&
+            !c.textures[f.bone].image.isNull()) {
+          auto &tri = s.uv[index];
+          color = sample(c.textures[f.bone],
+                         (tri[0] * u + tri[1] * v + tri[2] * t) / (u + v + t),
+                         color);
         }
         row[x] = shade(color, normal, c.light * .01f);
       }

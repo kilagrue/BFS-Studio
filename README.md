@@ -1,4 +1,6 @@
 # BFS 0.30.2
+[Origin 02 原生人体建模与自动接触](native/README.md)
+
 [Blender 肌肉附着与形变探针](blender/README.md)
 
 [肘膝限位、姿态探针与贴地步态](API.md#图谱动作控制) · [36 帧步态示例](examples/atlas_stride.py)

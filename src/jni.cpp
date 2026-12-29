@@ -97,3 +97,29 @@ jbyteArray Java_bfs_Engine_solveBytes(JNIEnv *env, jclass, jlong id,
   bfs_free(out);
   return result;
 }
+
+void Java_bfs_Engine_setPairs(JNIEnv *env, jclass, jlong id, jbyteArray input) {
+  int n = input ? env->GetArrayLength(input) : 0;
+  if (n < 1 || n > 262144)
+    return raise(env, "Invalid input length");
+  auto ptr = env->GetByteArrayElements(input, nullptr);
+  if (!ptr)
+    return;
+  int result = bfs_set_contacts(id, reinterpret_cast<const char *>(ptr), n);
+  env->ReleaseByteArrayElements(input, ptr, JNI_ABORT);
+  if (result < 0)
+    raise(env, bfs_error());
+}
+jbyteArray Java_bfs_Engine_contactBytes(JNIEnv *env, jclass, jlong id) {
+  bfs_bytes out{};
+  if (bfs_contacts(id, &out) < 0) {
+    raise(env, bfs_error());
+    return nullptr;
+  }
+  auto arr = env->NewByteArray(out.size);
+  if (arr)
+    env->SetByteArrayRegion(arr, 0, out.size,
+                            reinterpret_cast<const jbyte *>(out.data));
+  bfs_free(out);
+  return arr;
+}

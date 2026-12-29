@@ -44,3 +44,21 @@ java -Djava.library.path=build -cp build/bfs.jar examples/Demo.java
 ```
 
 0.10 增加 [Engine.solve 和 bfs_solve](RIG.md)。
+
+## 肉层双向接触
+
+骨只提供刚性附着轴与姿态。肉层从四面体单元收集节点，处理接触、阻尼、边长和体积约束。皮引用肉表面，负责颜色与纹理。物理求解不得修改骨姿态，也不得根据皮的三角形、颜色或贴图决定受力。旧项目数据结构仍将三层参数合并存储在 Bone 记录中。
+
+以 examples/contact.json 为例，启用 JNI 构建后运行以下命令。
+
+```sh
+java -Djava.library.path=build -cp build/bfs.jar examples/ContactDemo.java output
+```
+
+- `setContacts("[[\"upperVolume\",\"firm\"]]")` 原子替换当前接触列表，只接受肉 ID。默认关闭，最多 64 对。重复、自身、共用端点或轴相交的接触对会被拒绝。非法请求保留原配置。
+- `step(1)` 推进 1/120 秒，每轮在边长、体积和拖拽之后投影接触。两个单位按 1/(1+stiffness) 分担压缩，轴线与钉住的节点不动。固定点冲突会保留残余重叠。
+- `contacts()` 返回 JSON 数组。a、b 按编译顺序排列。intrusion 是最近一步所有迭代中最大的投影重叠，correctionA 和 correctionB 是各自单轮最大修正量，residual 是最后一轮后的残余。数值为模型长度单位，不代表压力。配置后或 reset 后未步进时统计值为零。
+- `setContacts("[]")` 解除接触约束，保留当前形变与速度。继续步进可观察恢复。reset 保留接触配置并重建初始状态。重新加载或修改模型导致重建时需要重新配置接触，save 不保存运行时接触。
+- C 接口使用 bfs_set_contacts 和 bfs_contacts，后者的输出由 bfs_free 释放。
+
+当前按两根附着轴最近点的连线确定单个分离平面，适合近似凸的相邻体块。凹面或沿轴错开的突出部可能过早接触。未实现连续碰撞、摩擦和单个肉单元内部自碰撞。多对接触相互影响时要检查 residual。示例中的绿色连接段未启用接触。释放示例只解除约束，骨骼仍固定，因此形状恢复后允许再次重叠。

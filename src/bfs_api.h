@@ -16,6 +16,8 @@ int bfs_load(bfs_handle handle, const char *json, int size);
 int bfs_apply(bfs_handle handle, const char *changes, int size, int expected);
 int bfs_solve(bfs_handle handle, const char *constraints, int size,
               int expected, bfs_bytes *out);
+int bfs_set_contacts(bfs_handle handle, const char *pairs, int size);
+int bfs_contacts(bfs_handle handle, bfs_bytes *out);
 int bfs_step(bfs_handle handle, int ticks);
 int bfs_reset(bfs_handle handle);
 int bfs_mesh(bfs_handle handle, void *dst, int capacity);

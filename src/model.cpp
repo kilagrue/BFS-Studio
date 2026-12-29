@@ -361,6 +361,8 @@ void Body::build(const Project &doc) {
 void Body::step(const Project &doc, int grabbed, Vec goal) {
   constexpr float dt = 1.f / 120;
   auto old = points;
+  for (auto &c : contacts)
+    c.intrusion = c.correctionA = c.correctionB = 0;
   for (int i = 0; i < int(points.size()); i++)
     if (weight[i]) {
       auto &b = doc.bones[owner[i]];
@@ -404,9 +406,13 @@ void Body::step(const Project &doc, int grabbed, Vec goal) {
     }
     if (grabbed >= 0 && grabbed < int(points.size()) && weight[grabbed])
       points[grabbed] += (goal - points[grabbed]) * .35f;
+    for (auto &c : contacts)
+      c.project(points, weight);
   }
   for (int i = 0; i < int(points.size()); i++)
     velocity[i] = (points[i] - old[i]) / dt;
+  for (auto &c : contacts)
+    c.measure(points);
 }
 QByteArray Body::obj() const {
   QByteArray out;

@@ -1,5 +1,6 @@
 #include <QQuaternion>
 #pragma once
+#include "contact.h"
 #include <QJsonDocument>
 #include <QVector3D>
 #include <array>
@@ -81,6 +82,8 @@ struct Body {
   std::vector<Edge> edges;
   std::vector<Tet> cells;
   std::vector<Face> skin;
+  std::vector<FleshContact> contacts;
+  bool addContact(const Project &, int a, int b);
   void build(const Project &);
   void step(const Project &, int grabbed = -1, Vec goal = {});
   QByteArray obj() const;

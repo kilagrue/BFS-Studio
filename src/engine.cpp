@@ -135,6 +135,8 @@ int bfs_reset(bfs_handle id) {
   return call(id, [](Engine &e) {
     Body b;
     b.build(e.project);
+    for (const auto &c : e.body.contacts)
+      b.addContact(e.project, c.a.unit, c.b.unit);
     e.body = std::move(b);
     return 0;
   });
@@ -215,5 +217,42 @@ int bfs_solve(bfs_handle id, const char *data, int size, int expected,
     int revision = e.replace(result.model, expected + 1);
     *out = {ptr.release(), int(bytes.size())};
     return revision;
+  });
+}
+
+int bfs_set_contacts(bfs_handle id, const char *data, int size) {
+  return call(id, [&](Engine &e) {
+    auto request = parse(data, size);
+    if (!request.isArray() || request.array().size() > 64)
+      return error("Expected up to 64 flesh pairs");
+    auto index = [&](QJsonValue name) {
+      for (int i = 0; i < int(e.project.bones.size()); ++i)
+        if (name.isString() && name.toString() == e.project.bones[i].fleshId)
+          return i;
+      return -1;
+    };
+    Body next = e.body;
+    next.contacts.clear();
+    for (auto item : request.array()) {
+      auto pair = item.toArray();
+      if (pair.size() != 2 ||
+          !next.addContact(e.project, index(pair[0]), index(pair[1])))
+        return error("Invalid, duplicate or intersecting-axis flesh pair");
+    }
+    e.body.contacts.swap(next.contacts);
+    return 0;
+  });
+}
+int bfs_contacts(bfs_handle id, bfs_bytes *out) {
+  return call(id, [&](Engine &e) {
+    QJsonArray arr;
+    for (const auto &c : e.body.contacts)
+      arr.append(O{{"a", e.project.bones[c.a.unit].fleshId},
+                   {"b", e.project.bones[c.b.unit].fleshId},
+                   {"intrusion", c.intrusion},
+                   {"correctionA", c.correctionA},
+                   {"correctionB", c.correctionB},
+                   {"residual", c.residual}});
+    return copyBytes(QJsonDocument(arr).toJson(QJsonDocument::Compact), out);
   });
 }

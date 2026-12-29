@@ -55,6 +55,17 @@ class EngineTest {
                 check(report.contains("\"revision\":3") && report.contains("\"converged\":true"));
                 check(!copy.mesh().equals(a.mesh()));
             }
+            b.load(Files.readAllBytes(dir.resolve("contact.json")));
+            byte[] saved=b.save();
+            b.setContacts("[[\"upperVolume\",\"firm\"]]");
+            reject(()->b.setContacts("[[\"upperSurface\",\"firm\"]]"));
+            reject(()->b.setContacts("[[\"upper\",\"firm\"]]"));
+            b.step(30);
+            check(b.contacts().contains("\"correctionA\"") && Arrays.equals(saved,b.save()));
+            b.reset();
+            check(b.contacts().contains("upperVolume"));
+            b.setContacts("[]");
+            check(b.contacts().equals("[]"));
             check(b.load(Files.readAllBytes(dir.resolve("branch.bfs")))>1);
             check(b.load(Files.readAllBytes(dir.resolve("arm.bfs4")))>2);
         }

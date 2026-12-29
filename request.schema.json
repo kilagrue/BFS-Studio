@@ -153,6 +153,9 @@
               "color": {
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "texture": {
+                "$ref": "#/$defs/texture"
               }
             },
             "required": [
@@ -660,6 +663,24 @@
           "maximum": 200
         }
       }
+    },
+    "texture": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}\\.png$"
+        },
+        "opacity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
     }
   },
   "oneOf": [
@@ -877,6 +898,16 @@
                   },
                   "contour": {
                     "$ref": "#/$defs/contour"
+                  },
+                  "texture": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/texture"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "minProperties": 1,
@@ -1125,22 +1156,14 @@
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
           },
           "additionalProperties": {
-            "type": "object",
-            "required": [
-              "file"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "file": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,80}\\.png$"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/texture"
               },
-              "opacity": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
+              {
+                "type": "null"
               }
-            }
+            ]
           }
         }
       },

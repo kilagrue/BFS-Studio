@@ -340,10 +340,27 @@ class Session {
                                   : def;
       };
       Camera camera;
+      O records;
+      if (bound) {
+        for (const auto &bone : c.project.bones)
+          if (!bone.textureFile.isEmpty())
+            records[bone.boneId] =
+                O{{"file", bone.textureFile}, {"opacity", bone.textureOpacity}};
+      }
       if (req.contains("textures")) {
-        auto records = req["textures"].toObject();
-        if (records.empty() || records.size() > 64)
+        auto overrides = req.value("textures").toObject();
+        if (overrides.empty() || overrides.size() > 64)
           fail("TEXTURE", "/textures", "Expected 1..64 bone mappings");
+        for (auto id : overrides.keys()) {
+          if (!c.order.contains(id))
+            fail("TEXTURE", "/textures/" + id, "Unknown bone");
+          if (overrides[id].isNull())
+            records.remove(id);
+          else
+            records[id] = overrides[id];
+        }
+      }
+      if (!records.empty()) {
         camera.textures.resize(c.order.size());
         QMap<S, QImage> images;
         qint64 pixels = 0;

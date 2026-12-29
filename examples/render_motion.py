@@ -22,7 +22,7 @@ def render(cli, directory, preset=None, surface=None, texture=None):
         def call(op, **args):
             nonlocal revision, serial
             serial += 1
-            if op in ("motion.create", "motion.sample"):
+            if op in ("apply", "motion.create", "motion.sample"):
                 args["expectedRevision"] = revision
             req = dict(apiVersion=1,op=op,requestId=f"frame{serial}",**args)
             print(json.dumps(req),file=proc.stdin,flush=True)
@@ -36,6 +36,10 @@ def render(cli, directory, preset=None, surface=None, texture=None):
             shapes = json.loads(Path(__file__).with_name("shapes.json").read_text())
             options["shape"] = shapes[preset]
         body = call("skeleton.create", **options)
+        if texture:
+            mappings = material.pop("textures")
+            call("apply", changes=[{"id":bone+"_skin","set":{"texture":item}}
+                                   for bone,item in mappings.items()])
         if preset:
             # The sample was authored around the default left shoulder and reach.
             import math

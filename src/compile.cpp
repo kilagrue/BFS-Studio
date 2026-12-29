@@ -71,8 +71,11 @@ Compiled compileModel(O model) {
           required.remove("contour");
           fields(required, path,
                  {"id", "bone", "radius", "stiffness", "damping"});
-        } else
-          fields(o, path, {"id", "flesh", "color"});
+        } else {
+          auto required = o;
+          required.remove("texture");
+          fields(required, path, {"id", "flesh", "color"});
+        }
         auto target = ident(o[ref], path + "/" + ref);
         auto &table = meat ? flesh : skins;
         if (table.contains(target))
@@ -140,6 +143,17 @@ Compiled compileModel(O model) {
       added.boneId = id;
       added.fleshId = fid;
       added.skinId = s["id"].toString();
+      if (s.contains("texture")) {
+        S tp = paths[added.skinId] + "/texture";
+        auto tx = s["texture"].toObject();
+        fields(tx, tp, {"file", "opacity"}, false);
+        static const QRegularExpression png(R"(\A[A-Za-z0-9_-]{1,80}\.png\z)");
+        added.textureFile = tx["file"].toString();
+        if (!png.match(added.textureFile).hasMatch())
+          fail("TEXTURE", tp + "/file", "Expected local PNG basename");
+        if (tx.contains("opacity"))
+          added.textureOpacity = number(tx["opacity"], tp + "/opacity", 0, 100);
+      }
       if (f.contains("contour")) {
         auto rings = f["contour"].toArray();
         if (rings.size() != 9)
@@ -218,7 +232,11 @@ O migrate(Project p) {
     if (b.pins)
       f["pins"] = b.pins;
     flesh.append(f);
-    skins.append(O{{"id", b.skinId}, {"flesh", b.fleshId}, {"color", b.color}});
+    O skin{{"id", b.skinId}, {"flesh", b.fleshId}, {"color", b.color}};
+    if (!b.textureFile.isEmpty())
+      skin["texture"] =
+          O{{"file", b.textureFile}, {"opacity", b.textureOpacity}};
+    skins.append(skin);
   }
   return {
       {"id", p.modelId}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
@@ -247,9 +265,14 @@ O patch(O model, A edits) {
           allowed << "pose" << "offset";
         if (layer == "flesh")
           allowed << "profile" << "pins" << "contour";
+        if (layer == "skins")
+          allowed << "texture";
         fields(props, path + "/set", allowed, false);
         for (auto key : props.keys())
-          item[key] = props[key];
+          if (layer == "skins" && key == "texture" && props[key].isNull())
+            item.remove(key);
+          else
+            item[key] = props[key];
         items[j] = item;
         model[layer] = items;
         found = true;

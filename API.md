@@ -146,10 +146,30 @@ python3 examples/pattern.py
 python3 examples/render_motion.py ./bfs-cli frames standard bound pattern
 ```
 
-[请求示例](examples/texture.jsonl) 中的 render 在顶层指定 `"surface":"bound"` 和 `"textures":{"chest":{"file":"pattern.png","opacity":90}}`。键是骨骼 ID。opacity 为 0 至 100 的整数，默认 100，与 PNG 的 Alpha 相乘后覆盖顶点色，再计算光照。透明部分显示原肤色。贴图只用于本次请求，另存 PNG 和映射配置，.bfs4 不嵌入图片。
+[请求示例](examples/texture.jsonl) 中的 render 在顶层指定 `"surface":"bound"` 和 `"textures":{"chest":{"file":"pattern.png","opacity":90}}`。键是骨骼 ID。opacity 为 0 至 100 的整数，默认 100，与 PNG 的 Alpha 相乘后覆盖顶点色，再计算光照。透明部分显示原肤色。render 中的映射只用于本次请求，长期引用可写入 skins，.bfs4 不嵌入图片。
 
 每张 PNG 限 16 MiB、2048 × 2048，单次最多 64 个部位，不同文件合计最多 8388608 像素。只读工作目录中的普通文件，文件名主体限 1 至 80 个英文字母、数字、下划线或短横线，扩展名为 .png。
 
 每个三角面按绑定权重选择主骨，在骨骼局部空间做圆柱投影。U 环绕局部 X 轴，局部正 Z 对应图像横向中心，接缝处允许 U 超出 0 至 1，采样时水平重复。V 从骨根到骨尖由 0 增至 1，图像顶部对应骨尖。各部位独立使用整张图，端面和关节处可能出现拉伸或断纹。
 
 export 请求指定 `"surface":"bound","uv":true` 可输出 OBJ 的 vt、面角索引和按主骨命名的 g 分组。没有 MTL 文件，在外部工具中需按分组指定图片并启用水平重复。
+
+## 保存和打包贴图
+
+在模型的 skins 项中设置 texture，或用 apply 按皮肤 ID 编辑。示例使用创建人型后取得的版本 1。
+
+```json
+{"apiVersion":1,"requestId":"dress","op":"apply","expectedRevision":1,"changes":[{"id":"chest_skin","set":{"texture":{"file":"pattern.png","opacity":90}}}]}
+```
+
+使用 save 保存为 .bfs4。再次 load 后，CLI 的 bound 渲染会按模型引用从当前工作目录读取图片。加载模型时只检查字段，缺图时渲染返回 TEXTURE。render 中的 textures 按骨骼 ID 临时替换整个贴图配置，传入 `"textures":{"chest":null}` 可单次关闭胸部贴图。apply 中对皮肤设置 `"texture":null` 可永久解除引用，随后保存到新文件。
+
+在运行包根目录执行以下命令。请使用新目录，第一条会写入 pattern.png。
+
+```sh
+python3 examples/pattern.py
+./bfs-cli < examples/material.jsonl
+python3 examples/pack_model.py character.bfs4 character.zip
+```
+
+打包脚本读取模型同目录的 PNG，按文件名去重。它只检查文件名、大小及图片头，完整解码由渲染器完成。解压后在模型目录运行 CLI。ZIP 包含模型及贴图，动作 clip.json 另存。旧版本可能拒绝带 texture 字段的新模型。

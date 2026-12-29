@@ -16,6 +16,8 @@ struct Bone {
   std::array<std::array<int, 2>, 9> contour{};
   QQuaternion pose;
   Vec offset;
+  QString textureFile;
+  int textureOpacity = 100;
   QQuaternion local() const {
     return (QQuaternion::fromEulerAngles(0, twist, bend) * pose).normalized();
   }

@@ -37,6 +37,9 @@ def stride(frame):
         swing = math.cos(phase + math.tau * offset / 36 + 0.13)
         rotations['upperArm_' + side] = [4 + 21 * swing, 0, 0]
         rotations['forearm_' + side] = [-15 + 9 * swing, 0, 0]
+        for finger, bend in zip(('index', 'middle', 'ring', 'little'), (12, 16, 20, 24)):
+            for segment, factor in [('proximal', 1), ('middle', 1.3), ('distal', .6)]:
+                rotations[f'{finger}_finger_{segment}_{side}'] = [-bend*factor, 0, 0]
     return rotations
 
 
@@ -46,4 +49,4 @@ if __name__ == '__main__':
         print(json.dumps(dict(apiVersion=1, requestId=name, op='anatomy.render',
                               file=name + '.png', width=480, height=800, yaw=-64,
                               pitch=2, fixedFrame=True, ground=True, limits='clamp',
-                              rotations=stride(i))))
+                              pronation={'L': 78, 'R': 78}, rotations=stride(i))))

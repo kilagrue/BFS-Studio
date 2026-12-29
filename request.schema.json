@@ -3293,6 +3293,22 @@
         },
         "ground": {
           "type": "boolean"
+        },
+        "pronation": {
+          "type": "object",
+          "properties": {
+            "L": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "R": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
@@ -3389,6 +3405,22 @@
         },
         "ground": {
           "type": "boolean"
+        },
+        "pronation": {
+          "type": "object",
+          "properties": {
+            "L": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "R": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

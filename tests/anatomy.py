@@ -89,3 +89,23 @@ with tempfile.TemporaryDirectory() as folder:
     for key, j in g['joints'].items():
         assert abs(j['pivot'][1]-raw['result']['joints'][key]['pivot'][1]-dy)<1e-6
         assert j['worldMatrix'][1][3]==j['pivot'][1]
+
+    stream = (call(pronation={'L':78,'R':78},limits='strict')
+              +call(pronation={'L':101})+call(pronation={'X':10})
+              +call(pronation={'L':78},rotations={'forearm_L':[-90,0,0]}))
+    turned, over, unknown, bent = list(map(json.loads, subprocess.check_output(
+        [str(Path(sys.argv[1]).resolve())], input=stream, text=True, cwd=folder
+    ).splitlines()))
+    assert not over['ok'] and not unknown['ok']
+    assert bent['result']['joints']['hand_R']==model['joints']['hand_R']
+    turned=turned['result']
+    for side,sign in [('L',1),('R',-1)]:
+        hand=turned['joints']['hand_'+side]
+        assert sign*hand['worldMatrix'][0][2]<-.9
+        thumb=turned['joints']['thumb_proximal_'+side]['pivot']
+        little=turned['joints']['little_finger_proximal_'+side]['pivot']
+        assert thumb[2]-little[2]>.05
+    old={p['id']:p['bounds'] for p in model['parts']}
+    new={p['id']:p['bounds'] for p in turned['parts']}
+    for radius,ulna in [('FJ3277','FJ3286'),('FJ3349','FJ3391')]:
+        assert old[radius]!=new[radius] and old[ulna]==new[ulna]

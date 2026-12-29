@@ -43,12 +43,35 @@ struct Joint {
 };
 } // namespace
 O anatomy(O req, S output) {
-  QStringList keys = {"apiVersion", "requestId", "op",     "root",
-                      "rotations",  "part",      "limits", "ground"};
+  QStringList keys = {"apiVersion", "requestId", "op",
+                      "root",       "rotations", "part",
+                      "limits",     "ground",    "pronation"};
   if (!output.isEmpty())
     keys << "width" << "height" << "yaw" << "pitch" << "file" << "highlight"
          << "fixedFrame";
   fields(req, "", keys, false);
+  if (req.contains("pronation") && !req.value("pronation").isObject())
+    fail("TYPE", "/pronation", "Expected L and/or R angles");
+  O roll = req.value("pronation").toObject();
+  fields(roll, "/pronation", {"L", "R"}, false);
+  for (auto key : roll.keys())
+    number(roll.value(key), "/pronation/" + key, 0, 100);
+  // Atlas-specific axis through radial head and distal ulna. Endpoints are
+  // centroids of the terminal 10 mm of each mesh, in elbow-local metres.
+  auto turn = [&](Joint j, bool left) {
+    int angle = roll.value(left ? "L" : "R").toInt();
+    if (!angle)
+      return j;
+    Vec head =
+        left ? Vec(.01921, -.00856, .00278) : Vec(-.01928, -.00942, .00272);
+    Vec end =
+        left ? Vec(.02745, -.22997, .04359) : Vec(-.02684, -.22969, .04331);
+    auto q = QQuaternion::fromAxisAndAngle((end - head).normalized(),
+                                           left ? angle : -angle);
+    j.pivot += j.rotation * (head - q * head);
+    j.rotation = (j.rotation * q).normalized();
+    return j;
+  };
   const S mode =
       req.value("limits").toString(req.contains("limits") ? "" : "off");
   if (!QStringList{"off", "report", "clamp", "strict"}.contains(mode))
@@ -85,6 +108,8 @@ O anatomy(O req, S output) {
     if (!node.contains("mesh")) {
       auto parent = meta["parent"].toString();
       auto base = joints.value(parent);
+      if (name == "hand_L" || name == "hand_R")
+        base = turn(base, name == "hand_L");
       auto pivot = base.pivot +
                    base.rotation * vector3(node["translation"], "/translation");
       QQuaternion local;
@@ -111,6 +136,8 @@ O anatomy(O req, S output) {
     }
     S id = meta["id"].toString(), kind = meta["kind"].toString();
     auto j = joints.value(meta["joint"].toString());
+    if (id == "FJ3277" || id == "FJ3349")
+      j = turn(j, id == "FJ3277");
     if (!j.selected || (!part.isEmpty() && part != id))
       continue;
     int n = meta["vertices"].toInt(), t = meta["triangles"].toInt(),

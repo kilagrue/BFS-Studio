@@ -1,4 +1,4 @@
-# BFS 0.30
+# BFS 0.30.1
 [肘膝限位、姿态探针与贴地步态](API.md#图谱动作控制) · [36 帧步态示例](examples/atlas_stride.py)
 
 [人体骨骼图谱、来源和许可](anatomy/README.md) · [GLB 模型](anatomy/skeleton.glb) · [动作示例](examples/elbow.py)

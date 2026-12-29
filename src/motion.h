@@ -11,6 +11,12 @@ struct Motion {
   O bake() const;
 
 private:
+  std::vector<Motion> parts;
+  std::vector<int> starts;
+  std::vector<float> shifts;
+  std::vector<std::vector<float>> travel;
+  void arrange();
+  RigSolution sequence(double frame) const;
   RigSolution atPhase(double u, double cycles = 0) const;
 };
 } // namespace bfs

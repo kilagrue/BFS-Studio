@@ -64,3 +64,19 @@ python3 examples/gait.py ./bfs-cli running run
 motion.sample 及烘焙帧的 gait 包含累计距离 distance、实际前进量 travelZ、骨盆额外下调量 pelvisDrop、重心估算 centerOfMass 和左右脚 feet。每只脚记录支撑状态 stance、目标与实测脚踝位置 target 和 ankle、误差 error 以及肉体网格的足底测点 sole。重心按绑定姿态四面体体积加权，假定密度均匀，未计入附加表面或装备。
 
 motion.bake 的 gaitStats 汇总双脚腾空帧数 airFrames、支撑区间相对首帧的脚踝最大水平漂移 maxStanceDrift、支撑脚最大高度误差 maxStanceHeightError 和最大穿地深度 maxPenetration。原地模式测漂移时会还原虚拟前进量。循环接缝 seam.rootDistance 扣除了计划前进量。平滑渲染表面与肉体测点可能存在偏差。
+
+## 动作序列与图集
+
+运行 `python3 examples/atlas.py build/bfs-cli demo22`，输出目录须尚未创建。示例从站立过渡到走、跑、跳、停，生成 actor.bfs4、clip.json、motion.json、atlas.png 和 atlas.json。重放时先 load 角色，再把 clip.json 作为 motion.create 的 clip，附当前 expectedRevision。
+
+序列 clip 包含 fps（1–120）、可选地面高度 floor 和 segments（1–32 段）。每段包含普通 clip 和输出帧数 frames（2–600），禁止嵌套。speed（0.05–8，默认 1）改变源时间采样速度，不改变段长。非循环片段到末尾后保持。blend 指与前段重叠的帧数，默认 0，首段须为 0，必须小于本段长度且不能产生三段重叠。总帧数等于各段长度之和减去重叠帧数，最多 600。
+
+可指定普通 overlay 片段和不重复的 bones 列表，按 weight（默认 1）混入所选骨骼的局部旋转。叠加与主片段共享局部时间。段间使用平滑权重和四元数球面插值，沿 Z 轴累加混合位移，重叠区的子帧按相邻帧线性插值。motion.sample 及 motion.bake 的每帧 transition 提供从 0 开始的 segment、局部秒数 localTime、入段权重 weight，启用 floor 后还提供向上修正量 floorCorrection。修正仅针对脚底穿地，混合后不重新求解 IK，支撑脚仍可能滑动。序列不返回源片段的 IK 汇总。
+
+创建动作后可调用只读导出操作，文件名须未使用。
+
+```json
+{"apiVersion":1,"requestId":"sheet","op":"motion.atlas","file":"atlas.png","width":160,"height":208,"columns":10,"yaws":[-60,0,90],"focus":[0,9,0],"orthoHeight":21,"followZ":true}
+```
+
+每格宽高 32–512 像素，按 yaws 顺序分区，每区逐行排列。视角数 1–8，角度为 −180 到 180 的整数。columns 不超过动作帧数。followZ 默认开启，将根骨 Z 加到 focus 的 Z。每次最多 600 个有效画格，图集单边最多 8192 像素，总面积最多 16777216 像素。返回清单的 edgeCells 和 emptyCells 分别列出触边和全透明画格，每项为 [视角索引, 帧索引]，均从 0 开始。视角 j 第 i 帧左上角像素为 `(i % columns * cellWidth, (j * rowsPerView + floor(i / columns)) * cellHeight)`。

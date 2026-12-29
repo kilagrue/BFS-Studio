@@ -126,6 +126,10 @@ QQuaternion rotation(O layer, S path, double u) {
 }
 } // namespace
 Motion::Motion(O model, O definition) : base(model), clip(definition) {
+  if (clip.contains("segments")) {
+    arrange();
+    return;
+  }
   O required = clip;
   if (clip.contains("gait") && !required.take("gait").isObject())
     fail("GAIT", "/clip/gait", "Expected object");
@@ -151,6 +155,8 @@ Motion::Motion(O model, O definition) : base(model), clip(definition) {
 RigSolution Motion::sample(double seconds) const {
   if (!frames)
     fail("EMPTY", "/clip", "Create a motion first");
+  if (!parts.empty())
+    return sequence(std::clamp(seconds * fps, 0., double(frames - 1)));
   double u = seconds * fps / (loop ? frames : frames - 1);
   if (!loop)
     u = std::clamp(u, 0., 1.);
@@ -270,6 +276,8 @@ O Motion::bake() const {
       if (air)
         airFrames++;
     }
+    if (!solution.transition.empty())
+      frame["transition"] = solution.transition;
     samples.append(frame);
   }
   O diagnostics;
@@ -312,6 +320,10 @@ O Motion::bake() const {
            {"frames", samples},
            {"maxIKResidual", maxError},
            {"failedGoals", failed}};
+  if (!parts.empty()) {
+    result.remove("maxIKResidual");
+    result.remove("failedGoals");
+  }
   if (clip.contains("gait"))
     result["gaitStats"] = O{{"airFrames", airFrames},
                             {"maxStanceDrift", maxSlip},

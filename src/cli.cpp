@@ -15,6 +15,7 @@
 #include <QImageReader>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QPainter>
 #include <QQueue>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -32,9 +33,9 @@ const QStringList operations = {"capabilities",  "validate",
                                 "probe.read",    "diagnose",
                                 "ik.solve",      "rig.solve",
                                 "motion.create", "motion.sample",
-                                "motion.bake",   "face.set",
-                                "hands.set",     "feet.plant",
-                                "feet.read"};
+                                "motion.atlas",  "motion.bake",
+                                "face.set",      "hands.set",
+                                "feet.plant",    "feet.read"};
 
 O describe(const Compiled &c) {
   Body body;
@@ -137,7 +138,88 @@ class Session {
   int revision = 0;
   QMap<S, std::pair<O, O>> cache;
   QQueue<S> fifo;
-  O execute(O req) {
+  O atlas(O req) {
+    if (!motion.frames)
+      fail("MOTION", "/clip", "Create motion first");
+    S name = filename(req["file"], "render");
+    if (QFileInfo::exists(name))
+      fail("EXISTS", "/file", "Choose an unused filename");
+    int w = number(req["width"], "/width", 32, 512),
+        h = number(req["height"], "/height", 32, 512);
+    int cols = number(req["columns"], "/columns", 1, motion.frames);
+    A views = req["yaws"].toArray();
+    int rows = (motion.frames + cols - 1) / cols;
+    if (views.empty() || views.size() > 8 || motion.frames * views.size() > 600)
+      fail("COUNT", "/yaws", "Expected 1..8 views and up to 600 cells");
+    for (auto v : views)
+      number(v, "/yaws", -180, 180);
+    int W = cols * w, H = rows * h * views.size();
+    if (W > 8192 || H > 8192 || qint64(W) * H > 16777216)
+      fail("SIZE", "/columns", "Atlas exceeds pixel budget");
+    auto focus = vector3(req["focus"], "/focus");
+    if (req.contains("followZ") && !req["followZ"].isBool())
+      fail("TYPE", "/followZ", "Expected boolean");
+    bool follow = req.value("followZ").toBool(true);
+    QImage sheet(W, H, QImage::Format_ARGB32_Premultiplied);
+    if (sheet.isNull())
+      fail("SIZE", "/width", "Allocation failed");
+    sheet.fill(Qt::transparent);
+    QPainter painter(&sheet);
+    Session worker;
+    A edges, blank;
+    for (int i = 0; i < motion.frames; i++) {
+      worker.model = motion.sample(double(i) / motion.fps).model;
+      auto center = focus;
+      if (follow)
+        center[2] +=
+            compileModel(worker.model).project.bones.front().offset.z();
+      for (int j = 0; j < views.size(); j++) {
+        QImage tile;
+        O opts{{"width", w},
+               {"height", h},
+               {"focus", xyz(center)},
+               {"yaw", views[j]},
+               {"orthoHeight", req["orthoHeight"]}};
+        worker.execute({{"apiVersion", 1},
+                        {"requestId", "cell"},
+                        {"op", "render"},
+                        {"surface", "bound"},
+                        {"options", opts},
+                        {"file", "cell.png"}},
+                       &tile);
+        bool edge = false, visible = false;
+        for (int y = 0; y < h; y++)
+          for (int x = 0; x < w; x++)
+            if (qAlpha(tile.pixel(x, y))) {
+              visible = true;
+              edge |= x == 0 || x == w - 1 || y == 0 || y == h - 1;
+            }
+        if (edge)
+          edges.append(A{j, i});
+        if (!visible)
+          blank.append(A{j, i});
+        painter.drawImage(i % cols * w, (j * rows + i / cols) * h, tile);
+      }
+    }
+    painter.end();
+    QSaveFile f(name);
+    if (!f.open(QIODevice::WriteOnly) || !sheet.save(&f, "PNG") || !f.commit())
+      fail("WRITE", "/file", "Save failed");
+    return {{"file", name},
+            {"width", W},
+            {"height", H},
+            {"cellWidth", w},
+            {"cellHeight", h},
+            {"columns", cols},
+            {"frames", motion.frames},
+            {"fps", motion.fps},
+            {"rowsPerView", rows},
+            {"yaws", views},
+            {"followZ", follow},
+            {"edgeCells", edges},
+            {"emptyCells", blank}};
+  }
+  O execute(O req, QImage *capture = nullptr) {
     S op = req["op"].toString();
     if (req["apiVersion"].toInt() != 1)
       fail("VERSION", "/apiVersion", "Expected 1");
@@ -176,6 +258,9 @@ class Session {
       keys << "ids";
     if (op == "probe.read")
       keys << "probes";
+    if (op == "motion.atlas")
+      keys << "file" << "width" << "height" << "columns" << "yaws" << "followZ"
+           << "focus" << "orthoHeight";
     if (op == "motion.create")
       keys << "clip" << "expectedRevision";
     if (op == "motion.sample")
@@ -202,6 +287,8 @@ class Session {
       keys << "floor";
     if (op == "feet.plant")
       keys << "expectedRevision";
+    if (op == "motion.atlas" && !req.contains("followZ"))
+      req["followZ"] = true;
     fields(req, "", keys);
     bool bound = req.value("surface") == "bound";
     if ((req.contains("textures") || req.contains("uv")) && !bound)
@@ -363,6 +450,8 @@ class Session {
       revision++;
       return result;
     }
+    if (op == "motion.atlas")
+      return atlas(req);
     if (op == "motion.bake")
       return motion.bake();
     if (op == "motion.create" || op == "motion.sample") {
@@ -381,6 +470,8 @@ class Session {
       auto frame = motion.sample(seconds);
       auto result = describe(compileModel(frame.model));
       result["constraints"] = frame.reports;
+      if (!frame.transition.empty())
+        result["transition"] = frame.transition;
       if (!frame.gait.empty())
         result["gait"] = frame.gait;
       model = frame.model;
@@ -572,11 +663,15 @@ class Session {
       Body body;
       body.build(c.project);
       auto mesh = fuse(body);
+      QImage img = mesh ? render(*mesh, camera)
+                        : render(snapshot(c.project, body), camera);
+      if (capture) {
+        *capture = img;
+        return output;
+      }
       QBuffer buffer(&data);
       buffer.open(QIODevice::WriteOnly);
-      if (!(mesh ? render(*mesh, camera)
-                 : render(snapshot(c.project, body), camera))
-               .save(&buffer, "PNG"))
+      if (!img.save(&buffer, "PNG"))
         fail("PNG", "/file", "Image encoding failed");
     } else if (op == "save")
       data =

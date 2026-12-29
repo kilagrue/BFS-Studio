@@ -21,7 +21,8 @@ struct Unit {
     float stiffness = o["stiffness"].toDouble(50);
     if (stiffness < 0 || stiffness > 100)
       throw "invalid flesh stiffness";
-    soft = 1 / (1 + stiffness);
+    // Relative compression compliance of a layer scales with its thickness.
+    soft = scale / (1 + stiffness);
   }
   float distance(Vec p) const {
     Vec v = (p - a) / r;
@@ -92,6 +93,113 @@ struct Pair {
   float gap;
 };
 float dot(Vec a, Vec b) { return Vec::dotProduct(a, b); }
+// For closed, consistently wound boundary meshes. A signed-volume
+// diagnostic remains an estimate while the boundary intersects itself.
+double volumeML(const std::vector<Vec> &v, const std::vector<Face> &tris) {
+  double total = 0;
+  for (auto f : tris) {
+    auto a = v[f.a], b = v[f.b], c = v[f.c];
+    double x = b.x() - a.x(), y = b.y() - a.y(), z = b.z() - a.z();
+    double u = c.x() - a.x(), w = c.y() - a.y(), t = c.z() - a.z();
+    total += a.x() * (y * t - z * w) + a.y() * (z * u - x * t) +
+             a.z() * (x * w - y * u);
+  }
+  return std::abs(total) / 6000.;
+}
+// Recover the volume swept out by each connected contact neighbourhood.
+// Contact nodes stay fixed. Only the surrounding free material can bulge.
+void recover(const std::vector<Vec> &original, std::vector<Vec> &result,
+             const std::vector<int> &active, const std::vector<Pair> &pairs,
+             const std::vector<std::vector<int>> &neighbors,
+             const std::vector<Face> &boundary, const std::vector<Node> &nodes,
+             const std::vector<Unit> &units) {
+  if (active.empty())
+    return;
+  std::vector<int> region(result.size(), -1), distance(result.size(), 1000),
+      queue;
+  for (int i : active)
+    region[i] = -2;
+  int groups = 0;
+  for (int seed : active) {
+    if (region[seed] != -2)
+      continue;
+    queue = {seed};
+    region[seed] = groups;
+    for (size_t k = 0; k < queue.size(); ++k) {
+      for (int j : neighbors[queue[k]])
+        if (region[j] == -2) {
+          region[j] = groups;
+          queue.push_back(j);
+        }
+    }
+    ++groups;
+  }
+  queue.clear();
+  auto mark = [&](int i) {
+    if (distance[i]) {
+      distance[i] = 0;
+      queue.push_back(i);
+    }
+  };
+  for (auto &p : pairs) {
+    mark(p.a);
+    mark(p.b);
+  }
+  for (size_t k = 0; k < queue.size(); ++k) {
+    int i = queue[k];
+    for (int j : neighbors[i])
+      if (region[j] >= 0 && distance[j] > distance[i] + 1) {
+        distance[j] = distance[i] + 1;
+        queue.push_back(j);
+      }
+  }
+  std::vector<Vec> normal(result.size());
+  std::vector<double> loss(groups), area(groups);
+  for (auto f : boundary) {
+    int a = f.a, b = f.b, c = f.c;
+    int group = std::max({region[a], region[b], region[c]});
+    if (group < 0)
+      continue;
+    auto cross = [](Vec a, Vec b) { return Vec::crossProduct(a, b); };
+    Vec x = original[b] - original[a], y = original[c] - original[a];
+    Vec u = result[b] - result[a], v = result[c] - result[a];
+    Vec n = cross(u, v);
+    // Simpson integration of flux over linear triangle motion.
+    Vec flux = (cross(x, y) + cross(x + u, y + v) + n) / 36;
+    for (int i : {a, b, c}) {
+      normal[i] += n / 6;
+      loss[group] += dot(original[i] - result[i], flux);
+    }
+  }
+  std::vector<float> factor(result.size());
+  for (int i : active) {
+    float t = std::clamp((distance[i] - 1) / 10.f, 0.f, 1.f);
+    factor[i] =
+        t * t * (3 - 2 * t) * std::clamp((35 - distance[i]) / 10.f, 0.f, 1.f);
+    area[region[i]] += normal[i].length() * factor[i];
+  }
+  auto candidate = result;
+  for (int i : active) {
+    int g = region[i];
+    if (loss[g] <= 0 || area[g] < 1)
+      continue;
+    double limit = .11 * units[nodes[i].unit].scale;
+    candidate[i] += normal[i].normalized() *
+                    float(factor[i] * std::min(limit, loss[g] / area[g]));
+  }
+  const double target = volumeML(original, boundary);
+  for (int trial = 0; trial < 4; ++trial) {
+    if (std::abs(volumeML(candidate, boundary) - target) <
+            std::abs(volumeML(result, boundary) - target) &&
+        audit::count(candidate, boundary) == 0) {
+      result.swap(candidate);
+      return;
+    }
+    for (int i : active)
+      candidate[i] = (candidate[i] + result[i]) * .5f;
+  }
+}
+
 O deform(const QJsonArray &fields, QQuaternion root,
          const std::map<QString, Rigid> &frames, std::vector<Vec> &points,
          const std::vector<Face> &boundary) {
@@ -130,9 +238,10 @@ O deform(const QJsonArray &fields, QQuaternion root,
   }
   for (int i = 0; i < int(points.size()); ++i)
     boxes[nodes[i].unit].add(i, points[i]);
+  const double beforeML = volumeML(points, boundary);
   int before = audit::count(points, boundary);
   std::vector<Pair> pairs;
-  constexpr float reach = 64, clearance = 3.1f;
+  constexpr float reach = 104, clearance = 3.1f;
   // Broad phase on the posed flesh patches, narrow phase along co-rotated bind
   // separation.
   for (size_t a = 0; a < boxes.size(); ++a)
@@ -178,7 +287,7 @@ O deform(const QJsonArray &fields, QQuaternion root,
         active.push_back(i);
         peak[i] = 1;
       }
-  for (int pass = 0; pass < 20; ++pass) {
+  for (int pass = 0; pass < 36; ++pass) {
     int end = active.size();
     for (int k = 0; k < end; ++k)
       for (int i : neighbors[active[k]])
@@ -208,6 +317,24 @@ O deform(const QJsonArray &fields, QQuaternion root,
       delta[p.a] -= move * sa;
       delta[p.b] += move * sb;
     }
+  }
+  // Extend high contact displacements into their neighbourhood, bounding
+  // the displacement gradient to prevent a compressed patch folding over.
+  for (int pass = 0; pass < 38; pass++) {
+    for (int i : active) {
+      Vec best = delta[i];
+      float mag = best.length();
+      for (int j : neighbors[i]) {
+        const float size = delta[j].length();
+        const float allowed = .54f * (points[i] - points[j]).length();
+        if (size > mag + allowed && dot(best, delta[j]) >= 0) {
+          best = delta[j] * (1 - allowed / size);
+          mag = size - allowed;
+        }
+      }
+      next[i] = best;
+    }
+    delta.swap(next);
   }
   // Filter small folds in the correction without moving remote flesh.
   for (int pass = 0; pass < 4; ++pass) {
@@ -258,6 +385,11 @@ O deform(const QJsonArray &fields, QQuaternion root,
       }
     }
   }
+  double compressedML = volumeML(result, boundary);
+  if (after == 0)
+    recover(points, result, active, pairs, neighbors, boundary, nodes, units);
+  for (int i : active)
+    delta[i] = result[i] - points[i];
   float residual = 0, depth = 0;
   std::map<QString, float> changed;
   for (auto &p : pairs) {
@@ -273,7 +405,10 @@ O deform(const QJsonArray &fields, QQuaternion root,
   for (auto &[key, d] : changed)
     if (d > .01f)
       peaks[key] = d;
-  return {{"crossingsBefore", before},
+  return {{"volumeBeforeML", beforeML},
+          {"compressedML", compressedML},
+          {"volumeAfterML", volumeML(points, boundary)},
+          {"crossingsBefore", before},
           {"crossingsAfter", after},
           {"constraints", int(pairs.size())},
           {"peakSampleOverlapMM", depth},

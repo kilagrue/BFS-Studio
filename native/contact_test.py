@@ -25,3 +25,18 @@ with tempfile.TemporaryDirectory() as tmp:
   doc['skin']=[]
   assert result==test(doc)
  assert test(case(0,20,80,170))['constraints']==0
+ # Compression must reduce volume error without adding intersections.
+ for angle in (171,179):
+  doc=case(angle,45,60)
+  for unit in doc['flesh']: unit['radius']=[56]*3
+  result=test(doc)
+  assert result['peakSampleOverlapMM']>64 and result['crossingsAfter']==0
+  assert abs(result['volumeAfterML']-result['volumeBeforeML']) < abs(result['compressedML']-result['volumeBeforeML'])
+ # Rotating the second link brings its rigid core through the first.
+ doc=case(180,40,40)
+ doc['bones'][1]['pivot']=[79,0,0]
+ result=test(doc)
+ assert result['status']=='rigidConflict' and 'constraints' not in result
+ assert result['rigidConflicts'][0]['crossings']>0
+ result=subprocess.run([sys.argv[1],str(pathlib.Path(tmp)/'test.json'),tmp+'/'],capture_output=True)
+ assert result.returncode==2 and not (pathlib.Path(tmp)/'body.obj').exists()

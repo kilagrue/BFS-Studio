@@ -18,8 +18,10 @@ bool pierce(Vec a, Vec b, Vec p, Vec q, Vec r) {
   float t = dot(v, k) / det;
   return t > 0 && t < 1;
 }
+using Hits = std::map<std::pair<int, int>, int>;
 int count(const std::vector<Vec> &points, const std::vector<Face> &faces,
-          std::set<int> *involved = nullptr) {
+          std::set<int> *involved = nullptr,
+          const std::vector<int> *owner = nullptr, Hits *hitsByPart = nullptr) {
   struct Tri {
     int idx[3];
     Vec lo, hi;
@@ -67,6 +69,11 @@ int count(const std::vector<Vec> &points, const std::vector<Face> &faces,
             };
             if (hit(tri, other) || hit(other, tri)) {
               hits++;
+              if (owner && hitsByPart) {
+                int i = owner->at(tri.idx[0]), j = owner->at(other.idx[0]);
+                if (i != j)
+                  ++(*hitsByPart)[std::minmax(i, j)];
+              }
               if (involved)
                 for (int k = 0; k < 3; k++) {
                   involved->insert(tri.idx[k]);

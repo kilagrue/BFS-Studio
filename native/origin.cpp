@@ -205,6 +205,9 @@ int main(int argc, char **argv) try {
   QString path = argv[2];
   std::set<QString> ids;
   std::map<QString, Rigid> frames;
+  std::vector<int> owners;
+  std::vector<QString> names;
+  std::vector<Vec> bind;
   Surface bones;
   bones.colors.emplace_back("#ead6ae");
   for (auto entry : doc["bones"].toArray()) {
@@ -223,8 +226,7 @@ int main(int argc, char **argv) try {
     Rigid frame{pivot, parent.map(pivot),
                 (parent.orientation * rotation).normalized()};
     frames[id] = frame;
-    if (probe)
-      continue;
+
     Vec low(5000, 5000, 5000), high = -low;
     auto parts = bone["solid"].toArray();
     if (parts.isEmpty())
@@ -246,11 +248,37 @@ int main(int argc, char **argv) try {
     rigid.surface(bones, 0);
     if (first == bones.points.size())
       throw "empty bone";
+    bind.insert(bind.end(), bones.points.begin() + first, bones.points.end());
+    owners.resize(bones.points.size(), int(names.size()));
+    names.push_back(id);
     for (auto i = first; i < bones.points.size(); ++i)
       bones.points[i] = frame.map(bones.points[i]);
   }
   if (ids.empty())
     throw "no bones";
+  // A new rigid intersection is a pose error, not a flesh constraint.
+  QJsonArray conflicts;
+  if (!doc["pose"].toObject().isEmpty()) {
+    audit::Hits original, posed;
+    audit::count(bind, bones.faces, nullptr, &owners, &original);
+    audit::count(bones.points, bones.faces, nullptr, &owners, &posed);
+    for (const auto &[pair, count] : posed)
+      if (!original.count(pair))
+        conflicts.append(O{{"a", names[pair.first]},
+                           {"b", names[pair.second]},
+                           {"crossings", count}});
+  }
+  if (!conflicts.isEmpty()) {
+    QFile report(path + "contacts.json");
+    if (!report.open(QIODevice::WriteOnly))
+      throw "contact report";
+    report.write(QJsonDocument(O{{"status", "rigidConflict"},
+                                 {"rigidConflicts", conflicts}})
+                     .toJson());
+    fprintf(stderr,
+            "New rigid collisions detected. No flesh or skin generated.\n");
+    return probe ? 0 : 2;
+  }
   if (!probe) {
     save(path + "bones", bones);
     picture(path + "bones", bones);
@@ -290,6 +318,9 @@ int main(int argc, char **argv) try {
       frames.at(doc["bones"].toArray().first().toObject()["id"].toString())
           .orientation,
       frames, body.points, body.faces);
+  metrics["status"] =
+      metrics["crossingsAfter"].toInt() ? "surfaceConflict" : "solved";
+  metrics["rigidConflicts"] = conflicts;
   QFile diagnostics(path + "contacts.json");
   if (!diagnostics.open(QIODevice::WriteOnly))
     throw "contact report";

@@ -159,7 +159,7 @@ O poseEdit(O model, O req) {
   model["bones"] = items;
   return model;
 }
-static A matrix(Vec origin, QQuaternion q) {
+A poseMatrix(Vec origin, QQuaternion q) {
   QMatrix4x4 m;
   m.translate(origin);
   m.rotate(q);
@@ -229,8 +229,8 @@ O samplePose(const Compiled &c, O req) {
     O row{{"id", id}};
     if (req["op"] == "pose.matrix") {
       Vec t = b.parent < 0 ? b.offset : Vec(.1f * bones[b.parent].length, 0, 0);
-      row["local"] = matrix(t, b.local());
-      row["world"] = matrix(body.anchors[i], body.rotations[i]);
+      row["local"] = poseMatrix(t, b.local());
+      row["world"] = poseMatrix(body.anchors[i], body.rotations[i]);
     } else {
       row["pose"] = xyzw(b.pose);
       row["worldRotation"] = xyzw(body.rotations[i]);

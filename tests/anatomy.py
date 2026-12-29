@@ -37,3 +37,55 @@ with tempfile.TemporaryDirectory() as folder:
     assert math.dist(*pivots('hand_R'))==0
     assert (Path(folder)/'arm.png').read_bytes().startswith(b'\x89PNG')
     assert not (Path(folder)/'bad.png').exists()
+
+    # Limits must affect forward kinematics before the mesh and probe are sampled.
+    invalid = dict(rotations={'forearm_L': [25, 0, 0], 'shin_R': [165, 0, 0]})
+    stream = (call(limits='report', **invalid) + call(limits='clamp', **invalid)
+              + call('render', limits='strict', file='strict.png', **invalid)
+              + call(limits='strict', rotations={'shin_R': [140, 0, 0]})
+              + call(limits='clamp', rotations={'shin_L': [0, 1, 0, 0]})
+              + call(limits='clamp', rotations={'forearm_R': [1, 0, 0, 0]})
+              + call(limits='clamp', rotations={'forearm_R': [-1, 0, 0, 0]})
+              + call(root='upperArm_L') + call(limits='bad')
+              + call('render', file='frame.png', fixedFrame=1))
+    answers = list(map(json.loads, subprocess.check_output(
+        [str(Path(sys.argv[1]).resolve())], input=stream, text=True, cwd=folder
+    ).splitlines()))
+    assert [r['ok'] for r in answers] == [True, True, False] + [True]*5 + [False]*2
+    report, fixed, _, valid, singular, pos, neg, arm, *_ = [
+        r.get('result') for r in answers]
+    assert answers[2]['error']['code']=='HINGE'
+    assert not (Path(folder)/'strict.png').exists()
+    assert report['hinges']['forearm_L']['violation']
+    assert not report['hinges']['forearm_L']['clamped']
+    assert fixed['hinges']['forearm_L']['appliedDeg']==0
+    assert fixed['hinges']['shin_R']['appliedDeg']==140
+    assert fixed['bounds']==valid['bounds']
+    assert singular['hinges']['shin_L']['singular']
+    assert pos['bounds']==neg['bounds']
+    assert pos['hinges']['forearm_R']['appliedDeg']==-150
+    assert list(arm['probe']['flexionDeg'])==['elbow_L']
+    assert fixed['probe']['flexionDeg']['knee_R']>125
+    for key, length in model['probe']['lengthsM'].items():
+        assert abs(length-fixed['probe']['lengthsM'][key])<1e-6
+    for joint in fixed['joints'].values():
+        matrix = joint['worldMatrix']
+        assert [row[3] for row in matrix[:3]]==joint['pivot']
+        assert matrix[3]==[0,0,0,1]
+
+    pose = dict(rotations={'thigh_L':[-25,0,0], 'thigh_R':[20,0,0]})
+    stream = (call(**pose)+call(ground=True, **pose)+call(root='head', ground=True)
+              +call('render', file='fixed.png', fixedFrame=True, ground=True,
+                    width=128, height=192, **pose))
+    raw, grounded, bad, frame = list(map(json.loads, subprocess.check_output(
+        [str(Path(sys.argv[1]).resolve())], input=stream, text=True, cwd=folder
+    ).splitlines()))
+    assert not bad['ok'] and frame['ok']
+    g = grounded['result']
+    assert g['bounds']==frame['result']['bounds']
+    assert min(p['bounds'][0][1] for p in g['parts'])==0
+    dy = g['groundOffsetM']
+    assert abs(dy)>1e-4 and dy==-raw['result']['bounds'][0][1]
+    for key, j in g['joints'].items():
+        assert abs(j['pivot'][1]-raw['result']['joints'][key]['pivot'][1]-dy)<1e-6
+        assert j['worldMatrix'][1][3]==j['pivot'][1]

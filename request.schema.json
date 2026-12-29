@@ -3282,6 +3282,17 @@
               }
             ]
           }
+        },
+        "limits": {
+          "enum": [
+            "off",
+            "report",
+            "clamp",
+            "strict"
+          ]
+        },
+        "ground": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -3339,7 +3350,7 @@
         },
         "file": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.png$"
+          "pattern": "^[A-Za-z0-9_-]{1,80}\\.png$"
         },
         "highlight": {
           "type": "string",
@@ -3356,14 +3367,28 @@
           "maximum": 2048
         },
         "yaw": {
-          "type": "number",
+          "type": "integer",
           "minimum": -180,
           "maximum": 180
         },
         "pitch": {
-          "type": "number",
+          "type": "integer",
           "minimum": -90,
           "maximum": 90
+        },
+        "limits": {
+          "enum": [
+            "off",
+            "report",
+            "clamp",
+            "strict"
+          ]
+        },
+        "fixedFrame": {
+          "type": "boolean"
+        },
+        "ground": {
+          "type": "boolean"
         }
       },
       "required": [

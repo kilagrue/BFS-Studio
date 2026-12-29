@@ -368,3 +368,15 @@ skin.inspect 是只读操作。检查当前姿态的绑定皮肤主体，不包�
 - anatomy.render 接受相同选择与姿态。file 必填，输出未占用的 PNG 文件。highlight 为选区内 FJ 编号。width、height 默认 720、1440，各限 32 到 2048。yaw 和 pitch 默认为零，分别限 ±180° 和 ±90°。每帧根据选区自动取景。
 
 在空输出目录中运行 bfs-cli < examples/anatomy.jsonl 或 python3 examples/elbow.py | bfs-cli（路径按安装位置调整）。后者输出 36 帧左肘屈伸。
+
+### 图谱动作控制
+
+从 0.30 起，anatomy.inspect 和 anatomy.render 支持下列选项。默认保持原有取景和自由旋转。
+
+- limits 默认 off。report 只报告，clamp 将局部四元数投影到 X 轴后限幅，strict 遇到越界或离轴旋转时返回 HINGE 且不写文件。双侧 forearm 允许 −150° 至 0°，shin 允许 0° 至 140°。这些是动画预设，未模拟个体差异、前臂旋前旋后或膝关节滑动。
+- 开启限位后 hinges 列出全部四个关节的 angleDeg、offAxisDeg、minDeg、maxDeg、appliedDeg、violation、clamped 和 singular。绕垂直于 X 的轴旋转 180° 时无法唯一分解，clamp 取中立位。
+- probe.flexionDeg 用相邻两段世界坐标向量测量肘膝弯曲，伸直为零。图谱初始肢段可能不共线，测量值可与局部旋转角不同。probe.lengthsM 返回支点距离，缺少支点的项目省略。inspect 的 joints 每项含 worldMatrix，按行返回 4×4 矩阵，左乘局部齐次列向量，末列前三项为米制支点。
+- ground 为 true 时仅支持全身。将姿态最低顶点平移至 Y=0，groundOffsetM 给出有符号垂直位移。此选项不会锁定水平位置，跳跃时请关闭。
+- render 的 fixedFrame 为 true 时使用 2 米高的正交视野，焦点为 (0,0.85,0) 米。超出视野的部分会裁切。
+
+在空目录将 examples/atlas_stride.py 的标准输出传给 bfs-cli，按 30 fps 播放 stride00.png 到 stride35.png 得到 1.2 秒原地步态循环。

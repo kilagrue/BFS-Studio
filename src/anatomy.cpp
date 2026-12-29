@@ -1,4 +1,6 @@
 #include "anatomy.h"
+#include "atlasprobe.h"
+#include "hinge.h"
 #include "pose.h"
 #include "render.h"
 #include <QCoreApplication>
@@ -41,11 +43,19 @@ struct Joint {
 };
 } // namespace
 O anatomy(O req, S output) {
-  QStringList keys = {"apiVersion", "requestId", "op",
-                      "root",       "rotations", "part"};
+  QStringList keys = {"apiVersion", "requestId", "op",     "root",
+                      "rotations",  "part",      "limits", "ground"};
   if (!output.isEmpty())
-    keys << "width" << "height" << "yaw" << "pitch" << "file" << "highlight";
+    keys << "width" << "height" << "yaw" << "pitch" << "file" << "highlight"
+         << "fixedFrame";
   fields(req, "", keys, false);
+  const S mode =
+      req.value("limits").toString(req.contains("limits") ? "" : "off");
+  if (!QStringList{"off", "report", "clamp", "strict"}.contains(mode))
+    fail("VALUE", "/limits", "Expected off, report, clamp or strict");
+  if (req.contains("fixedFrame") && !req.value("fixedFrame").isBool())
+    fail("TYPE", "/fixedFrame", "Expected boolean");
+  O report;
   static const Atlas atlas;
   auto nodes = atlas.doc["nodes"].toArray();
   auto root = req.value("root").toString("pelvis");
@@ -56,6 +66,11 @@ O anatomy(O req, S output) {
       ident(req[field], "/" + field);
   if (req.contains("rotations") && !req["rotations"].isObject())
     fail("TYPE", "/rotations", "Expected joint map");
+  if (req.contains("ground") && !req.value("ground").isBool())
+    fail("TYPE", "/ground", "Expected boolean");
+  bool ground = req.value("ground").toBool();
+  if (ground && (root != "pelvis" || !part.isEmpty()))
+    fail("VALUE", "/ground", "Grounding requires the full skeleton");
   auto rotations = req.value("rotations").toObject();
   QMap<S, Joint> joints;
   Surface mesh;
@@ -86,13 +101,12 @@ O anatomy(O req, S output) {
           local = QQuaternion::fromEulerAngles(angles);
         }
       }
+      local = limitHinge(name, local, mode, report);
       Joint j{pivot, (base.rotation * local).normalized(),
               name == root || base.selected};
       joints[name] = j;
       if (j.selected)
-        controls[name] = O{{"parent", meta["parent"]},
-                           {"pivot", xyz(pivot)},
-                           {"worldRotation", xyzw(j.rotation)}};
+        controls[name] = O{{"parent", meta["parent"]}};
       continue;
     }
     S id = meta["id"].toString(), kind = meta["kind"].toString();
@@ -151,12 +165,45 @@ O anatomy(O req, S output) {
     fail("REFERENCE", "/part", "No matching structure under root");
   if (!highlight.isEmpty() && !highlighted)
     fail("REFERENCE", "/highlight", "Structure outside selection");
-  O result{{"units", "m"},
+  float dy = ground ? -lo.y() : 0.f;
+  if (ground) {
+    lo.setY(0);
+    hi[1] += dy;
+    for (auto &v : mesh.points)
+      v[1] += dy;
+    if (output.isEmpty()) {
+      for (int i = 0; i < parts.size(); ++i) {
+        auto item = parts.at(i).toObject();
+        auto bounds = item.value("bounds").toArray();
+        for (int k = 0; k < 2; ++k) {
+          auto point = bounds.at(k).toArray();
+          point[1] = point.at(1).toDouble() + dy;
+          bounds[k] = point;
+        }
+        item["bounds"] = bounds;
+        parts[i] = item;
+      }
+    }
+  }
+  for (auto key : controls.keys()) {
+    auto j = joints.value(key);
+    j.pivot[1] += dy;
+    auto item = controls.value(key).toObject();
+    item["pivot"] = xyz(j.pivot);
+    item["worldRotation"] = xyzw(j.rotation);
+    item["worldMatrix"] = poseMatrix(j.pivot, j.rotation);
+    controls[key] = item;
+  }
+  O result{{"groundOffsetM", dy},
+           {"units", "m"},
            {"bounds", A{xyz(lo), xyz(hi)}},
            {"vertices", vertices},
            {"triangles", triangles},
            {"structures", parts.size()},
            {"credit", atlas.doc["asset"].toObject()["copyright"]}};
+  if (mode != "off")
+    result["hinges"] = report;
+  result["probe"] = atlasProbe(controls);
   if (output.isEmpty()) {
     result["joints"] = controls;
     result["parts"] = parts;
@@ -169,6 +216,10 @@ O anatomy(O req, S output) {
     camera.height = get("height", 1440, 32, 2048);
     camera.yaw = get("yaw", 0, -180, 180);
     camera.pitch = get("pitch", 0, -90, 90);
+    if (req.value("fixedFrame").toBool()) {
+      camera.orthoHeight = 2.0f;
+      camera.focus = Vec(0, .85f, 0);
+    }
     if (QFileInfo::exists(output))
       fail("EXISTS", "/file", "Choose unused filename");
     QSaveFile f(output);

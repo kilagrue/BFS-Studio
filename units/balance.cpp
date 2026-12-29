@@ -129,7 +129,7 @@ O Model::balance(const O &req, Motion *motion) const {
     return net;
   };
   if (motion) {
-    if (motion->time > 0 && motion->driven != joint)
+    if (!motion->rates.empty() || (motion->time > 0 && motion->driven != joint))
       fail("hinge", "resetMotion before changing motion mode or hinge");
     double dt = number("dt", .0001, .1),
            inertia = number("inertiaKgM2", 1e-6, 1e5);

@@ -380,6 +380,11 @@ O Model::probe(S id) const {
                      {"unit", c.source},
                      {"massKg", c.mass},
                      {"volumeMM3", c.volume}};
+    if (c.kind == Kind::RigidTet || c.kind == Kind::RigidHex) {
+      auto row = reports.value(key).toObject();
+      row["massProperties"] = massProperties(c);
+      reports[key] = row;
+    }
     counts[s.family] = counts.value(s.family).toInt() + 1;
     total += c.mass;
     vol += c.volume;

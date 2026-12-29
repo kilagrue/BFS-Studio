@@ -1,0 +1,707 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "outer0_0": [
+      0,
+      -10,
+      -7
+    ],
+    "outer0_1": [
+      0,
+      5,
+      -7
+    ],
+    "outer0_2": [
+      0,
+      5,
+      7
+    ],
+    "outer0_3": [
+      0,
+      -10,
+      7
+    ],
+    "outer1_0": [
+      42,
+      -10,
+      -7
+    ],
+    "outer1_1": [
+      42,
+      5,
+      -7
+    ],
+    "outer1_2": [
+      42,
+      5,
+      7
+    ],
+    "outer1_3": [
+      42,
+      -10,
+      7
+    ],
+    "outer2_0": [
+      67,
+      -10,
+      -7
+    ],
+    "outer2_1": [
+      67,
+      5,
+      -7
+    ],
+    "outer2_2": [
+      67,
+      5,
+      7
+    ],
+    "outer2_3": [
+      67,
+      -10,
+      7
+    ],
+    "outer3_0": [
+      88,
+      -10,
+      -7
+    ],
+    "outer3_1": [
+      88,
+      5,
+      -7
+    ],
+    "outer3_2": [
+      88,
+      5,
+      7
+    ],
+    "outer3_3": [
+      88,
+      -10,
+      7
+    ],
+    "base0_0": [
+      0,
+      -7,
+      -4
+    ],
+    "base0_1": [
+      0,
+      0,
+      -4
+    ],
+    "base0_2": [
+      0,
+      0,
+      4
+    ],
+    "base0_3": [
+      0,
+      -7,
+      4
+    ],
+    "end0_0": [
+      42,
+      -7,
+      -4
+    ],
+    "end0_1": [
+      42,
+      0,
+      -4
+    ],
+    "end0_2": [
+      42,
+      0,
+      4
+    ],
+    "end0_3": [
+      42,
+      -7,
+      4
+    ],
+    "base1_0": [
+      42,
+      -7,
+      -4
+    ],
+    "base1_3": [
+      42,
+      -7,
+      4
+    ],
+    "end1_0": [
+      67,
+      -7,
+      -4
+    ],
+    "end1_1": [
+      67,
+      0,
+      -4
+    ],
+    "end1_2": [
+      67,
+      0,
+      4
+    ],
+    "end1_3": [
+      67,
+      -7,
+      4
+    ],
+    "base2_0": [
+      67,
+      -7,
+      -4
+    ],
+    "base2_3": [
+      67,
+      -7,
+      4
+    ],
+    "end2_0": [
+      85,
+      -7,
+      -4
+    ],
+    "end2_1": [
+      85,
+      0,
+      -4
+    ],
+    "end2_2": [
+      85,
+      0,
+      4
+    ],
+    "end2_3": [
+      85,
+      -7,
+      4
+    ],
+    "stopL0": [
+      50,
+      46,
+      -10
+    ],
+    "stopL1": [
+      50,
+      54,
+      -10
+    ],
+    "stopL2": [
+      50,
+      54,
+      10
+    ],
+    "stopL3": [
+      50,
+      46,
+      10
+    ],
+    "stopR0": [
+      94,
+      46,
+      -10
+    ],
+    "stopR1": [
+      94,
+      54,
+      -10
+    ],
+    "stopR2": [
+      94,
+      54,
+      10
+    ],
+    "stopR3": [
+      94,
+      46,
+      10
+    ]
+  },
+  "units": {
+    "bone0": {
+      "type": "rigidHex",
+      "points": [
+        "base0_0",
+        "base0_1",
+        "base0_2",
+        "base0_3",
+        "end0_0",
+        "end0_1",
+        "end0_2",
+        "end0_3"
+      ],
+      "density": 1800
+    },
+    "MCP": {
+      "type": "hinge",
+      "points": [
+        "base0_1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "far0": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_0",
+        "outer0_0",
+        "outer0_1",
+        "base0_1",
+        "end0_0",
+        "outer1_0",
+        "outer1_1",
+        "end0_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_far0": {
+      "type": "quad",
+      "flesh": "far0",
+      "points": [
+        "outer0_0",
+        "outer0_1",
+        "outer1_1",
+        "outer1_0"
+      ]
+    },
+    "palm0": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_1",
+        "outer0_1",
+        "outer0_2",
+        "base0_2",
+        "end0_1",
+        "outer1_1",
+        "outer1_2",
+        "end0_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_palm0": {
+      "type": "quad",
+      "flesh": "palm0",
+      "points": [
+        "outer0_1",
+        "outer0_2",
+        "outer1_2",
+        "outer1_1"
+      ]
+    },
+    "near0": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_2",
+        "outer0_2",
+        "outer0_3",
+        "base0_3",
+        "end0_2",
+        "outer1_2",
+        "outer1_3",
+        "end0_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_near0": {
+      "type": "quad",
+      "flesh": "near0",
+      "points": [
+        "outer0_2",
+        "outer0_3",
+        "outer1_3",
+        "outer1_2"
+      ]
+    },
+    "back0": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_3",
+        "outer0_3",
+        "outer0_0",
+        "base0_0",
+        "end0_3",
+        "outer1_3",
+        "outer1_0",
+        "end0_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_back0": {
+      "type": "quad",
+      "flesh": "back0",
+      "points": [
+        "outer0_3",
+        "outer0_0",
+        "outer1_0",
+        "outer1_3"
+      ]
+    },
+    "bone1": {
+      "type": "rigidHex",
+      "points": [
+        "base1_0",
+        "end0_1",
+        "end0_2",
+        "base1_3",
+        "end1_0",
+        "end1_1",
+        "end1_2",
+        "end1_3"
+      ],
+      "density": 1800
+    },
+    "PIP": {
+      "type": "hinge",
+      "points": [
+        "end0_1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "far1": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "base1_0",
+        "outer1_0",
+        "outer1_1",
+        "end0_1",
+        "end1_0",
+        "outer2_0",
+        "outer2_1",
+        "end1_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_far1": {
+      "type": "quad",
+      "flesh": "far1",
+      "points": [
+        "outer1_0",
+        "outer1_1",
+        "outer2_1",
+        "outer2_0"
+      ]
+    },
+    "palm1": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "end0_1",
+        "outer1_1",
+        "outer1_2",
+        "end0_2",
+        "end1_1",
+        "outer2_1",
+        "outer2_2",
+        "end1_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_palm1": {
+      "type": "quad",
+      "flesh": "palm1",
+      "points": [
+        "outer1_1",
+        "outer1_2",
+        "outer2_2",
+        "outer2_1"
+      ]
+    },
+    "near1": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "end0_2",
+        "outer1_2",
+        "outer1_3",
+        "base1_3",
+        "end1_2",
+        "outer2_2",
+        "outer2_3",
+        "end1_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_near1": {
+      "type": "quad",
+      "flesh": "near1",
+      "points": [
+        "outer1_2",
+        "outer1_3",
+        "outer2_3",
+        "outer2_2"
+      ]
+    },
+    "back1": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "base1_3",
+        "outer1_3",
+        "outer1_0",
+        "base1_0",
+        "end1_3",
+        "outer2_3",
+        "outer2_0",
+        "end1_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_back1": {
+      "type": "quad",
+      "flesh": "back1",
+      "points": [
+        "outer1_3",
+        "outer1_0",
+        "outer2_0",
+        "outer2_3"
+      ]
+    },
+    "bone2": {
+      "type": "rigidHex",
+      "points": [
+        "base2_0",
+        "end1_1",
+        "end1_2",
+        "base2_3",
+        "end2_0",
+        "end2_1",
+        "end2_2",
+        "end2_3"
+      ],
+      "density": 1800
+    },
+    "DIP": {
+      "type": "hinge",
+      "points": [
+        "end1_1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "far2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "base2_0",
+        "outer2_0",
+        "outer2_1",
+        "end1_1",
+        "end2_0",
+        "outer3_0",
+        "outer3_1",
+        "end2_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_far2": {
+      "type": "quad",
+      "flesh": "far2",
+      "points": [
+        "outer2_0",
+        "outer2_1",
+        "outer3_1",
+        "outer3_0"
+      ]
+    },
+    "palm2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end1_1",
+        "outer2_1",
+        "outer2_2",
+        "end1_2",
+        "end2_1",
+        "outer3_1",
+        "outer3_2",
+        "end2_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_palm2": {
+      "type": "quad",
+      "flesh": "palm2",
+      "points": [
+        "outer2_1",
+        "outer2_2",
+        "outer3_2",
+        "outer3_1"
+      ]
+    },
+    "near2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end1_2",
+        "outer2_2",
+        "outer2_3",
+        "base2_3",
+        "end2_2",
+        "outer3_2",
+        "outer3_3",
+        "end2_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_near2": {
+      "type": "quad",
+      "flesh": "near2",
+      "points": [
+        "outer2_2",
+        "outer2_3",
+        "outer3_3",
+        "outer3_2"
+      ]
+    },
+    "back2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "base2_3",
+        "outer2_3",
+        "outer2_0",
+        "base2_0",
+        "end2_3",
+        "outer3_3",
+        "outer3_0",
+        "end2_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_back2": {
+      "type": "quad",
+      "flesh": "back2",
+      "points": [
+        "outer2_3",
+        "outer2_0",
+        "outer3_0",
+        "outer3_3"
+      ]
+    },
+    "tip": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_0",
+        "end2_1",
+        "end2_2",
+        "end2_3",
+        "outer3_0",
+        "outer3_1",
+        "outer3_2",
+        "outer3_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_tip": {
+      "type": "quad",
+      "flesh": "tip",
+      "points": [
+        "outer3_0",
+        "outer3_1",
+        "outer3_2",
+        "outer3_3"
+      ]
+    },
+    "stop": {
+      "type": "rigidHex",
+      "density": 1200,
+      "points": [
+        "stopL0",
+        "stopL1",
+        "stopL2",
+        "stopL3",
+        "stopR0",
+        "stopR1",
+        "stopR2",
+        "stopR3"
+      ]
+    }
+  },
+  "rig": {
+    "bone0": {
+      "parent": null,
+      "joint": "MCP"
+    },
+    "bone1": {
+      "parent": "bone0",
+      "joint": "PIP"
+    },
+    "bone2": {
+      "parent": "bone1",
+      "joint": "DIP"
+    }
+  }
+}

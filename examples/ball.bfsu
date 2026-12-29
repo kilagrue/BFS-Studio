@@ -1,0 +1,12 @@
+{
+  "format":"BFS-Units/1",
+  "points":{"a":[0,0,0],"b":[160,0,0],"c":[160,30,0],"d":[0,30,0],
+            "e":[0,0,40],"f":[160,0,40],"g":[160,30,40],"h":[0,30,40],
+            "tip":[200,0,0]},
+  "units":{
+    "socket":{"type":"ball","points":["a"],"rotationA":[0,0,1],"rotationB":[0,1,0]},
+    "arm":{"type":"rigidHex","density":1000,"points":["a","b","c","d","e","f","g","h"]},
+    "end":{"type":"rigidTet","density":1500,"points":["b","tip","c","f"]}
+  },
+  "rig":{"arm":{"parent":null,"joint":"socket"},"end":{"parent":"arm","joint":null}}
+}

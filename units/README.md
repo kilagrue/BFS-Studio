@@ -22,6 +22,9 @@ cd examples
 | deform | controls | 计算骨姿态和柔性体元静态接触，返回收敛诊断 |
 | balance | hinge、stiffnessNPerMM、minDeg、maxDeg、springNmPerRad，可选 activation、loadNm | 单转动副静力平衡与肉形变 |
 | drive | revision、dt、inertiaKgM2、dampingNmsPerRad 和 balance 参数 | 肌肉驱动单关节连续运动 |
+| driveChain | revision、dt、joints、stiffnessNPerMM、activation | 空间转轴的多关节动力学 |
+| rigidContacts | controls | 只读检测指定骨姿态的实体骨重叠 |
+| driveBall | revision、joint、order、dt、gravityMps2、torqueNm、dampingNmsPerRad | 使用刚性实体质量属性驱动单个双轴球面副 |
 | attachments | 无 | 列出拓扑上未占用的刚性体元面及有序点 ID |
 | grow | revision、prefix、faces、heightMM、density，可选 profile、material、layers、fill、fiber | 批量生成肉体元，成功后清空动态状态 |
 | step | revision、controls、dt | 推进肉系动态状态 |
@@ -90,7 +93,7 @@ deform 接受与 pose 相同的 controls。肉需附着于线性骨或刚性体�
 
 在 examples 目录执行 `../build/bfs-units < tissue.jsonl`。两个相邻柔性六面体共用一面，各自固定在刚性基底上。刚性压头只覆盖左侧的一部分。压头初始间隙为 2 mm，下移 3 mm。相邻组织通过共享节点传递形变。
 
-- rigidTet 和 rigidHex 按骨姿态提供不可移动的接触边界。求解只修正肉的自由点。线性骨和运动副没有实体碰撞体。尚无接触力反推骨姿态、骨与骨碰撞或连续碰撞检测。
+- rigidTet 和 rigidHex 按骨姿态提供不可移动的接触边界。求解只修正肉的自由点。线性骨和运动副没有实体碰撞体。driveChain 可选启用碰撞和肉接触反馈，见后文。
 - boneContacts 给出首次体积投影后、接触修正前的骨与肉 ID 和穿入深度。step 返回最后子步的列表，boneContactSteps 统计整帧首次投影检测到骨接触的子步数。最终残余穿透由 penetrationMM 报告。刚性障碍点的位移也计入子步检查。
 - softTet 与 softHex 可选填 `"material":{"frequencyHz":5,"dampingRatio":0.55}`。两项一起填写，范围沿用 step。动态求解优先使用单元材料，未填时采用当帧参数。共享点的弹簧和阻尼系数按节点分摊质量加权。静态 deform 沿用统一回弹系数。材料数值是示例设置，未经人体组织实验标定。
 
@@ -164,3 +167,125 @@ deform 接受与 pose 相同的 controls。肉需附着于线性骨或刚性体�
 - 每帧 dt 为 0.0001 至 0.1 秒。关节子步最长 1/240 秒。子步内插值激活量，按当前角度重算肌肉力矩。角速度按 (惯量 × 旧角速度 + 步长 × 未阻尼净力矩) 除以 (惯量 + 步长 × 阻尼系数) 更新，再积分角度，逐子步调用肉系 step。角增量超过 5 度拒绝整帧，需缩短 dt。此限制不能保证所有高刚度参数均稳定。
 - drive.controls 是当前姿态。speedRadS、kineticJ 和 netNm 分别为角速度、转动动能和帧末含阻尼净力矩。限位采用无反弹停止，hitLimit 标记帧内撞限位，limitImpulseNms 记录有符号角冲量总和，未计入 netNm。jointSteps 是关节子步数，外层 substeps 是肉系子步总数。
 - 失败不提交任何子步。切换关节或在 step 与 drive 之间切换前使用 resetMotion。仍限单转动副，不自动计入重力、肉组织碰撞反力或多关节耦合。
+
+## 多关节动力学
+
+在 examples 下运行 `../build/bfs-units < arm.jsonl`。arm.bfsu 使用肩、肘、腕三个平行转动副、三对单关节肌肉和一对跨肩肘肌肉。示例为验证机构，肌肉沿 Z 轴错开，尺寸和材料参数未按人体校准。
+
+- driveChain 接受 1 至 12 个转动副。joints 按关节 ID 给出 inertiaKgM2、springNmPerRad、dampingNmsPerRad、minDeg、maxDeg 和可选 loadNm。其他关节固定在初始姿态。dt、activation、stiffnessNPerMM 与 drive 一致。切换驱动方式或关节集合前需 resetMotion。
+- 在平行同向转轴且不带负载的特例中，每段等效转动惯量乘以其绝对角速度平方的一半得到该段动能。绝对角速度累加本关节及其上游角速度。因此惯量矩阵的第 i、j 项为两者共同驱动的段惯量之和。空间扩展见下节。
+- 每子步重算受力路径跨越的关节及世界力臂。以投影 Gauss-Seidel 迭代求解含黏性阻尼和角度边界的速度方程。限位角冲量在同一方程内传递，单帧失败不提交。肉层随后按求得的角度和激活量推进。
+- chain.controls 为帧末关节姿态，chain.joints 报告速度、最后子步使用的肌肉净力矩与整帧限位角冲量，chain.lastStepForces 为最后子步积分前的张力与各关节力矩，chain.kineticJ 为帧末转动动能。回放 arm.html 使用前视投影，拖动进度条可逐帧检查。
+
+## 空间转轴与重力
+
+在 examples 下运行 `../build/bfs-units < spatial.jsonl`。示例为三个不同轴向的转动副，按肩、肘、腕顺序带动手端。打开 spatial.html 可以旋转视角检查求解轨迹。模型和载荷是实验参数。
+
+- driveChain 的 gravityMps2 为可选世界重力向量，默认零。每个关节的 payload 可指定 `{"massKg":0.14,"centerMM":[90,0,0]}`。centerMM 是建模姿态下的世界坐标，随该关节子体一起运动。空的 stiffnessNPerMM 对象允许单独测试重力和外载。
+- inertiaKgM2 代表各向同性的等效转动惯量。附加载荷以质点表示，单独贡献平移动能及重力势能。线性骨保持无质量，不自动从骨肉体元推算载荷。若手工指定惯量已含平行轴项，应先扣除该项以免重复计算。
+- 每个子步按父级姿态变换转轴。用角速度与质点线速度的雅可比矩阵组装惯量矩阵，加入随速度变化的惯性项。各关节 gravityNm 和 biasNm 对应末次子步积分前的重力矩与惯性偏置，后者从驱动力矩扣除。massMatrixKgM2、kineticJ 和 gravityPotentialJ 对应帧末，势能以世界原点为零。能量不含组织、弹簧或肌肉功。
+- 默认等效惯量模式只驱动转动副，实体模式支持混合关节。沿用小步长积分，不保证高刚度模型稳定。
+
+## 实体骨惯量与球面副
+
+在 examples 下执行 `../build/bfs-units < ball.jsonl`。ball.bfsu 使用一个刚性六面体与一个固连的刚性四面体。打开 ball.html 可查看 240 帧的空间轨迹。示例将重力设为世界正 X 方向。
+
+```json
+{"op":"query","id":"arm"}
+{"op":"driveBall","revision":1,"joint":"socket","order":"AB","dt":0.016666666666666666,"gravityMps2":[9.81,0,0],"torqueNm":[0.08,-0.03],"dampingNmsPerRad":0.014}
+```
+
+- rigidTet 和 rigidHex 的 query 结果新增 massProperties。centerMM 是建模坐标系中的质心，tensorKgM2 是通过质心、沿建模 XYZ 轴表示的三行惯量张量。按每个体元密度均匀积分，不要求六面体为长方体。
+- driveBall 选择一个绑定的球面副，其他运动副锁在初始位置。将活动分支上所有刚性体元的质心惯量按平行轴定理移到支点并求和。ball.pivotTensorKgM2 在初始物体坐标系下表示，massKg 只统计该分支刚性实体。线性骨和关节不增重。没有刚性实体的分支会拒绝求解。
+- order 沿用 pose 的 AB 或 BA，必须明确指定。torqueNm 始终按 A、B 对应的广义力矩排列。重力单位为 m/s²，黏性阻尼对两个广义速度使用相同系数。dt 取 0.0001 至 0.1 秒，最大子步 1/480 秒，单轴子步转角超过 5 度则整帧回滚。
+- ball.controls 为帧末姿态，speedRadS 为 A、B 两轴广义速度，gravityNm 和 biasNm 是帧末重力矩和惯性偏置，kineticJ 与 gravityPotentialJ 为活动刚性实体能量，势能零点取球心。改变顺序、关节或求解模式前使用 resetMotion。
+- 独立 driveBall 接口使用两个旋转自由度，不引入独立扭转。仅接收外加广义力矩，肉系跟随姿态求解，肌肉、接触和多关节反力尚未回传。实验参数未按人体标定。
+
+## 实体骨混合关节链
+
+在 examples 目录执行 `../build/bfs-units < mixed.jsonl`。打开 mixed.html 可转动视角，对比同一肩部力矩下激活和放松时的肘部角度。示例使用 3 秒、60 FPS 的实验数据，重力为沿 X 轴的 2 m/s²。肌肉通过两根无质量线性骨固定到肩侧和肘侧。
+
+在 driveChain 中加入 `"inertiaMode":"solid"`。joints 的转动副按原格式去掉 inertiaKgM2 和 payload。球面副使用如下结构。
+
+```json
+{"socket":{"order":"AB","A":{"minDeg":-60,"maxDeg":60,"springNmPerRad":0.18,"dampingNmsPerRad":0.04,"loadNm":0.05},"B":{"minDeg":-60,"maxDeg":60,"springNmPerRad":0.18,"dampingNmsPerRad":0.04}},"elbow":{"minDeg":0,"maxDeg":70,"springNmPerRad":0.04,"dampingNmsPerRad":0.018}}
+```
+
+- 支持 1 至 12 个广义坐标。转动副占一项，球面副占两项。AB 时先绕 A 后绕 B，A 的瞬时轴随 B 旋转。BA 顺序反之。切换模式、关节或顺序前使用 resetMotion。
+- 活动分支中每个 rigidTet 和 rigidHex 按自身密度、质心和惯量张量计入一次，包括未驱动的固连后代。无质量骨不贡献惯量。禁止额外指定等效惯量与点载荷。每个坐标必须能带动有质量的实体。
+- 以 1/480 秒为最大关节子步，更新世界惯量张量、质心速度、陀螺力矩、重力及肌肉力矩。各轴分别处理限位、阻尼和回正弹簧。chain.controls 保留 pose 格式，chain.joints、massMatrixKgM2 及肌肉力矩按 elbow、socket.A、socket.B 等坐标名索引。
+- 肌肉仍按双端直线张力近似。肉体元惯性和接触反力未回传，未实现肌腱绕骨和骨间碰撞。示例是力学检验机构，未按人体解剖结构和生理参数标定。
+
+## 刚性骨碰撞
+
+在 examples 下执行 `../build/bfs-units < rigid.jsonl`。示例中旋转臂受正力矩向挡块运动，第 61 帧开始反向施力。打开 rigid.html 可比较启用及关闭碰撞响应的两组独立求解。
+
+```json
+{"op":"rigidContacts","controls":{"socket":{"deg":20}}}
+{"op":"driveChain","revision":1,"inertiaMode":"solid","rigidCollision":true,"dt":0.016666666666666666,"joints":{"socket":{"minDeg":-30,"maxDeg":45,"springNmPerRad":0,"dampingNmsPerRad":0.02,"loadNm":0.035}},"stiffnessNPerMM":{}}
+```
+
+- rigidContacts 使用与 pose 相同的绝对姿态。遍历刚性四面体和六面体，包括固定实体，使用凸体分离轴检测。线性骨和运动副没有碰撞体。contacts 只列出深度超过 0.0001 mm 的相交对。normal 从 a 指向 b 的分离方向，depthMM 为投影重叠深度。pointMM 为裁剪两实体棱边后得到的交叠区域代表点，并非完整接触面。
+- driveChain 实体模式可选 rigidCollision，默认关闭以兼容历史模型。开启后要求初始状态无超容差重叠。每个关节子步按角度变化绝对值之和最多 0.5 度分段采样，发现重叠后用 18 次二分查找触碰边界。法向冲量通过联合惯量矩阵分配，零恢复系数，无摩擦。若余下运动再次受阻，则保留第一次碰撞时的安全姿态。
+- rigidEvents 记录时间 timeS、实体对、法向、代表点、法向冲量 normalImpulseNs 和二分探测点的 probeDepthMM。该深度来自未提交的相交侧。持续受压可在同一帧多次产生冲量。求解失败不改变会话。
+- 该机制仍为离散采样，薄障碍可能被跨过，多点接触按序处理。未处理摩擦和弹性反弹。全对检测适合小规模实验。
+
+## V17 肉与实体骨的接触反馈
+
+在 driveChain 的 inertiaMode 为 solid 时可设置 `"fleshFeedback":true`，默认关闭。可与 rigidCollision 分别启用。见 examples/pad.jsonl，工作目录为 examples。
+
+每次肉与实体骨接触投影后，取自由点实际修正位移乘节点质量再除以肉求解步长，反向施加给接触骨。按世界原点累计线冲量与角冲量，移到关节枢轴后投影到各祖先转轴。只统计成功的子步。chain.joints 下的 fleshImpulseNms 是该次请求内累计的有符号角冲量，单位 N·m·s，未扣除限位反力。
+
+这是分步近似。当前子步末更新角速度，后续积分更新姿态。没有回传固定锚点约束力、内部弹簧力或摩擦力。高质量比或高速碰撞时需缩短 dt 并检验稳定性。皮和毛不参与本项求解。
+
+## V18 单自由度被动接触
+
+工作目录为 examples 时，可向 bfs-units 输入 hold.jsonl。driveChain 请求在 solid 模式下启用 fleshFeedback 和 `"passiveContact":true`。默认关闭。V18 仅支持一个受驱自由度，V19 可沿联合运动方向求解。示例前 120 帧持续压向软垫，第 121 帧开始反向。
+
+接触冲量阻碍自由运动时，先试算零位移能否支撑。否则在零到自由推进距离之间二分 12 次，用每个候选姿态对应的肉反冲量估算末速度。每次试算从相同的子步初态出发，只提交选定的肉状态。发生刚性碰撞的子步优先执行刚性响应，跳过肉反冲。试算本身不收敛时请求仍可能失败。
+
+- passiveContact.probeCount 为额外的肉求解次数，未计入 substeps。
+- passiveContact.removedKineticJ 为本请求中被动接触从关节自由运动中扣除的动能总和，单位 J。它不衡量全系统能量。
+- chain.joints 下的 fleshImpulseNms 记录实际施加的角冲量。此模式限制反馈只能减速或停止，无法由组织回弹主动推动骨，不能模拟弹射。未启用时继续使用 V17 分步反馈。
+
+## V19 多关节协同挤压与弹簧势能
+
+在 examples 目录下将 dual_press.jsonl 输入 bfs-units，加载 dual_press.bfsu 并执行 96 帧。前 60 帧施加正力矩，第 61 帧反向，第 85 帧外加力矩归零。dual_press.html 是该次运行的正投影回放。
+
+- driveChain 启用 solid、fleshFeedback 和 passiveContact 时，沿全部受驱关节的联合速度方向求解。用子步初态质量矩阵 M、自由角速度 v 和试算肉反冲量 J，以 1 + (vᵀJ)/(vᵀMv) 为目标推进比例，限制在 0 到 1 之间。实际角冲量为 (比例 − 1) Mv。各轴共享比例，一处受阻可能让无关关节也减速。适用于协同动作，尚不支持独立滑动或主动回弹。
+- 动态肉求解返回 fleshSpringJ，单位 J。按末态自由节点累计 ½k‖x−goal‖²，位移换算为米，k 为求解器按节点质量与角频率平方累加的刚度。该值只包含节点恢复弹簧，不含体积约束、肌纤维、摩擦或骨关节势能。
+
+## V20 局部接触减速
+
+在 driveChain 中使用 `"inertiaMode":"solid","fleshFeedback":true,"passiveContact":true,"localContact":true`。省略 localContact 保持 V19 协同减速。examples/local_press.jsonl 在 examples 目录执行，连续 80 帧，第 61 帧开始反向。local_press.html 对比同一组指令开关 localContact 的数据。
+
+- 由自由推进试算的肉反冲量选择各轴。角速度乘该轴反冲量为负的轴共同减速，其余轴沿原速度推进。各次试算均从子步初态重新计算肉形变。该近似允许未受阻轴继续转动，多个受阻轴仍共用比例，不求解独立接触点摩擦。
+- 设受阻速度向量为 d，其余为 u，保留比例为 f。用子步初态质量矩阵 M 计算关节动能减少量 (1−f)[(1+f)dᵀMd/2 + uᵀMd]。若完全停止受阻轴会提高动能，回退到协同减速。该判据仅覆盖速度修正。启用 rigidCollision 时重新采样修正后的轨迹，发现刚体冲突则拒绝此次请求。
+- chain.joints 的 brakedSteps 是当前请求内该轴被直接减速的子步数。fleshImpulseNms 记录完整质量矩阵对应的广义动量变化，未直接减速的轴因惯性耦合也可能非零。局部模式不改变皮和毛的职责。
+
+## V21 三节手指与皮面面积探针
+
+在 examples 目录下运行 `bfs-units < finger.jsonl`，加载 finger.bfsu 并以 60 Hz 推进 81 帧。finger.py 从参数生成模型和指令，finger.html 为本次运行的斜投影回放。食指样机包含 MCP、PIP、DIP 三个转动副、三块刚性六面体、三块柔性指腹及 15 个附着在肉外表面的四边形。额外刚性六面体是固定挡块。骨段长度 42、25、18 mm 为实验设定，未按个体标定。
+
+动作由 step 按余弦曲线驱动至 15°、25°、15°，保持后伸展。指腹自由点由接触、体积和回弹求解。没有逐帧指定肉或皮的坐标。该实验不使用力矩闭环，挡块固定，未包含手掌、完整包覆皮肤、指甲或摩擦抓持。
+
+含皮的 deform 和动态肉求解输出 skinAreas，按皮单元 ID 返回 areaMM2 及相对初始面积的 areaRatio。三角形使用叉积面积，非共面四边形取两种对角线剖分面积的平均值。skin2_3 为远节指腹外侧皮面。该量只读，不向肉施加约束，也不等于接触斑面积或压力。
+
+## V22 连续指腹与六面体角点探针
+
+在 examples 下运行 `bfs-units < finger_wrap.jsonl`。finger_wrap.py 独立生成模型和 81 帧驱动，保留 V21 的骨、挡块和动作。finger_wrap.html 的黄色虚线是 V21 同帧指腹前表面轮廓，可以关闭。两版静止几何、组织质量和初始皮面面积不同，面积比各自以本版初值为准。
+
+PIP 和 DIP 两处使用共享截面。相邻柔性六面体共用两个骨点、两个自由点，皮面沿同一对自由点连接。删除四张内部皮面，保留 11 张外表面。覆盖范围为掌侧指腹，指背、指甲与掌根尚未建模。step 仍按角度驱动。
+
+deform 和动态求解返回的 flesh 中，每个 softHex 新增两个只读字段。
+
+- minCornerJacobian 为八角点的最小归一化有向三重积。沿底面点序取后邻边和前邻边，第三向量由底面指向对应顶面，三边单位化后计算。正交正向取 1，退化取 0，负值提示角点局部翻转。
+- worstCorner 给出该最小值对应的连接点 ID。探针不修正几何，不参与动力学。角点均为正不能排除体元内部翻转或非相邻表面的自交。
+
+## V23 环绕肉层与封闭指尖
+
+在 examples 下运行 `python3 finger_shell.py` 生成模型和指令。三段刚性骨各有掌侧、背侧、近侧、远侧四个柔性六面体，末端再由一个柔性六面体封闭。相邻骨段共享转轴两点，背部骨端分离。外圈共享四个顶点，13 张皮面均附着于肉，只有连接手掌的根部一圈边界开放。弯曲时关节内部仍可能出现空隙。矩形截面与材料参数用于数值实验，未作解剖标定。
+
+在该目录下用 `bfs-units < finger_shell.jsonl > result.jsonl` 运行 41 帧，再用 `node finger_shell.cjs frames < result.jsonl` 导出。需要 Node 22.2+，使用内置 zlib 压缩。skin 和 cutaway 子目录分别得到 1000 × 470 透明背景序列，包含固定挡块，按 60 fps 播放。自研正交光栅化使用深度缓冲、皮面顶点法线插值和刚体平面着色。finger_shell.html 为自包含慢放，允许旋转和隐藏近侧皮面。橙色为接触期间的指尖标识，不代表压力大小。
+
+求解器在肉与刚体分离轴测试中预先检查缓存的刚体面法线。只有发现分离轴才提前退出，其余继续按原顺序求最小穿透轴。角点与残差为离散采样诊断，不能证明连续时间内没有自交。

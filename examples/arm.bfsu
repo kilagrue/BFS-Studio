@@ -1,0 +1,619 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "0": [
+      -100,
+      0,
+      0
+    ],
+    "1": [
+      0,
+      0,
+      0
+    ],
+    "2": [
+      180,
+      0,
+      0
+    ],
+    "3": [
+      340,
+      0,
+      0
+    ],
+    "4": [
+      420,
+      0,
+      0
+    ],
+    "liftPA": [
+      -55,
+      25,
+      0
+    ],
+    "liftPB": [
+      40,
+      25,
+      0
+    ],
+    "liftPC": [
+      -7.5,
+      39,
+      0
+    ],
+    "liftPD": [
+      -7.5,
+      25,
+      12
+    ],
+    "liftNA": [
+      -55,
+      -25,
+      0
+    ],
+    "liftNB": [
+      40,
+      -25,
+      0
+    ],
+    "liftNC": [
+      -7.5,
+      -39,
+      0
+    ],
+    "liftND": [
+      -7.5,
+      -25,
+      -12
+    ],
+    "bendPA": [
+      125,
+      25,
+      24
+    ],
+    "bendPB": [
+      220,
+      25,
+      24
+    ],
+    "bendPC": [
+      172.5,
+      39,
+      24
+    ],
+    "bendPD": [
+      172.5,
+      25,
+      36
+    ],
+    "bendNA": [
+      125,
+      -25,
+      24
+    ],
+    "bendNB": [
+      220,
+      -25,
+      24
+    ],
+    "bendNC": [
+      172.5,
+      -39,
+      24
+    ],
+    "bendND": [
+      172.5,
+      -25,
+      12
+    ],
+    "curlPA": [
+      285,
+      25,
+      48
+    ],
+    "curlPB": [
+      380,
+      25,
+      48
+    ],
+    "curlPC": [
+      332.5,
+      39,
+      48
+    ],
+    "curlPD": [
+      332.5,
+      25,
+      60
+    ],
+    "curlNA": [
+      285,
+      -25,
+      48
+    ],
+    "curlNB": [
+      380,
+      -25,
+      48
+    ],
+    "curlNC": [
+      332.5,
+      -39,
+      48
+    ],
+    "curlND": [
+      332.5,
+      -25,
+      36
+    ],
+    "reachPA": [
+      -55,
+      25,
+      72
+    ],
+    "reachPB": [
+      220,
+      25,
+      72
+    ],
+    "reachPC": [
+      82.5,
+      39,
+      72
+    ],
+    "reachPD": [
+      82.5,
+      25,
+      84
+    ],
+    "reachNA": [
+      -55,
+      -25,
+      72
+    ],
+    "reachNB": [
+      220,
+      -25,
+      72
+    ],
+    "reachNC": [
+      82.5,
+      -39,
+      72
+    ],
+    "reachND": [
+      82.5,
+      -25,
+      60
+    ]
+  },
+  "units": {
+    "base": {
+      "type": "link",
+      "points": [
+        "0",
+        "1"
+      ]
+    },
+    "upper": {
+      "type": "link",
+      "points": [
+        "1",
+        "2"
+      ]
+    },
+    "shoulder": {
+      "type": "hinge",
+      "points": [
+        "1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "lower": {
+      "type": "link",
+      "points": [
+        "2",
+        "3"
+      ]
+    },
+    "elbow": {
+      "type": "hinge",
+      "points": [
+        "2"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "hand": {
+      "type": "link",
+      "points": [
+        "3",
+        "4"
+      ]
+    },
+    "wrist": {
+      "type": "hinge",
+      "points": [
+        "3"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "liftPAL": {
+      "type": "link",
+      "points": [
+        "1",
+        "liftPA"
+      ]
+    },
+    "liftPBL": {
+      "type": "link",
+      "points": [
+        "1",
+        "liftPB"
+      ]
+    },
+    "liftP": {
+      "type": "softTet",
+      "points": [
+        "liftPA",
+        "liftPB",
+        "liftPC",
+        "liftPD"
+      ],
+      "density": 1050,
+      "bone": "liftPAL",
+      "secondBone": "liftPBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "liftP",
+        "maxShortening": 0.18
+      }
+    },
+    "liftNAL": {
+      "type": "link",
+      "points": [
+        "1",
+        "liftNA"
+      ]
+    },
+    "liftNBL": {
+      "type": "link",
+      "points": [
+        "1",
+        "liftNB"
+      ]
+    },
+    "liftN": {
+      "type": "softTet",
+      "points": [
+        "liftNA",
+        "liftNB",
+        "liftNC",
+        "liftND"
+      ],
+      "density": 1050,
+      "bone": "liftNAL",
+      "secondBone": "liftNBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "liftN",
+        "maxShortening": 0.18
+      }
+    },
+    "bendPAL": {
+      "type": "link",
+      "points": [
+        "2",
+        "bendPA"
+      ]
+    },
+    "bendPBL": {
+      "type": "link",
+      "points": [
+        "2",
+        "bendPB"
+      ]
+    },
+    "bendP": {
+      "type": "softTet",
+      "points": [
+        "bendPA",
+        "bendPB",
+        "bendPC",
+        "bendPD"
+      ],
+      "density": 1050,
+      "bone": "bendPAL",
+      "secondBone": "bendPBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "bendP",
+        "maxShortening": 0.18
+      }
+    },
+    "bendNAL": {
+      "type": "link",
+      "points": [
+        "2",
+        "bendNA"
+      ]
+    },
+    "bendNBL": {
+      "type": "link",
+      "points": [
+        "2",
+        "bendNB"
+      ]
+    },
+    "bendN": {
+      "type": "softTet",
+      "points": [
+        "bendNA",
+        "bendNB",
+        "bendNC",
+        "bendND"
+      ],
+      "density": 1050,
+      "bone": "bendNAL",
+      "secondBone": "bendNBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "bendN",
+        "maxShortening": 0.18
+      }
+    },
+    "curlPAL": {
+      "type": "link",
+      "points": [
+        "3",
+        "curlPA"
+      ]
+    },
+    "curlPBL": {
+      "type": "link",
+      "points": [
+        "3",
+        "curlPB"
+      ]
+    },
+    "curlP": {
+      "type": "softTet",
+      "points": [
+        "curlPA",
+        "curlPB",
+        "curlPC",
+        "curlPD"
+      ],
+      "density": 1050,
+      "bone": "curlPAL",
+      "secondBone": "curlPBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "curlP",
+        "maxShortening": 0.18
+      }
+    },
+    "curlNAL": {
+      "type": "link",
+      "points": [
+        "3",
+        "curlNA"
+      ]
+    },
+    "curlNBL": {
+      "type": "link",
+      "points": [
+        "3",
+        "curlNB"
+      ]
+    },
+    "curlN": {
+      "type": "softTet",
+      "points": [
+        "curlNA",
+        "curlNB",
+        "curlNC",
+        "curlND"
+      ],
+      "density": 1050,
+      "bone": "curlNAL",
+      "secondBone": "curlNBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "curlN",
+        "maxShortening": 0.18
+      }
+    },
+    "reachPAL": {
+      "type": "link",
+      "points": [
+        "1",
+        "reachPA"
+      ]
+    },
+    "reachPBL": {
+      "type": "link",
+      "points": [
+        "2",
+        "reachPB"
+      ]
+    },
+    "reachP": {
+      "type": "softTet",
+      "points": [
+        "reachPA",
+        "reachPB",
+        "reachPC",
+        "reachPD"
+      ],
+      "density": 1050,
+      "bone": "reachPAL",
+      "secondBone": "reachPBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "reachP",
+        "maxShortening": 0.18
+      }
+    },
+    "reachNAL": {
+      "type": "link",
+      "points": [
+        "1",
+        "reachNA"
+      ]
+    },
+    "reachNBL": {
+      "type": "link",
+      "points": [
+        "2",
+        "reachNB"
+      ]
+    },
+    "reachN": {
+      "type": "softTet",
+      "points": [
+        "reachNA",
+        "reachNB",
+        "reachNC",
+        "reachND"
+      ],
+      "density": 1050,
+      "bone": "reachNAL",
+      "secondBone": "reachNBL",
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "reachN",
+        "maxShortening": 0.18
+      }
+    }
+  },
+  "rig": {
+    "upper": {
+      "parent": "base",
+      "joint": "shoulder"
+    },
+    "lower": {
+      "parent": "upper",
+      "joint": "elbow"
+    },
+    "hand": {
+      "parent": "lower",
+      "joint": "wrist"
+    },
+    "liftPAL": {
+      "parent": "base",
+      "joint": null
+    },
+    "liftPBL": {
+      "parent": "upper",
+      "joint": null
+    },
+    "liftNAL": {
+      "parent": "base",
+      "joint": null
+    },
+    "liftNBL": {
+      "parent": "upper",
+      "joint": null
+    },
+    "bendPAL": {
+      "parent": "upper",
+      "joint": null
+    },
+    "bendPBL": {
+      "parent": "lower",
+      "joint": null
+    },
+    "bendNAL": {
+      "parent": "upper",
+      "joint": null
+    },
+    "bendNBL": {
+      "parent": "lower",
+      "joint": null
+    },
+    "curlPAL": {
+      "parent": "lower",
+      "joint": null
+    },
+    "curlPBL": {
+      "parent": "hand",
+      "joint": null
+    },
+    "curlNAL": {
+      "parent": "lower",
+      "joint": null
+    },
+    "curlNBL": {
+      "parent": "hand",
+      "joint": null
+    },
+    "reachPAL": {
+      "parent": "base",
+      "joint": null
+    },
+    "reachPBL": {
+      "parent": "lower",
+      "joint": null
+    },
+    "reachNAL": {
+      "parent": "base",
+      "joint": null
+    },
+    "reachNBL": {
+      "parent": "lower",
+      "joint": null
+    }
+  }
+}

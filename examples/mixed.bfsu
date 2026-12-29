@@ -1,0 +1,187 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "a": [
+      0,
+      0,
+      0
+    ],
+    "b": [
+      160,
+      0,
+      0
+    ],
+    "c": [
+      160,
+      30,
+      0
+    ],
+    "d": [
+      0,
+      30,
+      0
+    ],
+    "e": [
+      0,
+      0,
+      40
+    ],
+    "f": [
+      160,
+      0,
+      40
+    ],
+    "g": [
+      160,
+      30,
+      40
+    ],
+    "h": [
+      0,
+      30,
+      40
+    ],
+    "tip": [
+      310,
+      0,
+      0
+    ],
+    "y": [
+      175,
+      28,
+      0
+    ],
+    "z": [
+      175,
+      0,
+      30
+    ],
+    "ori": [
+      65,
+      -30,
+      -18
+    ],
+    "ins": [
+      215,
+      -30,
+      -18
+    ],
+    "belly": [
+      140,
+      -50,
+      -18
+    ],
+    "outer": [
+      140,
+      -30,
+      -34
+    ]
+  },
+  "units": {
+    "socket": {
+      "type": "ball",
+      "points": [
+        "a"
+      ],
+      "rotationA": [
+        0,
+        0,
+        1
+      ],
+      "rotationB": [
+        0,
+        1,
+        0
+      ]
+    },
+    "arm": {
+      "type": "rigidHex",
+      "density": 1000,
+      "points": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ]
+    },
+    "end": {
+      "type": "rigidTet",
+      "density": 1500,
+      "points": [
+        "b",
+        "tip",
+        "y",
+        "z"
+      ]
+    },
+    "elbow": {
+      "type": "hinge",
+      "points": [
+        "b"
+      ],
+      "rotation": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "root": {
+      "type": "link",
+      "points": [
+        "b",
+        "ori"
+      ]
+    },
+    "distal": {
+      "type": "link",
+      "points": [
+        "b",
+        "ins"
+      ]
+    },
+    "flex": {
+      "type": "softTet",
+      "bone": "root",
+      "secondBone": "distal",
+      "points": [
+        "ori",
+        "ins",
+        "belly",
+        "outer"
+      ],
+      "density": 1050,
+      "fiber": {
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "bundle": "flex",
+        "maxShortening": 0.18
+      }
+    }
+  },
+  "rig": {
+    "arm": {
+      "parent": null,
+      "joint": "socket"
+    },
+    "end": {
+      "parent": "arm",
+      "joint": "elbow"
+    },
+    "root": {
+      "parent": "arm",
+      "joint": null
+    },
+    "distal": {
+      "parent": "end",
+      "joint": null
+    }
+  }
+}

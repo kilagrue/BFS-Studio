@@ -14,12 +14,37 @@ struct Body {
   const Cell *cell;
   std::vector<Node *> nodes;
   std::vector<std::vector<Node *>> faces;
+  std::vector<Vec> obstacleAxes;
   float weights[4] = {};
   double strength = -1, target = 1;
 };
 using V = QVector3D;
 auto dot = V::dotProduct;
 auto cross = V::crossProduct;
+// Sample the signed scaled Jacobian at all eight soft-hex corners.
+// A positive integrated volume can hide a locally folded corner.
+void reportHexCorners(const Body &b, O &report) {
+  double minimum = 2;
+  int worst = 0;
+  for (int i = 0; i < 8; ++i) {
+    int ring = i & 4;
+    Vec p = b.nodes[i]->x;
+    Vec next = b.nodes[ring + (i + 1) % 4]->x - p;
+    Vec prev = b.nodes[ring + (i + 3) % 4]->x - p;
+    Vec up = b.nodes[i ^ 4]->x - p;
+    if (ring)
+      up = -up;
+    double scale = double(next.length()) * prev.length() * up.length();
+    double quality = scale > 0 ? dot(cross(next, prev), up) / scale : 0;
+    quality = std::clamp(quality, -1., 1.);
+    if (quality < minimum) {
+      minimum = quality;
+      worst = i;
+    }
+  }
+  report["minCornerJacobian"] = minimum;
+  report["worstCorner"] = b.cell->points[worst];
+}
 V read(A a) {
   return {float(a[0].toDouble()), float(a[1].toDouble()),
           float(a[2].toDouble())};
@@ -105,6 +130,15 @@ Contact overlap(const Body &a, const Body &b) {
   };
   if (!test({1, 0, 0}) || !test({0, 1, 0}) || !test({0, 0, 1}))
     return hit;
+  // Face-attached flesh frequently touches a rigid plane exactly. Check
+  // obstacle normals before the quadratic edge-pair pass. Only obstacle
+  // bodies constructed by deform carry these cached separating axes.
+  const Contact beforeFaces = hit;
+  for (auto n : b.obstacleAxes)
+    if (!test(n))
+      return hit;
+  // Keep the original minimum-axis tie breaking for penetrating pairs.
+  hit = beforeFaces;
   std::vector<V> edges[2];
   int k = 0;
   for (auto body : {&a, &b}) {
@@ -125,7 +159,7 @@ Contact overlap(const Body &a, const Body &b) {
         return hit;
   return hit;
 }
-void separate(Body &a, Body &b, Contact c) {
+void separate(Body &a, Body &b, Contact c, Motion::Reaction *reaction, double dt) {
   double ma = 0, mb = 0;
   float low = c.top - c.depth, high = c.top;
   for (auto p : a.nodes) {
@@ -146,13 +180,91 @@ void separate(Body &a, Body &b, Contact c) {
     return;
   float plane = std::clamp(c.top - float(mb / (ma + mb)) * c.depth, low, high);
   for (auto p : a.nodes)
-    if (!p->fixed)
+    if (!p->fixed) {
+      Vec before = p->x;
       p->x -= c.n * std::max(0.f, dot(c.n, p->x) - plane);
+      if (reaction) {
+        // Equal and opposite momentum of the actual node correction.
+        Vec impulse = (before - p->x) * float(.001 * p->mass / dt);
+        reaction->impulseNs += impulse;
+        reaction->momentNms += cross(before * .001f, impulse);
+      }
+    }
   for (auto p : b.nodes)
     if (!p->fixed)
       p->x += c.n * std::max(0.f, plane - dot(c.n, p->x));
 }
+// Clip every edge against the other convex body's outward half-spaces.
+// The mean of intersection vertices lies inside both solids.
+V witness(const Body &a, const Body &b) {
+  V total;
+  int count = 0;
+  auto clip = [&](const Body &from, const Body &to) {
+    for (auto &f : from.faces)
+      for (size_t i = 0; i < f.size(); i++) {
+        V p = f[i]->x, d = f[(i + 1) % f.size()]->x - p;
+        double lo = 0, hi = 1;
+        for (auto &face : to.faces) {
+          V v = face[0]->x;
+          V n = cross(face[1]->x - v, face[2]->x - v).normalized();
+          double dist = dot(n, p - v), slope = dot(n, d);
+          if (slope > 1e-10)
+            hi = std::min(hi, -dist / slope);
+          else if (slope < -1e-10)
+            lo = std::max(lo, -dist / slope);
+          else if (dist > 1e-5) {
+            lo = 2;
+            break;
+          }
+        }
+        if (lo <= hi) {
+          total += p + d * float((lo + hi) * .5);
+          ++count;
+        }
+      }
+  };
+  clip(a, b);
+  clip(b, a);
+  if (!count)
+    throw O{{"message", "unresolved contact geometry"}, {"id", a.id}};
+  return total / float(count);
+}
 } // namespace
+A Model::rigidContacts(const O &world) const {
+  std::map<S, Node> nodes;
+  std::vector<Body> solids;
+  for (auto &[id, c] : cells) {
+    if (c.kind != Kind::RigidTet && c.kind != Kind::RigidHex)
+      continue;
+    Body b{id, &c};
+    for (auto key : c.points) {
+      auto &node = nodes[key];
+      node.x = read(world.value(key).toArray());
+      b.nodes.push_back(&node);
+    }
+    for (auto f : boundary(c.points)) {
+      b.faces.emplace_back();
+      for (auto key : f)
+        b.faces.back().push_back(&nodes.at(key));
+    }
+    solids.push_back(b);
+  }
+  A contacts;
+  auto arr = [](V v) { return A{v.x(), v.y(), v.z()}; };
+  for (size_t i = 0; i < solids.size(); i++)
+    for (size_t j = i + 1; j < solids.size(); j++) {
+      const auto &a = solids[i], &b = solids[j];
+      auto hit = overlap(a, b);
+      if (hit.depth <= 1e-4f)
+        continue;
+      contacts.append(O{{"a", a.id},
+                        {"b", b.id},
+                        {"depthMM", hit.depth},
+                        {"normal", arr(hit.n)},
+                        {"pointMM", arr(witness(a, b))}});
+    }
+  return contacts;
+}
 O Model::deform(const O &controls, Motion *state, double dt, double omega,
                 double damping, const O &activation) const {
   O unused = activation, targets;
@@ -284,6 +396,12 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
         p.fixed = true;
         bone.nodes.push_back(&p);
       }
+      for (const auto &face : boundary(c.points)) {
+        Vec p = bone.nodes[c.points.indexOf(face[0])]->x;
+        Vec q = bone.nodes[c.points.indexOf(face[1])]->x;
+        Vec r = bone.nodes[c.points.indexOf(face[2])]->x;
+        bone.obstacleAxes.push_back(cross(q - p, r - p));
+      }
       obstacles.push_back(bone);
     }
   if (state)
@@ -366,7 +484,10 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
               O{{"bone", b->id}, {"flesh", a->id}, {"depthMM", c.depth}});
       }
       if (i < iterations)
-        separate(*a, *b, c);
+        separate(*a, *b, c,
+                 state && state->collectReactions &&
+                         (b->cell->kind == Kind::RigidHex || b->cell->kind == Kind::RigidTet)
+                     ? &state->reactions[b->id] : nullptr, dt);
       else
         residual = std::max(residual, double(c.depth));
     }
@@ -374,7 +495,7 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       break;
   }
   if (state) {
-    double travel = boneTravel, speed = 0;
+    double travel = boneTravel, speed = 0, springJ = 0;
     for (auto &[key, p] : nodes) {
       auto &old = state->samples.at(key);
       Vec v = (p.x - old.x) / float(dt);
@@ -383,8 +504,11 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       if (!std::isfinite(v.length()) || !std::isfinite(p.goal.length()))
         throw O{{"message", "nonfinite motion"}};
       speed = std::max(speed, double(v.length()));
+      if (!p.fixed)
+        springJ += .5e-6 * p.spring * (p.x - p.goal).lengthSquared();
       old = {p.x, v, p.goal};
     }
+    result["fleshSpringJ"] = springJ;
     result["travelMM"] = travel;
     result["maxSpeedMMs"] = speed;
   }
@@ -396,8 +520,10 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
               {"message", "collapsed or inverted cell"}};
     double error = std::abs(v / b.cell->volume - 1);
 
-    stats[b.id] =
-        O{{"volumeMM3", v}, {"relativeError", error}, {"massKg", b.cell->mass}};
+    O report{{"volumeMM3", v}, {"relativeError", error}, {"massKg", b.cell->mass}};
+    if (b.cell->kind == Kind::SoftHex)
+      reportHexCorners(b, report);
+    stats[b.id] = report;
   }
   O poolErrors;
   for (auto &[key, pool] : pools) {
@@ -419,6 +545,30 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     world[key] = A{p.x.x(), p.x.y(), p.x.z()};
   result["points"] = world;
   result["flesh"] = stats;
+  // Read-only skin diagnostics. Average both triangulations of warped quads
+  // so the result is invariant under cyclic vertex renumbering.
+  O skinAreas;
+  for (const auto &[id, cell] : cells) {
+    if (cell.kind != Kind::Triangle && cell.kind != Kind::Quad)
+      continue;
+    auto area = [&](bool rest) {
+      auto vertex = [&](int i) {
+        const auto &key = cell.points[i % cell.points.size()];
+        return rest ? points.at(key) : nodes.at(key).x;
+      };
+      auto triangle = [&](int i) {
+        Vec a = vertex(i);
+        return .5 * cross(vertex(i + 1) - a, vertex(i + 2) - a).length();
+      };
+      if (cell.kind == Kind::Triangle)
+        return triangle(0);
+      return .5 * (triangle(0) + triangle(1) + triangle(2) + triangle(3));
+    };
+    double current = area(false), initial = area(true);
+    skinAreas[id] = O{{"areaMM2", current}, {"areaRatio", current / initial}};
+  }
+  if (!skinAreas.isEmpty())
+    result["skinAreas"] = skinAreas;
   result["boneContacts"] = boneHits;
   result["initialContacts"] = contacts;
   result["penetrationMM"] = residual;
@@ -481,6 +631,7 @@ O Model::step(Motion &state, const O &req) const {
     }
   for (; count <= 256; count *= 2) {
     Motion trial = state;
+    trial.reactions.clear();
     O result;
     int contacts = 0, boneSteps = 0;
     double worst = 0;

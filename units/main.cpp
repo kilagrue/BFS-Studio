@@ -18,12 +18,22 @@ struct Session {
   O execute(O req) {
     S op = req["op"].toString();
     if (req.contains("activation") &&
-        ((op != "deform" && op != "step" && op != "balance" && op != "drive") ||
+        ((op != "deform" && op != "step" && op != "balance" && op != "drive" &&
+          op != "driveChain") ||
          !req["activation"].isObject()))
-      error("activation requires deform, balance, drive or step and a bundle "
+      error("activation requires deform, balance, drive, driveChain or step "
+            "and a bundle "
             "map");
     if (op == "balance")
       return current.balance(req);
+    if (op == "rigidContacts") {
+      if (!req["controls"].isObject())
+        error("expected controls");
+      return {{"contacts",
+               current.rigidContacts(current.pose(req["controls"].toObject())
+                                         .value("points")
+                                         .toObject())}};
+    }
     if (op == "pose" || op == "deform") {
       if (!req["controls"].isObject())
         error("Expected controls");
@@ -57,6 +67,10 @@ struct Session {
     }
     if (req.value("revision").toInt(-1) != revision)
       error("Stale or missing revision");
+    if (op == "driveBall")
+      return current.driveBall(req, motion);
+    if (op == "driveChain")
+      return current.driveChain(req, motion);
     if (op == "drive")
       return current.balance(req, &motion);
     if (op == "step" && !motion.driven.isEmpty())

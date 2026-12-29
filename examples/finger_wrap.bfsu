@@ -1,0 +1,457 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "bone00": [
+      1,
+      -9,
+      0
+    ],
+    "bone01": [
+      41,
+      -9,
+      0
+    ],
+    "bone02": [
+      42,
+      0,
+      0
+    ],
+    "bone03": [
+      0,
+      0,
+      0
+    ],
+    "bone04": [
+      1,
+      -9,
+      12
+    ],
+    "bone05": [
+      41,
+      -9,
+      12
+    ],
+    "bone06": [
+      42,
+      0,
+      12
+    ],
+    "bone07": [
+      0,
+      0,
+      12
+    ],
+    "pad02": [
+      42,
+      6,
+      0
+    ],
+    "pad03": [
+      3,
+      6,
+      0
+    ],
+    "pad06": [
+      42,
+      6,
+      12
+    ],
+    "pad07": [
+      3,
+      6,
+      12
+    ],
+    "bone10": [
+      43,
+      -8,
+      0
+    ],
+    "bone11": [
+      66,
+      -8,
+      0
+    ],
+    "bone12": [
+      67,
+      0,
+      0
+    ],
+    "bone14": [
+      43,
+      -8,
+      12
+    ],
+    "bone15": [
+      66,
+      -8,
+      12
+    ],
+    "bone16": [
+      67,
+      0,
+      12
+    ],
+    "pad12": [
+      67,
+      5,
+      0
+    ],
+    "pad16": [
+      67,
+      5,
+      12
+    ],
+    "bone20": [
+      68,
+      -7,
+      0
+    ],
+    "bone21": [
+      84,
+      -7,
+      0
+    ],
+    "bone22": [
+      85,
+      0,
+      0
+    ],
+    "bone24": [
+      68,
+      -7,
+      12
+    ],
+    "bone25": [
+      84,
+      -7,
+      12
+    ],
+    "bone26": [
+      85,
+      0,
+      12
+    ],
+    "pad22": [
+      82,
+      6.5,
+      0
+    ],
+    "pad26": [
+      82,
+      6.5,
+      12
+    ],
+    "block0": [
+      53,
+      42,
+      -2
+    ],
+    "block1": [
+      84,
+      42,
+      -2
+    ],
+    "block2": [
+      84,
+      51,
+      -2
+    ],
+    "block3": [
+      53,
+      51,
+      -2
+    ],
+    "block4": [
+      53,
+      42,
+      14
+    ],
+    "block5": [
+      84,
+      42,
+      14
+    ],
+    "block6": [
+      84,
+      51,
+      14
+    ],
+    "block7": [
+      53,
+      51,
+      14
+    ]
+  },
+  "units": {
+    "bone0": {
+      "type": "rigidHex",
+      "points": [
+        "bone00",
+        "bone01",
+        "bone02",
+        "bone03",
+        "bone04",
+        "bone05",
+        "bone06",
+        "bone07"
+      ],
+      "density": 1800
+    },
+    "MCP": {
+      "type": "hinge",
+      "points": [
+        "bone03"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "pad0": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "bone03",
+        "bone02",
+        "pad02",
+        "pad03",
+        "bone07",
+        "bone06",
+        "pad06",
+        "pad07"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin0_0": {
+      "type": "quad",
+      "flesh": "pad0",
+      "points": [
+        "bone03",
+        "pad03",
+        "pad02",
+        "bone02"
+      ]
+    },
+    "skin0_1": {
+      "type": "quad",
+      "flesh": "pad0",
+      "points": [
+        "bone07",
+        "bone06",
+        "pad06",
+        "pad07"
+      ]
+    },
+    "skin0_3": {
+      "type": "quad",
+      "flesh": "pad0",
+      "points": [
+        "pad02",
+        "pad03",
+        "pad07",
+        "pad06"
+      ]
+    },
+    "skin0_4": {
+      "type": "quad",
+      "flesh": "pad0",
+      "points": [
+        "pad03",
+        "bone03",
+        "bone07",
+        "pad07"
+      ]
+    },
+    "bone1": {
+      "type": "rigidHex",
+      "points": [
+        "bone10",
+        "bone11",
+        "bone12",
+        "bone02",
+        "bone14",
+        "bone15",
+        "bone16",
+        "bone06"
+      ],
+      "density": 1800
+    },
+    "PIP": {
+      "type": "hinge",
+      "points": [
+        "bone02"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "pad1": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "bone02",
+        "bone12",
+        "pad12",
+        "pad02",
+        "bone06",
+        "bone16",
+        "pad16",
+        "pad06"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin1_0": {
+      "type": "quad",
+      "flesh": "pad1",
+      "points": [
+        "bone02",
+        "pad02",
+        "pad12",
+        "bone12"
+      ]
+    },
+    "skin1_1": {
+      "type": "quad",
+      "flesh": "pad1",
+      "points": [
+        "bone06",
+        "bone16",
+        "pad16",
+        "pad06"
+      ]
+    },
+    "skin1_3": {
+      "type": "quad",
+      "flesh": "pad1",
+      "points": [
+        "pad12",
+        "pad02",
+        "pad06",
+        "pad16"
+      ]
+    },
+    "bone2": {
+      "type": "rigidHex",
+      "points": [
+        "bone20",
+        "bone21",
+        "bone22",
+        "bone12",
+        "bone24",
+        "bone25",
+        "bone26",
+        "bone16"
+      ],
+      "density": 1800
+    },
+    "DIP": {
+      "type": "hinge",
+      "points": [
+        "bone12"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "pad2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "bone12",
+        "bone22",
+        "pad22",
+        "pad12",
+        "bone16",
+        "bone26",
+        "pad26",
+        "pad16"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin2_0": {
+      "type": "quad",
+      "flesh": "pad2",
+      "points": [
+        "bone12",
+        "pad12",
+        "pad22",
+        "bone22"
+      ]
+    },
+    "skin2_1": {
+      "type": "quad",
+      "flesh": "pad2",
+      "points": [
+        "bone16",
+        "bone26",
+        "pad26",
+        "pad16"
+      ]
+    },
+    "skin2_2": {
+      "type": "quad",
+      "flesh": "pad2",
+      "points": [
+        "bone22",
+        "pad22",
+        "pad26",
+        "bone26"
+      ]
+    },
+    "skin2_3": {
+      "type": "quad",
+      "flesh": "pad2",
+      "points": [
+        "pad22",
+        "pad12",
+        "pad16",
+        "pad26"
+      ]
+    },
+    "block": {
+      "type": "rigidHex",
+      "points": [
+        "block0",
+        "block1",
+        "block2",
+        "block3",
+        "block4",
+        "block5",
+        "block6",
+        "block7"
+      ],
+      "density": 1200
+    }
+  },
+  "rig": {
+    "bone0": {
+      "parent": null,
+      "joint": "MCP"
+    },
+    "bone1": {
+      "parent": "bone0",
+      "joint": "PIP"
+    },
+    "bone2": {
+      "parent": "bone1",
+      "joint": "DIP"
+    }
+  }
+}

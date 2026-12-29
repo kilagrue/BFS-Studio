@@ -34,6 +34,11 @@ struct Cell {
 };
 O catalog();
 struct Motion {
+  struct Reaction {
+    Vec impulseNs, momentNms;
+  };
+  bool collectReactions = false;
+  std::map<S, Reaction> reactions;
   struct Sample {
     Vec x, v, goal;
   };
@@ -41,6 +46,7 @@ struct Motion {
   O controls, activation;
   double time = 0;
   S driven;
+  std::map<S, double> rates;
   double angularSpeed = 0;
 };
 struct Model {
@@ -50,6 +56,10 @@ struct Model {
   static Model compile(O input);
   O probe(S id = {}) const;
   O pose(const O &controls) const;
+  O driveBall(const O &req, Motion &state) const;
+  O massProperties(const Cell &cell) const;
+  A rigidContacts(const O &world) const;
+  O driveChain(const O &req, Motion &state) const;
   O balance(const O &request, Motion *motion = nullptr) const;
   O attachments() const;
   O grow(const O &req, O &report) const;

@@ -65,7 +65,7 @@ O humanoid(J shape) {
     auto o = shape.toObject();
     fields(o, "/shape",
            {"shoulders", "chest", "waist", "hips", "depth", "arms", "legs",
-            "torso"},
+            "torso", "footWidth"},
            false);
     auto ratio = [&](S key) {
       return o.contains(key) ? number(o[key], "/shape/" + key, 80, 120) * .01
@@ -100,6 +100,12 @@ O humanoid(J shape) {
             {.55, .8, .93, 1, 1.02, 1, .94, .76, .35});
     for (auto &b : p.bones) {
       auto id = b.boneId.section('_', 0, 0);
+      if (id == "foot" && o.contains("footWidth")) {
+        constexpr int widths[] = {72, 90, 87, 78, 93, 113, 121, 108, 61};
+        constexpr int heights[] = {68, 80, 76, 63, 64, 76, 80, 75, 46};
+        for (int r = 0; r < 9; r++)
+          b.contour[r] = {qRound(widths[r] * ratio("footWidth")), heights[r]};
+      }
       double scale = 1;
       if (id == "clavicle")
         scale = shoulder;

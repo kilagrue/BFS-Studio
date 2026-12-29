@@ -1,5 +1,6 @@
 #include "motion.h"
 #include "face.h"
+#include "limbs.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -40,13 +41,16 @@ double channel(J x, S path, double u) {
          scalar(o["amplitude"], path + "/amplitude", -10000, 10000) *
              (wave == "sin" ? std::sin(theta) : std::cos(theta));
 }
-O expression(O tracks, O face, double u) {
-  fields(tracks, "/clip/expression", expressionChannels(), false);
+O controls(O tracks, O face, double u, bool hands) {
+  S prefix = hands ? "/clip/hands" : "/clip/expression";
+  fields(tracks, prefix, hands ? handChannels() : expressionChannels(), false);
   for (auto key : tracks.keys()) {
-    auto path = "/clip/expression/" + key;
+    auto path = prefix + "/" + key;
     auto value = tracks[key];
     int low =
-        key.startsWith("blink") || key == "open" || key == "pucker" ? 0 : -100;
+        hands || key.startsWith("blink") || key == "open" || key == "pucker"
+            ? 0
+            : -100;
     double x = 0;
     if (value.isArray()) {
       auto keys = value.toArray();
@@ -122,6 +126,8 @@ QQuaternion rotation(O layer, S path, double u) {
 } // namespace
 Motion::Motion(O model, O definition) : base(model), clip(definition) {
   O required = clip;
+  if (clip.contains("hands") && required.take("hands").toObject().empty())
+    fail("HANDS", "/clip/hands", "Expected nonempty channels");
   if (clip.contains("expression")) {
     required.remove("expression");
     if (clip["expression"].toObject().empty())
@@ -179,8 +185,11 @@ RigSolution Motion::atPhase(double u) const {
   }
   auto model = migrate(compiled.project);
   if (clip.contains("expression"))
-    model["face"] = expression(clip["expression"].toObject(),
-                               base.value("face").toObject(), u);
+    model["face"] = controls(clip["expression"].toObject(),
+                             base.value("face").toObject(), u, false);
+  if (clip.contains("hands"))
+    model["hands"] = controls(clip["hands"].toObject(),
+                              base.value("hands").toObject(), u, true);
   compileModel(model);
   A rules = clip["constraints"].toArray();
   for (int k = 0; k < rules.size(); k++) {
@@ -218,6 +227,8 @@ O Motion::bake() const {
             {"rotations", rotations}};
     if (!c.project.face.isUndefined())
       frame["face"] = c.project.face;
+    if (!c.project.hands.isUndefined())
+      frame["hands"] = c.project.hands;
     samples.append(frame);
   }
   O diagnostics;
@@ -236,6 +247,14 @@ O Motion::bake() const {
                    {"rootDistance", (startPose.bones.front().offset -
                                      endPose.bones.front().offset)
                                         .length()}};
+    if (!startPose.hands.isUndefined()) {
+      int delta = 0;
+      for (auto k : handChannels())
+        delta = std::max(delta,
+                         std::abs(startPose.hands.toObject().value(k).toInt() -
+                                  endPose.hands.toObject().value(k).toInt()));
+      diagnostics["maxHandDelta"] = delta;
+    }
     if (!startPose.face.isUndefined()) {
       int delta = 0;
       for (auto k : expressionChannels())

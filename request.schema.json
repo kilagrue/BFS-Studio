@@ -170,6 +170,9 @@
         },
         "face": {
           "$ref": "#/$defs/face"
+        },
+        "hands": {
+          "$ref": "#/$defs/hands"
         }
       },
       "required": [
@@ -682,6 +685,55 @@
           },
           "minProperties": 1,
           "additionalProperties": false
+        },
+        "hands": {
+          "type": "object",
+          "properties": {
+            "gripL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "gripR": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "spreadL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "spreadR": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "thumbL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "thumbR": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "indexL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "indexR": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "middleL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "middleR": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "ringL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "ringR": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "littleL": {
+              "$ref": "#/$defs/openCurve"
+            },
+            "littleR": {
+              "$ref": "#/$defs/openCurve"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
         }
       },
       "additionalProperties": false
@@ -872,6 +924,82 @@
           "maxItems": 128
         }
       ]
+    },
+    "hands": {
+      "type": "object",
+      "properties": {
+        "gripL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gripR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "spreadL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "spreadR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "thumbL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "thumbR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "indexL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "indexR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "middleL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "middleR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ringL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ringR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "littleL": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "littleR": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
     }
   },
   "oneOf": [
@@ -1453,11 +1581,19 @@
               "type": "integer",
               "minimum": 80,
               "maximum": 120
+            },
+            "footWidth": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 120
             }
           }
         },
         "face": {
           "$ref": "#/$defs/face"
+        },
+        "hands": {
+          "$ref": "#/$defs/hands"
         }
       },
       "required": [
@@ -2175,6 +2311,273 @@
         "op",
         "expectedRevision",
         "face"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "hands.set"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hands": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "gripL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gripR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "spreadL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "spreadR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "thumbL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "thumbR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "indexL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "indexR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "middleL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "middleR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ringL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ringR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "littleL": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "littleR": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op",
+        "expectedRevision",
+        "hands"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "feet.read"
+        },
+        "floor": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op",
+        "floor"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "feet.plant"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "floor": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op",
+        "expectedRevision",
+        "floor"
       ],
       "additionalProperties": false
     }

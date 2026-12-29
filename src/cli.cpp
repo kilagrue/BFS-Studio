@@ -1,6 +1,7 @@
 #include "binding.h"
 #include "compile.h"
 #include "face.h"
+#include "limbs.h"
 #include "model.h"
 #include "motion.h"
 #include "pose.h"
@@ -30,7 +31,9 @@ const QStringList operations = {"capabilities",  "validate",
                                 "probe.read",    "diagnose",
                                 "ik.solve",      "rig.solve",
                                 "motion.create", "motion.sample",
-                                "motion.bake",   "face.set"};
+                                "motion.bake",   "face.set",
+                                "hands.set",     "feet.plant",
+                                "feet.read"};
 
 O describe(const Compiled &c) {
   Body body;
@@ -102,6 +105,10 @@ O describe(const Compiled &c) {
   if (!c.project.face.isUndefined()) {
     description["face"] = c.project.face;
     description["faceRig"] = faceRig(c.project.face.toObject());
+  }
+  if (!c.project.hands.isUndefined()) {
+    description["hands"] = c.project.hands;
+    description["handRig"] = handRig(c, body);
   }
   return description;
 }
@@ -185,6 +192,14 @@ class Session {
       keys << "face";
     if (op == "face.set")
       keys << "face" << "expectedRevision";
+    if (op == "skeleton.create" && req.contains("hands"))
+      keys << "hands";
+    if (op == "hands.set")
+      keys << "expectedRevision" << "hands";
+    if (op == "feet.read" || op == "feet.plant")
+      keys << "floor";
+    if (op == "feet.plant")
+      keys << "expectedRevision";
     fields(req, "", keys);
     bool bound = req.value("surface") == "bound";
     if ((req.contains("textures") || req.contains("uv")) && !bound)
@@ -200,6 +215,8 @@ class Session {
       fail("SURFACE", "/surface", "Expected fused or bound for PNG or OBJ");
     if (op == "skeleton.create") {
       auto candidate = humanoid(req.value("shape"));
+      if (req.contains("hands"))
+        candidate["hands"] = req.value("hands");
       if (req.contains("face"))
         candidate["face"] = req.value("face");
       auto result = describe(compileModel(candidate));
@@ -265,6 +282,65 @@ class Session {
     }
     if (model.empty())
       fail("EMPTY", "/op", "Create or load first");
+    if (op == "feet.plant" || op == "feet.read") {
+      bool write = op == "feet.plant";
+      if (write && req["expectedRevision"].toInt(-1) != revision)
+        fail("STALE", "/expectedRevision", "Inspect current revision");
+      double floor = req.value("floor").toDouble(20000);
+      if (std::abs(floor) > 10000)
+        fail("RANGE", "/floor", "Expected floor Y in -10000..10000");
+      auto c = compileModel(model);
+      Body body;
+      body.build(c.project);
+      auto feet = footContacts(c, body, floor);
+      if (feet.empty())
+        fail("FEET", "/floor", "No foot bones");
+      float shift = 0;
+      if (write) {
+        float minimum = 1e9f;
+        for (auto k : feet.keys())
+          minimum = std::min(minimum,
+                             float(feet[k].toObject()["clearance"].toDouble()));
+        shift = -minimum;
+        auto offset = c.project.bones.front().offset + Vec(0, shift, 0);
+        auto candidate = poseEdit(
+            model,
+            {{"op", "pose.set"}, {"offset", xyz(offset)}, {"rotations", O{}}});
+        auto moved = compileModel(candidate);
+        body.build(moved.project);
+        feet = footContacts(moved, body, floor);
+        model = candidate;
+        motion = {};
+        revision++;
+      }
+      return {{"feet", feet}, {"shiftY", shift}, {"floor", floor}};
+    }
+    if (op == "hands.set") {
+      if (req["expectedRevision"].toInt(-1) != revision)
+        fail("STALE", "/expectedRevision", "Inspect current revision");
+      O candidate = model;
+      if (req["hands"].isNull())
+        candidate.remove("hands");
+      else {
+        if (!req["hands"].isObject())
+          fail("HANDS", "/hands", "Expected hand controls");
+        auto update = req["hands"].toObject(),
+             params = model.value("hands").toObject();
+        fields(update, "/hands", handChannels(), false);
+        for (auto k : update.keys()) {
+          if (update[k].isNull())
+            params.remove(k);
+          else
+            params[k] = update[k];
+        }
+        candidate["hands"] = params;
+      }
+      auto result = describe(compileModel(candidate));
+      model = candidate;
+      motion = {};
+      revision++;
+      return result;
+    }
     if (op == "face.set") {
       if (req["expectedRevision"].toInt(-1) != revision)
         fail("STALE", "/expectedRevision", "Inspect current revision");
@@ -356,17 +432,24 @@ class Session {
       if (bound) {
         auto &base = binding.pose(c.project, body);
         bool useFace = req.contains("face") || model.contains("face");
+        bool useHands = model.contains("hands");
+        if (useFace || useHands)
+          portrait = base;
         if (useFace) {
           O params = model.value("face").toObject(),
             overrides = req.value("face").toObject();
           for (auto k : overrides.keys())
             params[k] = overrides[k];
-          portrait = base;
           sculptFace(portrait, body, c, params);
           output["detailTriangles"] =
               int(portrait.faces.size() - base.faces.size());
         }
-        auto &mesh = useFace ? portrait : base;
+        if (useHands) {
+          handRig(c, body, &portrait);
+          output["detailTriangles"] =
+              int(portrait.faces.size() - base.faces.size());
+        }
+        auto &mesh = (useFace || useHands) ? portrait : base;
         output["vertices"] = int(mesh.points.size());
         output["triangles"] = int(mesh.faces.size());
         output["vertexColors"] = true;

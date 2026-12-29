@@ -1,5 +1,6 @@
 #include "compile.h"
 #include "face.h"
+#include "limbs.h"
 #include "pose.h"
 #include <QColor>
 #include <QRegularExpression>
@@ -37,6 +38,7 @@ int number(J value, S path, int low, int high, int scale) {
 Compiled compileModel(O model) {
   auto requiredModel = model;
   requiredModel.remove("face");
+  requiredModel.remove("hands");
   fields(requiredModel, "/model", {"id", "bones", "flesh", "skins"});
   ident(model["id"], "/model/id");
   QSet<S> ids;
@@ -193,6 +195,10 @@ Compiled compileModel(O model) {
     validateFace(model["face"], "/model/face");
     out.project.face = model.value("face");
   }
+  if (model.contains("hands")) {
+    validateHands(model.value("hands"), out.order);
+    out.project.hands = model.value("hands");
+  }
   out.project.modelId = model["id"].toString();
   return out;
 }
@@ -251,6 +257,8 @@ O migrate(Project p) {
       {"id", p.modelId}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
   if (!p.face.isUndefined())
     result["face"] = p.face;
+  if (!p.hands.isUndefined())
+    result["hands"] = p.hands;
   return result;
 }
 O patch(O model, A edits) {

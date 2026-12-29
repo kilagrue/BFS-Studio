@@ -91,6 +91,7 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
   }
   auto id = migrate(project);
   id.remove("face");
+  id.remove("hands");
   if (key != id) {
     SkinBinding next;
     next.build(project);
@@ -149,7 +150,7 @@ QByteArray SkinBinding::obj(const Surface &mesh, bool uv) const {
       out << "f";
       for (int i : {f.a, f.b, f.c}) {
         out << " " << i + 1;
-        if (f.bone < bindNames.size())
+        if (size_t(corner) <= mesh.uv.size() * 3)
           out << "/" << corner++;
       }
       out << "\n";

@@ -211,3 +211,29 @@ hair 可选十六进制颜色字符串，如 `"#633752"`，启用短发。鼻部
 clip.expression 可控制 smile、brow、gaze、gazeY（−100 至 100）和 blink、blinkL、blinkR、open、pucker（0 至 100）。gazeY 正值向上，pucker 控制噘嘴。左右以角色自身为准，各眼闭合度取双眼通道与对应单眼通道的较大值。每条曲线可填常数、[动作函数](MOTION.md)或 1 至 128 个按相位严格递增的 [相位,数值] 关键帧。相位范围 0 至 1，区间内线性插值，两端保持。函数输出限制到通道范围，再四舍五入。未指定通道沿用创建动作时的值。
 
 motion.sample 和 diagnose 在启用面部时返回 face 和 faceRig。jawRotation 与 eyeRotation 为头部局部坐标下的 [x,y,z,w] 四元数，坐标轴依次指向正视图右侧、上方、面部前方。lidL、lidR 为 0 至 1。虚拟下颌铰链最大旋转 10°，双眼共享视线旋转，水平范围 ±22°，垂直范围 ±16°。这些控制不改变身体骨骼数量。motion.bake 的每帧包含 face，循环的 seam.maxExpressionDelta 表示回绕前后各表情参数的最大绝对差。
+
+## 手势和脚底接触
+
+在 Linux 运行包根目录执行 `python3 examples/gestures.py ./bfs-cli frames`。输出目录应尚未创建。[示例脚本](examples/gestures.py) 使用[手势曲线](examples/gestures.json)，输出模型、动作、全身预览、72 张 PNG 和包含左手指节及初始足底测点的 probes.json。
+
+```json
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{"footWidth":100},"hands":{}}
+{"apiVersion":1,"requestId":"stand","op":"feet.plant","expectedRevision":1,"floor":0}
+{"apiVersion":1,"requestId":"sign","op":"hands.set","expectedRevision":2,"hands":{"gripL":100,"indexL":0,"middleL":0,"spreadL":60}}
+{"apiVersion":1,"requestId":"preview","op":"render","surface":"bound","file":"sign.png"}
+{"apiVersion":1,"requestId":"contacts","op":"feet.read","floor":0}
+```
+
+### 手部
+
+顶层 hands 启用左右手，模型需要 hand_L 和 hand_R。使用 bound 渲染或导出 OBJ。每只手的五个手指各有三段刚性指节，由手腕局部坐标计算，不增加身体骨架的骨数。手指表面使用手部顶点色，独立于肉体四面体，无独立 UV、碰撞或物体抓取求解，极端姿态可能穿插。
+
+所有通道为 0 至 100 的整数，以角色自身的 L 或 R 作后缀。grip 控制整体弯曲，默认 0。spread 控制张开角度，默认 25。thumb、index、middle、ring、little 分别覆盖拇指至小指的弯曲值。hands.set 合并指定通道，单项传 null 恢复默认或随握力联动，整个 hands 传 null 关闭。更新会清除当前动作。当前手势随 .bfs4 保存。
+
+clip.hands 支持常量、函数和 [相位,值] 关键帧，采样规则同表情。motion.bake 返回每帧 hands 和循环接缝 maxHandDelta。diagnose、motion.sample 和 hands.set 的 handRig 按 L/R 和手指名索引，每指包含四个世界坐标 joints、末端 tip 与实际弯曲值 curl。
+
+### 足部
+
+shape.footWidth 为可选整数百分比 80 至 120，启用带足弓的九截面脚形。feet.read 读取相对水平地面 floor 的接触信息。feet.plant 一次性沿世界 Y 轴平移根骨，把最低脚底对齐到该高度，返回 shiftY 并清除动作。请在创建动作前调用。它不会逐帧锁脚或调整膝关节。
+
+每侧返回后跟 heel、足弓 arch、前掌 forefoot 和最低点 lowest 的世界坐标。clearance 是最低点的有符号离地高度，绝对值小于 0.001 时 contact 为真，penetration 为穿地深度。测量基于肉体网格，平滑后的可见表面可能略有偏差。

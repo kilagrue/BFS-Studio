@@ -26,6 +26,7 @@ struct Project {
   std::vector<Bone> bones{{}, {0, 26, 5, 38}};
   QString modelId = "legacy";
   QJsonValue face{QJsonValue::Undefined};
+  QJsonValue hands{QJsonValue::Undefined};
   QByteArray encode() const;
   bool decode(QByteArray data);
 };

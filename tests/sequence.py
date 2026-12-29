@@ -56,5 +56,26 @@ with tempfile.TemporaryDirectory() as directory:
     call("motion.create",clip=dict(fps=10,segments=[dict(clip=move,frames=9),dict(clip=idle,frames=8,blend=5)]))
     z=[f["offset"][2] for f in call("motion.bake")["frames"]]
     assert z==sorted(z) and z[-1]==z[-2]>0
+    call('skeleton.create',shape={'footWidth':100})
+    call('feet.plant',floor=0,expectedRevision=revision)
+    walk=json.loads((Path(__file__).resolve().parents[1]/'examples/walk.json').read_text())
+    seq=dict(fps=24,segments=[dict(clip=idle,frames=16),dict(clip=walk,frames=34,blend=6)])
+    call('motion.create',False,clip=dict(seq,lockFeet=True))
+    seq['floor']=0
+    call('motion.create',False,clip=dict(seq,lockFeet=1))
+    call('motion.create',clip=seq)
+    original=call('motion.bake')
+    call('motion.create',clip=dict(seq,lockFeet=True))
+    locked=call('motion.bake')
+    before,after=[b['contactStats'] for b in (original,locked)]
+    assert before['intervals']==after['intervals']>0
+    assert after['horizontalDistance']<before['horizontalDistance']*.6
+    assert original['frames'][0]['rotations']==locked['frames'][0]['rotations']
+    for index in (13,10,15,13):
+        sample=call('motion.sample',time=index/24)
+        assert not sample['invalidCells']
+        for side,foot in sample['transition']['feet'].items():
+            assert foot['ankle']==locked['frames'][index]['transition']['feet'][side]['ankle']
+            assert foot['clearance']>=-1e-5
     p.stdin.close()
     assert p.wait()==0

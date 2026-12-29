@@ -71,7 +71,7 @@ motion.bake 的 gaitStats 汇总双脚腾空帧数 airFrames、支撑区间相�
 
 序列 clip 包含 fps（1–120）、可选地面高度 floor 和 segments（1–32 段）。每段包含普通 clip 和输出帧数 frames（2–600），禁止嵌套。speed（0.05–8，默认 1）改变源时间采样速度，不改变段长。非循环片段到末尾后保持。blend 指与前段重叠的帧数，默认 0，首段须为 0，必须小于本段长度且不能产生三段重叠。总帧数等于各段长度之和减去重叠帧数，最多 600。
 
-可指定普通 overlay 片段和不重复的 bones 列表，按 weight（默认 1）混入所选骨骼的局部旋转。叠加与主片段共享局部时间。段间使用平滑权重和四元数球面插值，沿 Z 轴累加混合位移，重叠区的子帧按相邻帧线性插值。motion.sample 及 motion.bake 的每帧 transition 提供从 0 开始的 segment、局部秒数 localTime、入段权重 weight，启用 floor 后还提供向上修正量 floorCorrection。修正仅针对脚底穿地，混合后不重新求解 IK，支撑脚仍可能滑动。序列不返回源片段的 IK 汇总。
+可指定普通 overlay 片段和不重复的 bones 列表，按 weight（默认 1）混入所选骨骼的局部旋转。叠加与主片段共享局部时间。段间使用平滑权重和四元数球面插值，沿 Z 轴累加混合位移，重叠区的子帧按相邻帧线性插值。motion.sample 及 motion.bake 的每帧 transition 提供从 0 开始的 segment、局部秒数 localTime、入段权重 weight，启用 floor 后还提供向上修正量 floorCorrection。默认只修正脚底穿地，可启用下方的过渡锁脚功能。序列不返回源片段的 IK 汇总。
 
 创建动作后可调用只读导出操作，文件名须未使用。
 
@@ -80,3 +80,13 @@ motion.bake 的 gaitStats 汇总双脚腾空帧数 airFrames、支撑区间相�
 ```
 
 每格宽高 32–512 像素，按 yaws 顺序分区，每区逐行排列。视角数 1–8，角度为 −180 到 180 的整数。columns 不超过动作帧数。followZ 默认开启，将根骨 Z 加到 focus 的 Z。每次最多 600 个有效画格，图集单边最多 8192 像素，总面积最多 16777216 像素。返回清单的 edgeCells 和 emptyCells 分别列出触边和全透明画格，每项为 [视角索引, 帧索引]，均从 0 开始。视角 j 第 i 帧左上角像素为 `(i % columns * cellWidth, (j * rowsPerView + floor(i / columns)) * cellHeight)`。
+
+## 过渡锁脚
+
+在序列 clip 中设置 `"floor": 0, "lockFeet": true` 即可启用，示例见 examples/atlas.py。省略 lockFeet 时保持原动作。指定此字段需要 floor，开启后左右腿均须具备 thigh、shin、foot 父子链和对应的 _L、_R 后缀。
+
+创建序列时，系统先按输出帧率采样原动作。脚底离地不超过 0.045 模型单位视为近地。与混合区间相交且连续至少两帧的近地段，以首帧脚踝的世界 XZ 位置为目标。水平修正最多 0.95 模型单位，腿长不足时再缩小修正。离地后最多用三帧释放修正。子帧线性插值修正量，重新求解腿部 IK，并保持脚部世界朝向。滑行、原地跑等有意让脚相对地面移动的动作建议关闭此选项。
+
+带 floor 的序列在 motion.sample 和 motion.bake 的 transition.feet 下按 L、R 返回 ankle、clearance、near。应用修正时还会出现 ankleOffsets 和 legIK，腿长受限时标记 limited_L 或 limited_R。烘焙时连续近地的脚会附带 horizontalStep，表示该脚与上一帧之间的水平位移。
+
+motion.bake 的 contactStats 汇总左右脚近地帧对数 intervals、累计水平距离 horizontalDistance、最大单步位移 maxStep、对应的结束帧 peakFrame（从 0 开始）和 peakSide，以及求解未收敛次数 failedLocks。没有正位移时峰值帧为 -1。比较时使用相同帧率和动作，先核对 intervals，再比较距离。这个指标也会计入脚掌滚动带来的踝部位移。

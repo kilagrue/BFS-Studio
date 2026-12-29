@@ -20,7 +20,7 @@ look = pose(layer('head', euler=[{'bezier':[0,25,15,0]},0,0]))
 jump = pose(layer('pelvis', offset=[0,{'bezier':[0,3,3,0]}, {'bezier':[0,3,6,7]}]),
             layer('upperArm_L', euler=[0,0,-16]),
             layer('upperArm_R', euler=[0,0,16]))
-clip = dict(fps=24, floor=0, segments=[
+clip = dict(fps=24, floor=0, lockFeet=True, segments=[
     dict(frames=16, clip=idle),
     dict(frames=34, blend=6, clip=gait('walk'), overlay=look, bones=['head'], weight=.7),
     dict(frames=36, blend=6, clip=gait('run'), speed=1.1),

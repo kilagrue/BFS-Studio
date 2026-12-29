@@ -227,7 +227,10 @@ O Motion::bake() const {
   int failed = 0;
   int airFrames = 0;
   double maxGroundError = 0, maxPenetration = 0, maxSlip = 0;
-  QMap<S, Vec> planted;
+  QMap<S, Vec> planted, contact;
+  double distance = 0, peak = 0;
+  int intervals = 0, misses = 0, peakFrame = -1;
+  S peakSide;
   for (int i = 0; i < frames; i++) {
     auto solution = sample(double(i) / fps);
     auto c = compileModel(solution.model);
@@ -276,6 +279,35 @@ O Motion::bake() const {
       if (air)
         airFrames++;
     }
+    if (solution.transition.contains("feet")) {
+      auto feet = solution.transition["feet"].toObject();
+      for (auto side : feet.keys()) {
+        auto foot = feet[side].toObject();
+        if (!foot["near"].toBool()) {
+          contact.remove(side);
+          continue;
+        }
+        auto pos = vector3(foot["ankle"], "/clip/floor");
+        pos[1] = 0;
+        if (contact.contains(side)) {
+          double step = (pos - contact[side]).length();
+          foot["horizontalStep"] = step;
+          distance += step;
+          intervals++;
+          if (step > peak) {
+            peak = step;
+            peakFrame = i;
+            peakSide = side;
+          }
+          feet[side] = foot;
+        }
+        contact[side] = pos;
+      }
+      solution.transition["feet"] = feet;
+      for (auto r : solution.transition.value("legIK").toArray())
+        if (!r.toObject()["converged"].toBool())
+          misses++;
+    }
     if (!solution.transition.empty())
       frame["transition"] = solution.transition;
     samples.append(frame);
@@ -321,6 +353,11 @@ O Motion::bake() const {
            {"maxIKResidual", maxError},
            {"failedGoals", failed}};
   if (!parts.empty()) {
+    if (clip.contains("floor"))
+      result["contactStats"] =
+          O{{"intervals", intervals}, {"horizontalDistance", distance},
+            {"maxStep", peak},        {"peakFrame", peakFrame},
+            {"peakSide", peakSide},   {"failedLocks", misses}};
     result.remove("maxIKResidual");
     result.remove("failedGoals");
   }

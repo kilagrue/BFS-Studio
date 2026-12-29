@@ -2337,9 +2337,17 @@
                       ]
                     }
                   }
+                },
+                "lockFeet": {
+                  "type": "boolean"
                 }
               },
-              "additionalProperties": false
+              "additionalProperties": false,
+              "dependentRequired": {
+                "lockFeet": [
+                  "floor"
+                ]
+              }
             }
           ]
         },

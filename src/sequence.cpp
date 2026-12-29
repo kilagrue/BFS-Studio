@@ -35,6 +35,9 @@ J mixControls(J a, J b, float w, bool hands) {
 } // namespace
 void Motion::arrange() {
   auto opts = clip;
+  if (opts.contains("lockFeet") &&
+      (!opts.take("lockFeet").isBool() || !clip.contains("floor")))
+    fail("TYPE", "/clip/lockFeet", "Expected boolean with floor");
   if (opts.contains("floor")) {
     double y = opts.take("floor").toDouble(2000);
     if (std::abs(y) > 1000)
@@ -111,6 +114,130 @@ void Motion::arrange() {
     }
     shifts.push_back(shift);
   }
+  if (clip.value("lockFeet").toBool())
+    planContacts();
+}
+
+// Precompute offsets from uncorrected poses so seeking never depends on
+// history.
+void Motion::planContacts() {
+  auto c = compileModel(base);
+  QMap<S, std::vector<Vec>> points;
+  QMap<S, std::vector<bool>> near;
+  for (S side : QStringList{"L", "R"}) {
+    int thigh = c.order.indexOf("thigh_" + side),
+        shin = c.order.indexOf("shin_" + side),
+        foot = c.order.indexOf("foot_" + side);
+    if (thigh < 0 || shin < 0 || foot < 0 ||
+        c.project.bones[foot].parent != shin ||
+        c.project.bones[shin].parent != thigh)
+      fail("CHAIN", "/clip/lockFeet",
+           "Expected thigh, shin and foot on both sides");
+  }
+  for (int i = 0; i < frames; i++) {
+    auto state = sequence(i).transition["feet"].toObject();
+    for (auto side : state.keys()) {
+      auto foot = state[side].toObject();
+      points[side].push_back(vector3(foot["ankle"], "/clip/lockFeet"));
+      near[side].push_back(foot["near"].toBool());
+    }
+  }
+  for (auto side : points.keys()) {
+    auto &p = points[side];
+    auto &delta = corrections[side];
+    delta.resize(frames);
+    for (int a = 0; a < frames;) {
+      if (!near[side][a]) {
+        ++a;
+        continue;
+      }
+      int b = a + 1;
+      while (b < frames && near[side][b])
+        ++b;
+      // Keep standalone gait cycles and intentional in-place motion outside
+      // fades.
+      bool overlap = false;
+      for (int j = 1; j < int(starts.size()); j++) {
+        int n = clip["segments"].toArray()[j].toObject()["blend"].toInt();
+        if (n && a < starts[j] + n && b > starts[j])
+          overlap = true;
+      }
+      if (overlap && b - a >= 2) {
+        Vec anchor = p[a];
+        for (int k = a; k < b; k++) {
+          Vec d = anchor - p[k];
+          d[1] = 0;
+          if (d.length() > .95f)
+            d = d.normalized() * .95f;
+          if (d.length() > .0001f)
+            delta[k] = d;
+        }
+        int end = b;
+        while (end < frames && end < b + 3 && !near[side][end])
+          ++end;
+        for (int k = b; k < end; k++)
+          delta[k] = delta[b - 1] * (float(end - k) / (end - b + 1));
+      }
+      a = b;
+    }
+  }
+}
+void Motion::correctContacts(Compiled &c, double frame, O &report) const {
+  if (corrections.empty())
+    return;
+  Body before;
+  before.build(c.project);
+  A rules;
+  QList<int> feet;
+  O shifts;
+  int k = int(frame);
+  for (auto it = corrections.cbegin(); it != corrections.cend(); ++it) {
+    auto &d = it.value();
+    Vec shift =
+        d[k] + float(frame - k) * (d[std::min(k + 1, frames - 1)] - d[k]);
+    if (shift.isNull())
+      continue;
+    S side = it.key();
+    int foot = c.order.indexOf("foot_" + side);
+    // Limit the horizontal request before IK so an extended leg stays grounded.
+    int thigh = c.order.indexOf("thigh_" + side),
+        shin = c.order.indexOf("shin_" + side);
+    Vec leg = before.anchors[foot] - before.anchors[thigh];
+    float reach =
+        .1f * (c.project.bones[thigh].length + c.project.bones[shin].length);
+    if ((leg + shift).length() > reach) {
+      float lo = 0, hi = 1;
+      for (int pass = 0; pass < 18; pass++) {
+        float mid = (lo + hi) * .5f;
+        if ((leg + shift * mid).length() <= reach)
+          lo = mid;
+        else
+          hi = mid;
+      }
+      shift *= lo;
+      report["limited_" + side] = true;
+      if (shift.length() < .0001f)
+        continue;
+    }
+    feet.append(foot);
+    shifts[side] = xyz(shift);
+    rules.append(O{{"type", "ik"},
+                   {"chain", A{"thigh_" + side, "shin_" + side}},
+                   {"target", xyz(before.anchors[foot] + shift)}});
+  }
+  if (rules.empty())
+    return;
+  auto result = solveRig(migrate(c.project), rules);
+  c = compileModel(result.model);
+  Body after;
+  after.build(c.project);
+  for (int foot : feet) {
+    auto &q = c.project.bones[foot].pose;
+    q = (q * after.rotations[foot].conjugated() * before.rotations[foot])
+            .normalized();
+  }
+  report["ankleOffsets"] = shifts;
+  report["legIK"] = result.reports;
 }
 RigSolution Motion::sequence(double frame) const {
   auto list = clip["segments"].toArray();
@@ -161,6 +288,7 @@ RigSolution Motion::sequence(double frame) const {
            {"localTime", std::max(0., frame - starts[index]) *
                              speed(list[index].toObject()) / fps}};
   if (clip.contains("floor")) {
+    correctContacts(c, frame, report);
     Body body;
     body.build(project);
     auto feet = footContacts(c, body, clip["floor"].toDouble());
@@ -171,6 +299,15 @@ RigSolution Motion::sequence(double frame) const {
       lift = std::max(lift, feet[side].toObject()["penetration"].toDouble());
     project.bones[0].offset[1] += lift;
     report["floorCorrection"] = lift;
+    O probes;
+    for (auto side : feet.keys()) {
+      int j = c.order.indexOf("foot_" + side);
+      double gap = feet[side].toObject()["clearance"].toDouble() + lift;
+      probes[side] = O{{"ankle", xyz(body.anchors[j] + Vec(0, lift, 0))},
+                       {"clearance", gap},
+                       {"near", gap <= .045}};
+    }
+    report["feet"] = probes;
   }
   auto model = migrate(project);
   compileModel(model);

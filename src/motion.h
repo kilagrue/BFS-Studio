@@ -16,6 +16,9 @@ private:
   std::vector<float> shifts;
   std::vector<std::vector<float>> travel;
   void arrange();
+  QMap<S, std::vector<Vec>> corrections;
+  void planContacts();
+  void correctContacts(Compiled &, double, O &) const;
   RigSolution sequence(double frame) const;
   RigSolution atPhase(double u, double cycles = 0) const;
 };

@@ -681,6 +681,66 @@
           "maximum": 100
         }
       }
+    },
+    "face": {
+      "type": "object",
+      "properties": {
+        "hair": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "jaw": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 120
+        },
+        "eyeSize": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 120
+        },
+        "nose": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 150
+        },
+        "eyeSpacing": {
+          "type": "integer",
+          "minimum": 85,
+          "maximum": 115
+        },
+        "ears": {
+          "type": "integer",
+          "minimum": 70,
+          "maximum": 130
+        },
+        "smile": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "brow": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "gaze": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "blink": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
     }
   },
   "oneOf": [
@@ -1010,6 +1070,9 @@
         },
         "uv": {
           "type": "boolean"
+        },
+        "face": {
+          "$ref": "#/$defs/face"
         }
       },
       "required": [
@@ -1028,6 +1091,16 @@
           }
         },
         "uv": {
+          "required": [
+            "surface"
+          ],
+          "properties": {
+            "surface": {
+              "const": "bound"
+            }
+          }
+        },
+        "face": {
           "required": [
             "surface"
           ],
@@ -1165,10 +1238,23 @@
               }
             ]
           }
+        },
+        "face": {
+          "$ref": "#/$defs/face"
         }
       },
       "dependentSchemas": {
         "textures": {
+          "required": [
+            "surface"
+          ],
+          "properties": {
+            "surface": {
+              "const": "bound"
+            }
+          }
+        },
+        "face": {
           "required": [
             "surface"
           ],

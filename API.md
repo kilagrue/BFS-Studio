@@ -173,3 +173,25 @@ python3 examples/pack_model.py character.bfs4 character.zip
 ```
 
 打包脚本读取模型同目录的 PNG，按文件名去重。它只检查文件名、大小及图片头，完整解码由渲染器完成。解压后在模型目录运行 CLI。ZIP 包含模型及贴图，动作 clip.json 另存。旧版本可能拒绝带 texture 字段的新模型。
+
+## 参数化头部
+
+使用带 head 骨的标准人型。CLI 的 render 和 OBJ export 在顶层指定 `"surface":"bound"` 和 `"face":{}` 即可生成五官。省略 face 保持原外观。详见[多视角示例](examples/face.jsonl)。以下命令在运行包根目录执行，输出目录及图片文件应尚未存在。
+
+```sh
+./bfs-cli < examples/face.jsonl
+python3 examples/portrait.py ./bfs-cli portrait
+```
+
+[动画示例](examples/portrait.py) 固定相机，使用 pose.set 旋转头骨，再逐帧传入表情。portrait.jsonl 记录完整请求，可在空目录重放。参数只作用于本次渲染或导出，未写入 .bfs4 或 motion.bake。
+
+| face 字段 | 整数范围 | 默认值 |
+|---|---|---|
+| jaw 下颌宽度、eyeSize 眼睛大小 | 80 至 120 | 100 |
+| nose 鼻梁与鼻尖突出程度 | 50 至 150 | 100 |
+| eyeSpacing 眼距 | 85 至 115 | 100 |
+| ears 耳朵大小 | 70 至 130 | 100 |
+| smile 嘴角、gaze 水平视线、brow 眉高 | −100 至 100 | 0 |
+| blink 闭眼、open 张嘴 | 0 至 100 | 0 |
+
+hair 可选十六进制颜色字符串，如 `"#633752"`，启用短发。鼻部、脸颊和下颌在绑定皮肤上变形，眼睛、嘴唇、眉毛、耳朵与头发为附加曲面。返回 detailTriangles 表示附加面数。使用 uv 导出时 face_details 分组采用顶点色，不含 UV。整体不保证封闭。没有独立眼球、口腔或下颌骨。自定义头型可能产生穿插，超出投影表面时返回 FACE。诊断中的 invalidCells 仅针对肉体单元。

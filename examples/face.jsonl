@@ -1,0 +1,4 @@
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{}}
+{"apiVersion":1,"requestId":"front","op":"render","surface":"bound","face":{"hair":"#633752","smile":78,"jaw":94},"file":"front.png","options":{"width":480,"height":512,"focus":[0,7.1,0],"orthoHeight":3.15}}
+{"apiVersion":1,"requestId":"turn","op":"render","surface":"bound","face":{"hair":"#633752","smile":55,"open":60,"gaze":40},"file":"turn.png","options":{"width":480,"height":512,"yaw":-38,"focus":[0,7.1,0],"orthoHeight":3.15}}
+{"apiVersion":1,"requestId":"side","op":"render","surface":"bound","face":{"hair":"#633752","blink":100},"file":"side.png","options":{"width":480,"height":512,"yaw":82,"focus":[0,7.1,0],"orthoHeight":3.15}}

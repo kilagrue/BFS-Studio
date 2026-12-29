@@ -17,6 +17,6 @@ class SkinBinding {
 
 public:
   const Surface &pose(Project project, const Body &body);
-  QByteArray obj(bool uv = false) const;
+  QByteArray obj(const Surface &, bool uv = false) const;
 };
 } // namespace bfs

@@ -123,7 +123,7 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
   }
   return mesh;
 }
-QByteArray SkinBinding::obj(bool uv) const {
+QByteArray SkinBinding::obj(const Surface &mesh, bool uv) const {
   QByteArray data;
   QTextStream out(&data, QIODevice::WriteOnly);
   out.setRealNumberPrecision(9);
@@ -140,11 +140,17 @@ QByteArray SkinBinding::obj(bool uv) const {
     for (auto f : mesh.faces) {
       if (f.bone != previous) {
         previous = f.bone;
-        out << "g " << bindNames[f.bone] << "\n";
+        out << "g "
+            << (f.bone < bindNames.size() ? bindNames[f.bone]
+                                          : QString("face_details"))
+            << "\n";
       }
       out << "f";
-      for (int i : {f.a, f.b, f.c})
-        out << " " << i + 1 << "/" << corner++;
+      for (int i : {f.a, f.b, f.c}) {
+        out << " " << i + 1;
+        if (f.bone < bindNames.size())
+          out << "/" << corner++;
+      }
       out << "\n";
     }
   } else

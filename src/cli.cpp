@@ -1,5 +1,6 @@
 #include "binding.h"
 #include "compile.h"
+#include "face.h"
 #include "model.h"
 #include "motion.h"
 #include "pose.h"
@@ -173,12 +174,16 @@ class Session {
       keys << "textures";
     if (op == "export" && req.contains("uv"))
       keys << "uv";
+    if ((op == "render" || op == "export") && req.contains("face"))
+      keys << "face";
     fields(req, "", keys);
     bool bound = req.value("surface") == "bound";
     if ((req.contains("textures") || req.contains("uv")) && !bound)
       fail("SURFACE", "/surface", "Textures and UVs require bound");
     if (req.contains("uv") && !req["uv"].isBool())
       fail("TYPE", "/uv", "Expected boolean");
+    if (req.contains("face") && (!bound || !req["face"].isObject()))
+      fail("FACE", "/face", "Expected face object with bound surface");
     bool fused = req.contains("surface");
     if (fused && ((!bound && req["surface"] != "fused") ||
                   (op == "export" && !req["file"].toString().endsWith(".obj"))))
@@ -312,11 +317,19 @@ class Session {
     S name = filename(req["file"], op);
     QByteArray data;
     O output;
+    Surface portrait;
     auto fuse = [&](Body &body) -> const Surface * {
       if (!fused)
         return nullptr;
       if (bound) {
-        auto &mesh = binding.pose(c.project, body);
+        auto &base = binding.pose(c.project, body);
+        if (req.contains("face")) {
+          portrait = base;
+          sculptFace(portrait, body, c, req["face"].toObject());
+          output["detailTriangles"] =
+              int(portrait.faces.size() - base.faces.size());
+        }
+        auto &mesh = req.contains("face") ? portrait : base;
         output["vertices"] = int(mesh.points.size());
         output["triangles"] = int(mesh.faces.size());
         output["vertexColors"] = true;
@@ -449,7 +462,8 @@ class Session {
     else if (name.endsWith(".obj")) {
       Body b;
       b.build(c.project);
-      data = fuse(b) ? binding.obj(req.value("uv").toBool()) : b.obj();
+      auto mesh = fuse(b);
+      data = mesh ? binding.obj(*mesh, req.value("uv").toBool()) : b.obj();
     } else
       data = c.project.encode();
     if (QFileInfo::exists(name))

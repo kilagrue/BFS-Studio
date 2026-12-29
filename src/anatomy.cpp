@@ -48,7 +48,7 @@ O anatomy(O req, S output) {
                       "limits",     "ground",    "pronation"};
   if (!output.isEmpty())
     keys << "width" << "height" << "yaw" << "pitch" << "file" << "highlight"
-         << "fixedFrame";
+         << "fixedFrame" << "palette";
   fields(req, "", keys, false);
   if (req.contains("pronation") && !req.value("pronation").isObject())
     fail("TYPE", "/pronation", "Expected L and/or R angles");
@@ -72,6 +72,11 @@ O anatomy(O req, S output) {
     j.rotation = (j.rotation * q).normalized();
     return j;
   };
+  const S palette =
+      req.value("palette").toString(req.contains("palette") ? "" : "natural");
+  if (palette != "natural" && palette != "diagnostic")
+    fail("VALUE", "/palette", "Expected natural or diagnostic");
+  const bool natural = palette == "natural";
   const S mode =
       req.value("limits").toString(req.contains("limits") ? "" : "off");
   if (!QStringList{"off", "report", "clamp", "strict"}.contains(mode))
@@ -168,10 +173,11 @@ O anatomy(O req, S output) {
     if (!output.isEmpty()) {
       int color = int(mesh.colors.size());
       highlighted |= id == highlight;
-      mesh.colors.emplace_back(id == highlight   ? "#ed7241"
-                               : kind == "bone"  ? "#ebdaba"
-                               : kind == "tooth" ? "#fffbed"
-                                                 : "#86bbbf");
+      mesh.colors.emplace_back(
+          id == highlight   ? "#ed7241"
+          : kind == "bone"  ? (natural ? "#e9e3d7" : "#ebdaba")
+          : kind == "tooth" ? "#fffbed"
+                            : (natural ? "#d9dfded9" : "#86bbbf"));
       auto indices = atlas.data(idx * 3 + 2);
       auto vertex = [&](int k) {
         return vertices + int(qFromLittleEndian<quint32>(indices + 4 * k));
@@ -253,6 +259,7 @@ O anatomy(O req, S output) {
     if (!f.open(QIODevice::WriteOnly) ||
         !render(mesh, camera).save(&f, "PNG") || !f.commit())
       fail("WRITE", "/file", "Cannot write PNG");
+    result["palette"] = palette;
     result["file"] = output;
   }
   return result;

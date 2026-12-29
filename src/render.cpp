@@ -108,53 +108,80 @@ QImage render(const Surface &s, const Camera &c,
     p = Vec(w * (.5f + c.offsetX) + p.x() * scale,
             h * (.5f + c.offsetY) - p.y() * scale, c.perspective ? inv : p.z());
   }
-  for (size_t index = 0; index < s.faces.size(); index++) {
-    auto f = s.faces[index];
-    if (cancel && *cancel)
-      return {};
-    Vec a = pos[f.a], b = pos[f.b], d = pos[f.c];
-    float area = edge(a, b, d.x(), d.y());
-    if (std::abs(area) < 1e-6f)
-      continue;
-    int xmin = std::max(0, int(std::min({a.x(), b.x(), d.x()}))),
-        xmax = std::min(w - 1, int(std::max({a.x(), b.x(), d.x()})));
-    int ymin = std::max(0, int(std::min({a.y(), b.y(), d.y()}))),
-        ymax = std::min(h - 1, int(std::max({a.y(), b.y(), d.y()})));
-    for (int y = ymin; y <= ymax; y++) {
-      auto row = reinterpret_cast<QRgb *>(img.scanLine(y));
-      for (int x = xmin; x <= xmax; x++) {
-        float u = edge(b, d, x + .5f, y + .5f) / area,
-              v = edge(d, a, x + .5f, y + .5f) / area, t = 1 - u - v;
-        if (std::min({u, v, t}) < -.00001f)
-          continue;
-        float z = u * a.z() + v * b.z() + t * d.z();
-        float &prev = depth[y * w + x];
-        if (z <= prev)
-          continue;
-        prev = z;
-        if (c.perspective) {
-          u *= a.z();
-          v *= b.z();
-          t *= d.z();
+  // Resolve the nearest translucent surface over the opaque pass. Always
+  // blend against the saved background so back faces cannot double tint it.
+  bool translucent =
+      std::any_of(s.colors.begin(), s.colors.end(),
+                  [](const QColor &c) { return c.alpha() < 255; });
+  QImage opaque;
+  for (int pass = 0; pass <= int(translucent); ++pass) {
+    if (pass) {
+      opaque = img.copy();
+      if (opaque.isNull())
+        return {};
+    }
+    for (size_t index = 0; index < s.faces.size(); index++) {
+      auto f = s.faces[index];
+      int alpha = s.colors[f.bone].alpha();
+      if (!alpha || (alpha < 255) != bool(pass))
+        continue;
+      if (cancel && *cancel)
+        return {};
+      Vec a = pos[f.a], b = pos[f.b], d = pos[f.c];
+      float area = edge(a, b, d.x(), d.y());
+      if (std::abs(area) < 1e-6f)
+        continue;
+      int xmin = std::max(0, int(std::min({a.x(), b.x(), d.x()}))),
+          xmax = std::min(w - 1, int(std::max({a.x(), b.x(), d.x()})));
+      int ymin = std::max(0, int(std::min({a.y(), b.y(), d.y()}))),
+          ymax = std::min(h - 1, int(std::max({a.y(), b.y(), d.y()})));
+      for (int y = ymin; y <= ymax; y++) {
+        auto row = reinterpret_cast<QRgb *>(img.scanLine(y));
+        for (int x = xmin; x <= xmax; x++) {
+          float u = edge(b, d, x + .5f, y + .5f) / area,
+                v = edge(d, a, x + .5f, y + .5f) / area, t = 1 - u - v;
+          if (std::min({u, v, t}) < -.00001f)
+            continue;
+          float z = u * a.z() + v * b.z() + t * d.z();
+          float &prev = depth[y * w + x];
+          if (z <= prev)
+            continue;
+          prev = z;
+          if (c.perspective) {
+            u *= a.z();
+            v *= b.z();
+            t *= d.z();
+          }
+          Vec normal = (normals[f.a] * u + normals[f.b] * v + normals[f.c] * t)
+                           .normalized();
+          auto color = s.colors[f.bone];
+          if (s.vertexColors.size() == pos.size()) {
+            auto &rgb = s.vertexColors;
+            auto value =
+                (rgb[f.a] * u + rgb[f.b] * v + rgb[f.c] * t) / (u + v + t);
+            color =
+                QColor(qRound(value.x()), qRound(value.y()), qRound(value.z()));
+          }
+          if (index < s.uv.size() && size_t(f.bone) < c.textures.size() &&
+              !c.textures[f.bone].image.isNull()) {
+            auto &tri = s.uv[index];
+            color = sample(c.textures[f.bone],
+                           (tri[0] * u + tri[1] * v + tri[2] * t) / (u + v + t),
+                           color);
+          }
+          auto lit = shade(color, normal, c.light * .01f, c.toon);
+          if (!pass)
+            row[x] = lit;
+          else {
+            QRgb bg = opaque.pixel(x, y);
+            auto mix = [&](int src, int dst) {
+              return (src * alpha + dst * (255 - alpha) + 127) / 255;
+            };
+            row[x] =
+                qRgba(mix(qRed(lit), qRed(bg)), mix(qGreen(lit), qGreen(bg)),
+                      mix(qBlue(lit), qBlue(bg)), mix(255, qAlpha(bg)));
+          }
         }
-        Vec normal = (normals[f.a] * u + normals[f.b] * v + normals[f.c] * t)
-                         .normalized();
-        auto color = s.colors[f.bone];
-        if (s.vertexColors.size() == pos.size()) {
-          auto &rgb = s.vertexColors;
-          auto value =
-              (rgb[f.a] * u + rgb[f.b] * v + rgb[f.c] * t) / (u + v + t);
-          color =
-              QColor(qRound(value.x()), qRound(value.y()), qRound(value.z()));
-        }
-        if (index < s.uv.size() && size_t(f.bone) < c.textures.size() &&
-            !c.textures[f.bone].image.isNull()) {
-          auto &tri = s.uv[index];
-          color = sample(c.textures[f.bone],
-                         (tri[0] * u + tri[1] * v + tri[2] * t) / (u + v + t),
-                         color);
-        }
-        row[x] = shade(color, normal, c.light * .01f, c.toon);
       }
     }
   }

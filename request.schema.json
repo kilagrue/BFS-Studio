@@ -3421,6 +3421,12 @@
             }
           },
           "additionalProperties": false
+        },
+        "palette": {
+          "enum": [
+            "natural",
+            "diagnostic"
+          ]
         }
       },
       "required": [

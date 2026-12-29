@@ -109,3 +109,19 @@ with tempfile.TemporaryDirectory() as folder:
     new={p['id']:p['bounds'] for p in turned['parts']}
     for radius,ulna in [('FJ3277','FJ3286'),('FJ3349','FJ3391')]:
         assert old[radius]!=new[radius] and old[ulna]==new[ulna]
+
+    def cartilage(name, **opts):
+        return call('render', part='FJ3239', width=128, height=128,
+                    file=name+'.png', **opts)
+
+    stream = (cartilage('default') + cartilage('ivory', palette='natural')
+              + cartilage('blue', palette='diagnostic')
+              + cartilage('invalid', palette='other'))
+    default, ivory, blue, bad = list(map(json.loads, subprocess.check_output(
+        [str(Path(sys.argv[1]).resolve())], input=stream, text=True, cwd=folder
+    ).splitlines()))
+    assert default['result']['palette']=='natural'
+    assert blue['result']['palette']=='diagnostic'
+    assert not bad['ok'] and not (Path(folder)/'invalid.png').exists()
+    assert (Path(folder)/'default.png').read_bytes()==(Path(folder)/'ivory.png').read_bytes()
+    assert (Path(folder)/'default.png').read_bytes()!=(Path(folder)/'blue.png').read_bytes()

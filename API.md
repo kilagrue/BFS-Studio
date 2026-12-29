@@ -386,3 +386,11 @@ skin.inspect 是只读操作。检查当前姿态的绑定皮肤主体，不包�
 anatomy.inspect 与 anatomy.render 可传 `"pronation":{"L":78,"R":78}`。每侧为 0 至 100 的整数度数，省略时为 0，保留掌心朝前的解剖姿态。两侧正值均表示向内旋前。行走示例采用 78° 并轻屈四指。
 
 旋前在肘屈伸之后、腕部局部旋转之前计算。以图谱桡骨近端与尺骨远端各 10 毫米范围内的顶点质心估算转轴，桡骨和手部一起旋转。尺骨不受旋前影响。该轴是动画近似值，未模拟关节面滑动。hand 的 worldMatrix 包含旋前，forearm 的矩阵仍表示尺骨所在的基准坐标系。腕支点会随桡骨移动，探针的肘腕距离可能略有变化。
+
+### 图谱渲染配色
+
+anatomy.render 的 palette 默认为 natural。骨骼为暖白色，肋软骨与椎间盘为灰白色，不透明度为 217/255。渲染器将最前层半透明表面叠加在最近的不透明表面或透明背景上，不模拟多层透光。传入 diagnostic 可恢复原版米黄骨骼和青蓝色软骨。两种模式均保留橙色 highlight，响应中的 palette 表示实际使用的配色。该选项仅影响 BFS 渲染，不改变 GLB 内嵌材质。
+
+```json
+{"apiVersion":1,"op":"anatomy.render","requestId":"compare","file":"diagnostic.png","palette":"diagnostic"}
+```

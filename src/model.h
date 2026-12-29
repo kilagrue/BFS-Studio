@@ -19,6 +19,7 @@ struct Bone {
   QString textureFile;
   int textureOpacity = 100;
   int muscleGain = -1, musclePeak = 50, muscleTone = 0;
+  int muscleDirection = 0, muscleBias = 0;
   QQuaternion local() const {
     return (QQuaternion::fromEulerAngles(0, twist, bend) * pose).normalized();
   }

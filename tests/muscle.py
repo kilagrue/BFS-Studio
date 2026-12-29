@@ -52,5 +52,24 @@ with tempfile.TemporaryDirectory() as directory:
                               dict(frames=5,blend=2,clip=dict(idle,muscleTone=dict(upperArm_L=100)))])
     call('motion.create',clip=seq)
     assert call('motion.bake')['frames'][4]['muscleTone']['upperArm_L']==50
+    for bad in (dict(m,bias=101),dict(m,direction=-181),dict(m,bias=1.5)):
+        set_muscle(bad,False)
+    meshes=[]
+    for angle in (0,180):
+        result=set_muscle(dict(m,peak=50,tone=100,bias=85,direction=angle))
+        t=arm(result)
+        assert not t['muscleLimited'] and t['peakScale']>t['centerScale']
+        assert abs(t['volumeRatio']-1)<1e-5 and not result['invalidCells']
+        name=f'bias{angle}.obj'
+        call('export',file=name)
+        meshes.append((Path(directory)/name).read_bytes())
+    assert meshes[0]!=meshes[1]
+    call('motion.create',clip=idle)
+    args=dict(file='sprites.png',width=80,height=96,columns=5,yaws=[0],
+              focus=[0,0,0],orthoHeight=22,toon=True,outline=1,ink='#221133')
+    for bad in (dict(toon=1),dict(outline=5),dict(ink='blue')):
+        call('motion.atlas',False,**dict(args,**bad))
+    atlas=call('motion.atlas',**args)
+    assert not atlas['emptyCells']
     p.stdin.close()
     assert p.wait()==0

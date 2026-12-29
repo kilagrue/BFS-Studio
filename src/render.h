@@ -16,6 +16,9 @@ struct Camera {
   bool perspective = false;
   QColor background = Qt::transparent;
   std::vector<Texture> textures;
+  bool toon = false;
+  int outline = 0;
+  QColor ink = QColor("#211d35");
 };
 struct Surface {
   std::vector<Vec> points;

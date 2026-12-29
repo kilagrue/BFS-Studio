@@ -216,13 +216,29 @@ void Body::build(const Project &doc) {
       profile[k] =
           std::lerp(shape[k], shape[std::clamp(k + (shift > 0 ? -1 : 1), 0, 4)],
                     std::abs(shift));
+    // Bone-local Y rotates toward Z around the long axis. Cache radial weights
+    // outside the volume search so every trial uses the same angular profile.
+    auto axis = rotations[i] *
+                (QQuaternion::fromAxisAndAngle(1, 0, 0, bone.muscleDirection) *
+                 Vec(0, 1, 0));
+    float factors[5][sides], peak = 0;
+    for (int k = 0; k < 5; k++) {
+      int center = middle + (k - 2) * stride;
+      for (int j = 0; j < sides; j++) {
+        Vec radial = (rest[center + j + 1] - rest[center]).normalized();
+        float weight = 1 + bone.muscleBias * .01f *
+                               std::clamp(dot(axis, radial), -1.f, 1.f);
+        factors[k][j] = 1 + gain * activation * profile[k] * weight;
+        peak = std::max(peak, factors[k][j]);
+      }
+    }
     auto deform = [&](float scale, bool bind) {
       for (int k = 0; k < 5; k++) {
         int center = middle + (k - 2) * stride;
-        float factor = scale * (1 + gain * activation * profile[k]);
+
         for (int j = 1; j <= sides; j++) {
           auto v = rest[center + j] - rest[center];
-          points[center + j] = rest[center] + v * factor;
+          points[center + j] = rest[center] + v * (scale * factors[k][j - 1]);
         }
       }
       double total = 0;
@@ -257,8 +273,7 @@ void Body::build(const Project &doc) {
     if (deform(hi, false) > 0) {
       muscle.limited = false;
       muscle.centerScale = hi * (1 + gain * activation * profile[2]);
-      muscle.peakScale = hi * (1 + gain * activation *
-                                       *std::max_element(profile, profile + 5));
+      muscle.peakScale = hi * peak;
       rest = points;
     }
   }

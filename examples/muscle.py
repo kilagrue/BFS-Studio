@@ -6,6 +6,11 @@ import sys
 
 out = Path(sys.argv[2])
 out.mkdir()
+toon = '--toon' in sys.argv[3:]
+style = dict(toon=True, outline=2, ink='#211d35') if toon else {}
+muscle = dict(gain=32,peak=50,tone=0)
+if toon:
+    muscle.update(bias=85,direction=0)
 with subprocess.Popen([Path(sys.argv[1]).resolve()], cwd=out, text=True,
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
     serial = revision = 0
@@ -26,7 +31,7 @@ with subprocess.Popen([Path(sys.argv[1]).resolve()], cwd=out, text=True,
     call('skeleton.create', face=dict(smile=25,hair='#533346'), hands=dict(gripL=92))
     call('pose.set', rotations=dict(upperArm_L=[0,0,60],forearm_L=[0,0,42]))
     call('apply', changes=[dict(id='upperArm_L_volume',
-                               set=dict(muscle=dict(gain=32,peak=50,tone=0)))])
+                               set=dict(muscle=muscle))])
     call('save', file='flex.bfs4')
     clip = dict(fps=24,frames=32,loop=True,layers=[],constraints=[],
                 muscleTone=dict(upperArm_L=dict(wave='cos',base=50,amplitude=-50,
@@ -35,11 +40,15 @@ with subprocess.Popen([Path(sys.argv[1]).resolve()], cwd=out, text=True,
     reports = []
     for i in range(32):
         sample = call('motion.sample',time=i/24)
+        if toon and i==16:
+            for name,options in [('smooth',{}),('toon',style)]:
+                call('render',surface='bound',file=name+'.png',
+                     options=dict(width=480,height=320,focus=[2.7,5.05,0],orthoHeight=7.3,**options))
         if sample['invalidCells']:
             raise ValueError(i)
         reports.append(next(t for t in sample['tissue'] if t['bone']=='upperArm_L'))
     atlas = call('motion.atlas', file='flex.png',width=480,height=320,columns=4,
-                 yaws=[0],focus=[2.7,5.05,0],orthoHeight=7.3)
+                 yaws=[0],focus=[2.7,5.05,0],orthoHeight=7.3,**style)
     for name,data in [('clip',clip),('motion',call('motion.bake')),
                       ('tissue',reports),('atlas',atlas)]:
         (out/(name+'.json')).write_text(json.dumps(data,indent=2))

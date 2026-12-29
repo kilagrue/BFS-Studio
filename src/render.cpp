@@ -11,13 +11,21 @@ Surface snapshot(const Project &project, const Body &body) {
 }
 namespace {
 float dot(Vec a, Vec b) { return Vec::dotProduct(a, b); }
-QRgb shade(QColor base, Vec n, float power) {
+QRgb shade(QColor base, Vec n, float power, bool toon) {
   static const Vec key = Vec(-.5, .82, .72).normalized(),
                    half = (key + Vec(0, 0, 1)).normalized();
   float diffuse =
       .32f + power * (.74f * std::max(0.f, dot(key, n)) + .12f * (1 + n.y()));
   float shine = power * (.25f * std::pow(std::max(0.f, dot(n, half)), 32.f) +
                          .16f * std::pow(1 - std::abs(n.z()), 3.f));
+  if (toon) {
+    float level = dot(key, n) + .12f * n.y();
+    diffuse = .40f + power * (level < .02f   ? .16f
+                              : level < .46f ? .38f
+                              : level < .83f ? .58f
+                                             : .69f);
+    shine = level > .83f ? .045f * power : 0;
+  }
   auto channel = [&](int x) {
     return std::clamp(qRound(x * diffuse + 255 * shine), 0, 255);
   };
@@ -146,7 +154,34 @@ QImage render(const Surface &s, const Camera &c,
                          (tri[0] * u + tri[1] * v + tri[2] * t) / (u + v + t),
                          color);
         }
-        row[x] = shade(color, normal, c.light * .01f);
+        row[x] = shade(color, normal, c.light * .01f, c.toon);
+      }
+    }
+  }
+  // Stamp only outside the original depth mask, before 2x downsampling.
+  int radius = 2 * std::clamp(c.outline, 0, 4);
+  if (radius) {
+    for (int y = 0; y < h; y++) {
+      if (cancel && *cancel)
+        return {};
+      for (int x = 0; x < w; x++) {
+        int p = y * w + x;
+        if (!std::isfinite(depth[p]))
+          continue;
+        if (x && x + 1 < w && y && y + 1 < h && std::isfinite(depth[p - 1]) &&
+            std::isfinite(depth[p + 1]) && std::isfinite(depth[p - w]) &&
+            std::isfinite(depth[p + w]))
+          continue;
+        for (int dy = -radius; dy <= radius; dy++) {
+          if (y + dy < 0 || y + dy >= h)
+            continue;
+          auto row = reinterpret_cast<QRgb *>(img.scanLine(y + dy));
+          for (int dx = -radius; dx <= radius; dx++)
+            if (x + dx >= 0 && x + dx < w &&
+                dx * dx + dy * dy <= radius * radius &&
+                !std::isfinite(depth[p + dy * w + dx]))
+              row[x + dx] = c.ink.rgb();
+        }
       }
     }
   }

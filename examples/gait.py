@@ -31,10 +31,18 @@ with subprocess.Popen([cli],cwd=out,stdin=subprocess.PIPE,stdout=subprocess.PIPE
     call('motion.create',clip=clip)
     baked=call('motion.bake')
     (out/'motion.json').write_text(json.dumps(baked))
+    toon = '--toon' in sys.argv[4:]
+    if toon:
+        atlas=call('motion.atlas',file='toon.png',width=216,height=320,columns=6,
+                   yaws=[-58],focus=[0,8.25,0],orthoHeight=19,
+                   toon=True,outline=2,ink='#211d35')
+        (out/'atlas.json').write_text(json.dumps(atlas,indent=2))
     for i,frame in enumerate(baked['frames']):
         sample=call('motion.sample',time=frame['time'])
         if sample['invalidCells']:
             raise ValueError(f'Invalid tissue at frame {i}')
+        if toon:
+            continue
         z=sample['gait']['travelZ']
         call('render',surface='bound',file=f'{mode}-{i:03}.png',
              options=dict(width=384,height=512,focus=[0,8.25,z],yaw=-58,orthoHeight=19))

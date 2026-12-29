@@ -151,6 +151,11 @@ Compiled compileModel(O model) {
       if (f.contains("muscle")) {
         S mp = fp + "/muscle";
         auto m = f["muscle"].toObject();
+        if (m.contains("direction"))
+          added.muscleDirection =
+              number(m.take("direction"), mp + "/direction", -180, 180);
+        if (m.contains("bias"))
+          added.muscleBias = number(m.take("bias"), mp + "/bias", 0, 100);
         fields(m, mp, {"gain", "peak", "tone"});
         added.muscleGain = number(m["gain"], mp + "/gain", 0, 35);
         added.musclePeak = number(m["peak"], mp + "/peak", 38, 62);
@@ -241,10 +246,16 @@ O migrate(Project p) {
         {"radius", b.radius / 10.},
         {"stiffness", b.stiffness},
         {"damping", b.damping}};
-    if (b.muscleGain >= 0)
-      f["muscle"] = O{{"gain", b.muscleGain},
-                      {"peak", b.musclePeak},
-                      {"tone", b.muscleTone}};
+    if (b.muscleGain >= 0) {
+      O m{{"gain", b.muscleGain},
+          {"peak", b.musclePeak},
+          {"tone", b.muscleTone}};
+      if (b.muscleDirection)
+        m["direction"] = b.muscleDirection;
+      if (b.muscleBias)
+        m["bias"] = b.muscleBias;
+      f["muscle"] = m;
+    }
     if (b.contour[0][0]) {
       A rings;
       for (auto pair : b.contour)

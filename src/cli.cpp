@@ -193,6 +193,9 @@ class Session {
                {"focus", xyz(center)},
                {"yaw", views[j]},
                {"orthoHeight", req["orthoHeight"]}};
+        for (S key : QStringList{"toon", "outline", "ink"})
+          if (req.contains(key))
+            opts[key] = req[key];
         worker.execute({{"apiVersion", 1},
                         {"requestId", "cell"},
                         {"op", "render"},
@@ -300,6 +303,10 @@ class Session {
       keys << "floor";
     if (op == "feet.plant")
       keys << "expectedRevision";
+    if (op == "motion.atlas")
+      for (S key : QStringList{"toon", "outline", "ink"})
+        if (req.contains(key))
+          keys << key;
     if (op == "motion.atlas" && !req.contains("followZ"))
       req["followZ"] = true;
     fields(req, "", keys);
@@ -574,13 +581,23 @@ class Session {
       O opts = req["options"].toObject();
       fields(opts, "/options",
              {"width", "height", "view", "yaw", "pitch", "fov", "light",
-              "background", "orthoHeight", "focus"},
+              "background", "orthoHeight", "focus", "toon", "outline", "ink"},
              false);
       auto get = [&](S key, int def, int lo, int hi) {
         return opts.contains(key) ? number(opts[key], "/options/" + key, lo, hi)
                                   : def;
       };
       Camera camera;
+      if (opts.contains("toon") && !opts["toon"].isBool())
+        fail("TYPE", "/options/toon", "Expected boolean");
+      camera.toon = opts.value("toon").toBool();
+      camera.outline = get("outline", 0, 0, 4);
+      if (opts.contains("ink")) {
+        S ink = opts["ink"].toString();
+        if (ink.size() != 7 || !ink.startsWith('#') || !QColor(ink).isValid())
+          fail("COLOR", "/options/ink", "Expected #RRGGBB");
+        camera.ink = QColor(ink);
+      }
       O records;
       if (bound) {
         for (const auto &bone : c.project.bones)

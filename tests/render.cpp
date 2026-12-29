@@ -32,6 +32,22 @@ int main() {
       partial |= alpha > 0 && alpha < 255;
     }
   CHECK(partial)
+  c.toon = true;
+  auto flat = render(s, c);
+  CHECK(flat != first)
+  c.outline = 2;
+  c.ink = QColor("#197c35");
+  auto inked = render(s, c);
+  int ink = 0;
+  for (int y = 0; y < 256; y++)
+    for (int x = 0; x < 256; x++) {
+      if (inked.pixelColor(x, y) == c.ink)
+        ink++;
+      if (qAlpha(flat.pixel(x, y)) == 255)
+        CHECK(inked.pixel(x, y) == flat.pixel(x, y))
+    }
+  CHECK(ink > 200)
+  CHECK(qAlpha(inked.pixel(0, 0)) == 0)
   c.background = QColor("#102030");
   c.perspective = true;
   auto view = render(s, c);

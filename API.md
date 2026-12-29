@@ -258,3 +258,22 @@ apply 指向肉体 ID，muscleTone 以骨骼 ID 为键。muscle 三项均为整�
 普通动作的 muscleTone 支持常数、正弦、余弦及三次贝塞尔曲线。只可控制已配置 muscle 的骨段，采样值限制在 0–100 后取整。序列过渡混合张力，overlay 只覆盖旋转。烘焙帧返回 muscleTone，循环接缝返回 maxToneDelta。
 
 tissue 中 peakScale 表示五个内部截面中的最大半径倍率，muscleLimited 表示体积补偿失败并保留原网格。compression 与 stretch 分别是该段参与约束的网格边相对绑定长度的最大缩短和伸长比例，0.2 表示 20%。这些读数包含关节弯曲的影响。它们不代表真实组织应力，也不能检测所有表面自交。
+
+## 定向肌肉与卡通渲染
+
+在标准人型上运行以下请求。使用当前模型的 expectedRevision 和未占用的文件名。
+
+```json
+{"apiVersion":1,"requestId":"sculpt","op":"apply","expectedRevision":1,"changes":[{"id":"upperArm_L_volume","set":{"muscle":{"gain":32,"peak":50,"tone":100,"direction":0,"bias":85}}}]}
+{"apiVersion":1,"requestId":"preview","op":"render","surface":"bound","file":"preview.png","options":{"toon":true,"outline":2,"ink":"#211d35"}}
+```
+
+muscle 的可选整数 direction 取 −180 至 180 度，绕骨骼局部 X 轴旋转，从 +Y 朝 +Z 为正。bias 取 0 至 100，默认 0 保留对称形变。每个径向节点的形变量按 1 + bias/100 × cos(与目标方向夹角) 加权，再进行体积补偿。该权重同时影响隆起与两端收缩。centerScale 是中部未计方向权重的参考倍率，peakScale 是实际节点最大径向倍率。局部方向随骨骼转动。每根骨仍对应一块肉体。
+
+render.options 和 motion.atlas 顶层均支持以下可选参数。
+
+- toon 默认 false。开启后将光照分为四档，保留材质颜色和贴图。
+- outline 为 0 至 4 的整数，按输出像素指定外轮廓宽度，默认 0。只在几何体外侧着色，支持透明背景，不生成内部遮挡线。
+- ink 为描边色，格式为 #RRGGBB，默认 #211d35。
+
+运行 `python3 examples/muscle.py build/bfs-cli arm25 --toon` 输出定向收缩特写、逐帧探针和同姿态的两种着色对照。运行 `python3 examples/gait.py build/bfs-cli walk25 walk --toon` 输出全身透明图集和索引。两个输出目录均需尚未创建。

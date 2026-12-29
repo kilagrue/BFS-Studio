@@ -277,3 +277,35 @@ render.options 和 motion.atlas 顶层均支持以下可选参数。
 - ink 为描边色，格式为 #RRGGBB，默认 #211d35。
 
 运行 `python3 examples/muscle.py build/bfs-cli arm25 --toon` 输出定向收缩特写、逐帧探针和同姿态的两种着色对照。运行 `python3 examples/gait.py build/bfs-cli walk25 walk --toon` 输出全身透明图集和索引。两个输出目录均需尚未创建。
+
+## 多肌束与跨关节驱动
+
+运行 `python3 examples/muscle.py build/bfs-cli curl --bundles --toon` 可在新目录 curl 中生成 32 帧屈肘特写、BFS4 模型、动作与探针数据。该特写会裁切躯干。
+
+在 skeleton.create 创建标准人型后，可用下面的 apply 请求给左上臂配置两组肌束。expectedRevision 应使用当前版本号。
+
+```json
+{"apiVersion":1,"requestId":"arm","op":"apply","expectedRevision":1,"changes":[{"id":"upperArm_L_volume","set":{"bundles":[{"id":"flexor","gain":30,"peak":50,"tone":0,"direction":0,"bias":95,"attachment":{"child":"forearm_L","origin":18,"insertion":32}},{"id":"extensor","gain":18,"peak":44,"tone":0,"direction":180,"bias":95}]}}]}
+```
+
+每块 flesh 可设置 1–8 个 bundles，组内 id 唯一。每组必须指定 gain、peak、tone、direction 和 bias，范围与单肌肉配置相同。整个数组一次替换，设为 null 可移除。与原 muscle 字段互斥，从已有单肌肉配置切换时须在同一 set 中将 muscle 设为 null。未设置 bundles 的模型沿用原规则。
+
+可选 attachment 指向直接子骨。origin 是沿当前骨长的百分比（整数 0–90），insertion 是沿子骨长度的百分比（整数 10–100）。两端按各自局部方向偏移一个标称半径。shortening 为 1 减去当前直线距离与绑定距离之比，正值表示缩短。自动激活量为 shortening 的三倍，限制在 0–1，用于从基础张力向完全激活插值。无 attachment 时只由张力驱动。附着点用于估算收缩，未模拟肌腱绕骨路径。
+
+普通动作的 muscleTone 以 `骨ID.肌束ID` 为键，支持常数及原有函数曲线。下例让伸肌张力在一个循环内变化。
+
+```json
+{"apiVersion":1,"requestId":"cycle","op":"motion.create","expectedRevision":2,"clip":{"fps":24,"frames":32,"loop":true,"constraints":[],"layers":[],"muscleTone":{"upperArm_L.extensor":{"wave":"cos","base":30,"amplitude":30,"cycles":1,"phase":0}}}}
+```
+
+diagnose 和 motion.sample 在 tissue 条目下返回 bundles，包含各组的 tone、activation 和可选的世界坐标 start、end 及 shortening。responseScale 小于 1 表示叠加的径向变化超过 70%，所有组按相同比例缩小后再进行体积补偿。muscleLimited 表示补偿失败。所有肌束共享该骨段的肉体网格和皮肤，体积按骨段计算，未实现独立肉块之间的碰撞。motion.bake 输出逐帧张力和循环接缝的 maxToneDelta。
+
+### 按 ID 编辑单组肌束
+
+已有 bundles 后，可在 apply 的每条 change 上用 bundle 指定肌束，id 仍是 flesh ID。只更新 set 里的字段，未提及的组与字段保持原值。attachment 整体替换，传 null 可取消跨关节驱动。多条变更按顺序处理，校验失败时请求不写入模型。修改模型后需重新创建动作。
+
+```json
+{"apiVersion":1,"requestId":"adjust","op":"apply","expectedRevision":2,"changes":[{"id":"upperArm_L_volume","bundle":"flexor","set":{"tone":20,"peak":52}},{"id":"upperArm_L_volume","bundle":"extensor","set":{"attachment":null}}]}
+```
+
+motion.bake 的 bundleStats 按骨与肌束的组合键返回峰值激活量 maxActivation、首次达到峰值的帧 peakFrame（从 0 开始），以及有附着点时的最小和最大缩短率 minShortening、maxShortening。scaledFrames 和 fallbackFrames 分别统计所在骨段的叠加强度缩放帧数与体积补偿失败帧数。同一骨段的各组共享这两个计数，不应重复相加。

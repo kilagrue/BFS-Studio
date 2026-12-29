@@ -126,6 +126,9 @@
               },
               "muscle": {
                 "$ref": "#/$defs/muscle"
+              },
+              "bundles": {
+                "$ref": "#/$defs/bundles"
               }
             },
             "required": [
@@ -135,7 +138,13 @@
               "stiffness",
               "damping"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "not": {
+              "required": [
+                "muscle",
+                "bundles"
+              ]
+            }
           },
           "minItems": 1,
           "maxItems": 64
@@ -1089,6 +1098,79 @@
           "maximum": 100
         }
       }
+    },
+    "bundles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "gain",
+          "peak",
+          "tone",
+          "id",
+          "direction",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gain": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 35
+          },
+          "peak": {
+            "type": "integer",
+            "minimum": 38,
+            "maximum": 62
+          },
+          "tone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "direction": {
+            "type": "integer",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "bias": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "attachment": {
+            "type": "object",
+            "required": [
+              "child",
+              "origin",
+              "insertion"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "child": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "origin": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 90
+              },
+              "insertion": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
     }
   },
   "oneOf": [
@@ -1205,138 +1287,235 @@
         "changes": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-              },
-              "set": {
+            "oneOf": [
+              {
                 "type": "object",
                 "properties": {
-                  "parent": {
-                    "anyOf": [
-                      {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "set": {
+                    "type": "object",
+                    "properties": {
+                      "parent": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "length": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 6,
+                        "description": "Step 0.1 enforced by bfs-cli"
+                      },
+                      "bendDeg": {
+                        "type": "integer",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "yawDeg": {
+                        "type": "integer",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "bone": {
                         "type": "string",
                         "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                       },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "length": {
-                    "type": "number",
-                    "minimum": 1,
-                    "maximum": 6,
-                    "description": "Step 0.1 enforced by bfs-cli"
-                  },
-                  "bendDeg": {
-                    "type": "integer",
-                    "minimum": -180,
-                    "maximum": 180
-                  },
-                  "yawDeg": {
-                    "type": "integer",
-                    "minimum": -180,
-                    "maximum": 180
-                  },
-                  "bone": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-                  },
-                  "radius": {
-                    "type": "number",
-                    "minimum": 0.2,
-                    "maximum": 1.2,
-                    "description": "Step 0.1 enforced by bfs-cli"
-                  },
-                  "stiffness": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "damping": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100
-                  },
-                  "flesh": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
-                  },
-                  "color": {
-                    "type": "string",
-                    "pattern": "^#[0-9a-fA-F]{6}$"
-                  },
-                  "profile": {
-                    "type": "array",
-                    "minItems": 5,
-                    "maxItems": 5,
-                    "items": {
-                      "type": "integer",
-                      "minimum": 50,
-                      "maximum": 150
-                    }
-                  },
-                  "pins": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 31
-                  },
-                  "pose": {
-                    "type": "array",
-                    "minItems": 4,
-                    "maxItems": 4,
-                    "items": {
-                      "type": "number",
-                      "minimum": -1,
-                      "maximum": 1
-                    }
-                  },
-                  "offset": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
-                    }
-                  },
-                  "contour": {
-                    "$ref": "#/$defs/contour"
-                  },
-                  "texture": {
-                    "anyOf": [
-                      {
-                        "$ref": "#/$defs/texture"
+                      "radius": {
+                        "type": "number",
+                        "minimum": 0.2,
+                        "maximum": 1.2,
+                        "description": "Step 0.1 enforced by bfs-cli"
                       },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "muscle": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/$defs/muscle"
+                      "stiffness": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
                       },
-                      {
-                        "type": "null"
+                      "damping": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "flesh": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                      },
+                      "color": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "profile": {
+                        "type": "array",
+                        "minItems": 5,
+                        "maxItems": 5,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 50,
+                          "maximum": 150
+                        }
+                      },
+                      "pins": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 31
+                      },
+                      "pose": {
+                        "type": "array",
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "number",
+                          "minimum": -1,
+                          "maximum": 1
+                        }
+                      },
+                      "offset": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      },
+                      "contour": {
+                        "$ref": "#/$defs/contour"
+                      },
+                      "texture": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/texture"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "muscle": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/muscle"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "bundles": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/bundles"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
-                    ]
+                    },
+                    "minProperties": 1,
+                    "additionalProperties": false
                   }
                 },
-                "minProperties": 1,
+                "required": [
+                  "id",
+                  "set"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "set": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "properties": {
+                      "gain": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 35
+                      },
+                      "peak": {
+                        "type": "integer",
+                        "minimum": 38,
+                        "maximum": 62
+                      },
+                      "tone": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "direction": {
+                        "type": "integer",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "bias": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "attachment": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "child",
+                              "origin",
+                              "insertion"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "child": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                              },
+                              "origin": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 90
+                              },
+                              "insertion": {
+                                "type": "integer",
+                                "minimum": 10,
+                                "maximum": 100
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "bundle": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "set",
+                  "bundle"
+                ],
                 "additionalProperties": false
               }
-            },
-            "required": [
-              "id",
-              "set"
-            ],
-            "additionalProperties": false
+            ]
           },
           "minItems": 1,
           "maxItems": 256

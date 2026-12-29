@@ -88,16 +88,33 @@ O describe(const Compiled &c) {
   for (int i = 0; i < c.order.size(); i++) {
     auto &st = stats[i];
     auto muscle = body.muscles[i];
-    tissue.append(O{{"bone", c.order[i]},
-                    {"activation", muscle.activation},
-                    {"centerScale", muscle.centerScale},
-                    {"peakScale", muscle.peakScale},
-                    {"muscleLimited", muscle.limited},
-                    {"compression", 1 - st.shortest},
-                    {"stretch", st.longest - 1},
-                    {"volumeRatio", st.bind ? st.posed / st.bind : 0.},
-                    {"minCellRatio", st.minimum},
-                    {"invalidCells", st.bad}});
+    O tissueRow{{"bone", c.order[i]},
+                {"activation", muscle.activation},
+                {"centerScale", muscle.centerScale},
+                {"peakScale", muscle.peakScale},
+                {"muscleLimited", muscle.limited},
+                {"compression", 1 - st.shortest},
+                {"stretch", st.longest - 1},
+                {"volumeRatio", st.bind ? st.posed / st.bind : 0.},
+                {"minCellRatio", st.minimum},
+                {"invalidCells", st.bad}};
+    if (!muscle.probes.empty()) {
+      O units;
+      for (size_t j = 0; j < muscle.probes.size(); j++) {
+        auto &u = c.project.bones[i].bundles[j];
+        auto &probe = muscle.probes[j];
+        O data{{"tone", u.tone}, {"activation", probe.activation}};
+        if (!u.child.isEmpty()) {
+          data["start"] = xyz(probe.start);
+          data["end"] = xyz(probe.end);
+          data["shortening"] = probe.shortening;
+        }
+        units[u.id] = data;
+      }
+      tissueRow["bundles"] = units;
+      tissueRow["responseScale"] = muscle.responseScale;
+    }
+    tissue.append(tissueRow);
   }
   for (int i = 0; i < c.order.size(); i++)
     worst = std::max(worst, std::abs((body.tips[i] - body.anchors[i]).length() -
@@ -345,6 +362,8 @@ class Session {
                        {"views", A{"front", "side", "top", "perspective"}}}},
           {"maxChanges", 256},
           {"attachment", "one flesh per bone, one skin per flesh"},
+          {"maxBundlesPerFlesh", 8},
+          {"bundleToneKey", "boneId.bundleId"},
           {"length", A{1, 6, .1}},
           {"radius", A{.2, 1.2, .1}},
           {"anglesDeg", A{-180, 180, 1}},

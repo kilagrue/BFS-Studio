@@ -87,6 +87,8 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
   }
   for (auto &b : project.bones) {
     b.muscleTone = 0;
+    for (auto &u : b.bundles)
+      u.tone = 0;
     b.pose = {};
     b.offset = {};
   }

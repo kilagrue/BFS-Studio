@@ -6,6 +6,11 @@
 #include <vector>
 namespace bfs {
 using Vec = QVector3D;
+struct Bundle {
+  QString id, child;
+  int gain = 0, peak = 50, tone = 0, direction = 0, bias = 100, origin = 20,
+      insertion = 30;
+};
 struct Bone {
   int parent = -1, length = 30, radius = 6, bend = 0, twist = 0, stiffness = 60,
       damping = 30;
@@ -20,6 +25,7 @@ struct Bone {
   int textureOpacity = 100;
   int muscleGain = -1, musclePeak = 50, muscleTone = 0;
   int muscleDirection = 0, muscleBias = 0;
+  std::vector<Bundle> bundles;
   QQuaternion local() const {
     return (QQuaternion::fromEulerAngles(0, twist, bend) * pose).normalized();
   }
@@ -37,7 +43,13 @@ struct Face {
   bool dark;
 };
 struct Body {
+  struct BundleProbe {
+    Vec start, end;
+    float activation = 0, shortening = 0;
+  };
   struct Muscle {
+    std::vector<BundleProbe> probes;
+    float responseScale = 1;
     float activation = 0, centerScale = 1;
     float peakScale = 1;
     bool limited = false;

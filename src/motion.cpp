@@ -202,11 +202,19 @@ RigSolution Motion::atPhase(double u, double cycles) const {
   auto tones = clip.value("muscleTone").toObject();
   for (auto id : tones.keys()) {
     S path = "/clip/muscleTone/" + id;
-    int index = compiled.order.indexOf(id);
-    if (index < 0 || bones[index].muscleGain < 0)
-      fail("MUSCLE", path, "Configure flesh.muscle first");
-    bones[index].muscleTone =
-        qRound(std::clamp(channel(tones[id], path, u), 0., 100.));
+    int index = compiled.order.indexOf(id.section('.', 0, 0));
+    int *target = nullptr;
+    if (index >= 0) {
+      auto &bone = bones[index];
+      if (bone.muscleGain >= 0 && id == bone.boneId)
+        target = &bone.muscleTone;
+      for (auto &unit : bone.bundles)
+        if (id == bone.boneId + "." + unit.id)
+          target = &unit.tone;
+    }
+    if (!target)
+      fail("MUSCLE", path, "Expected configured bone or bone.bundle");
+    *target = qRound(std::clamp(channel(tones[id], path, u), 0., 100.));
   }
   auto model = migrate(compiled.project);
   if (clip.contains("expression"))
@@ -235,6 +243,7 @@ O Motion::bake() const {
   if (!frames)
     fail("EMPTY", "/clip", "Create a motion first");
   A samples;
+  O bundleStats;
   double maxError = 0;
   int failed = 0;
   int airFrames = 0;
@@ -262,6 +271,41 @@ O Motion::bake() const {
     for (auto &b : c.project.bones)
       if (b.muscleGain >= 0)
         tones[b.boneId] = b.muscleTone;
+    for (auto &b : c.project.bones)
+      for (auto &unit : b.bundles)
+        tones[b.boneId + "." + unit.id] = unit.tone;
+    if (std::any_of(c.project.bones.begin(), c.project.bones.end(),
+                    [](const Bone &b) { return !b.bundles.empty(); })) {
+      Body body;
+      body.build(c.project);
+      for (size_t j = 0; j < c.project.bones.size(); ++j) {
+        auto &bone = c.project.bones[j];
+        auto &muscle = body.muscles[j];
+        for (size_t k = 0; k < bone.bundles.size(); ++k) {
+          auto &unit = bone.bundles[k];
+          auto &probe = muscle.probes[k];
+          S key = bone.boneId + "." + unit.id;
+          O stats = bundleStats.value(key).toObject();
+          if (probe.activation > stats.value("maxActivation").toDouble(-1)) {
+            stats["maxActivation"] = probe.activation;
+            stats["peakFrame"] = i;
+          }
+          if (!unit.child.isEmpty()) {
+            stats["minShortening"] = std::min(
+                double(probe.shortening),
+                stats.value("minShortening").toDouble(probe.shortening));
+            stats["maxShortening"] = std::max(
+                double(probe.shortening),
+                stats.value("maxShortening").toDouble(probe.shortening));
+          }
+          stats["scaledFrames"] = stats.value("scaledFrames").toInt() +
+                                  int(muscle.responseScale < 1);
+          stats["fallbackFrames"] =
+              stats.value("fallbackFrames").toInt() + int(muscle.limited);
+          bundleStats[key] = stats;
+        }
+      }
+    }
     if (!tones.empty())
       frame["muscleTone"] = tones;
     if (!c.project.face.isUndefined())
@@ -351,6 +395,11 @@ O Motion::bake() const {
       if (startPose.bones[i].muscleGain >= 0)
         toneDelta = std::max(toneDelta, std::abs(startPose.bones[i].muscleTone -
                                                  endPose.bones[i].muscleTone));
+    for (size_t i = 0; i < startPose.bones.size(); i++)
+      for (size_t j = 0; j < startPose.bones[i].bundles.size(); j++)
+        toneDelta =
+            std::max(toneDelta, std::abs(startPose.bones[i].bundles[j].tone -
+                                         endPose.bones[i].bundles[j].tone));
     if (toneDelta >= 0)
       diagnostics["maxToneDelta"] = toneDelta;
     if (!startPose.hands.isUndefined()) {
@@ -377,6 +426,8 @@ O Motion::bake() const {
            {"frames", samples},
            {"maxIKResidual", maxError},
            {"failedGoals", failed}};
+  if (!bundleStats.empty())
+    result["bundleStats"] = bundleStats;
   if (!parts.empty()) {
     if (clip.contains("floor"))
       result["contactStats"] =

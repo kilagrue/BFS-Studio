@@ -199,39 +199,89 @@ void Body::build(const Project &doc) {
       swing = std::clamp(1.f - (child.pose.normalized() * Vec(1, 0, 0)).x(),
                          0.f, 1.f);
     }
-    if (!gain)
-      continue;
-    float activation = std::lerp(bone.muscleTone * .01f, 1.f, swing);
-    if (activation < 1e-6f)
-      continue;
     auto &muscle = muscles[i];
-    muscle.activation = activation;
-    muscle.limited = true;
     int middle = ends[i] - 4 * stride;
     constexpr float shape[] = {-.7f, .05f, 1.f, .05f, -.7f};
-    // Translate the belly profile by at most one ring without moving the seams.
-    float shift = (bone.musclePeak - 50) / 12.f;
-    float profile[5];
-    for (int k = 0; k < 5; k++)
-      profile[k] =
-          std::lerp(shape[k], shape[std::clamp(k + (shift > 0 ? -1 : 1), 0, 4)],
-                    std::abs(shift));
-    // Bone-local Y rotates toward Z around the long axis. Cache radial weights
-    // outside the volume search so every trial uses the same angular profile.
-    auto axis = rotations[i] *
-                (QQuaternion::fromAxisAndAngle(1, 0, 0, bone.muscleDirection) *
-                 Vec(0, 1, 0));
-    float factors[5][sides], peak = 0;
-    for (int k = 0; k < 5; k++) {
-      int center = middle + (k - 2) * stride;
-      for (int j = 0; j < sides; j++) {
-        Vec radial = (rest[center + j + 1] - rest[center]).normalized();
-        float weight = 1 + bone.muscleBias * .01f *
-                               std::clamp(dot(axis, radial), -1.f, 1.f);
-        factors[k][j] = 1 + gain * activation * profile[k] * weight;
-        peak = std::max(peak, factors[k][j]);
+    float factors[5][sides] = {}, centerChange = 0;
+    auto accumulate = [&](float amount, int peak, int bias, Vec axis) {
+      float shift = (peak - 50) / 12.f;
+      for (int k = 0; k < 5; k++) {
+        float profile = std::lerp(
+            shape[k], shape[std::clamp(k + (shift > 0 ? -1 : 1), 0, 4)],
+            std::abs(shift));
+        if (k == 2)
+          centerChange += amount * profile;
+        int center = middle + (k - 2) * stride;
+        for (int j = 0; j < sides; j++) {
+          Vec radial = (rest[center + j + 1] - rest[center]).normalized();
+          float weight =
+              1 + bias * .01f * std::clamp(dot(axis, radial), -1.f, 1.f);
+          factors[k][j] += amount * profile * weight;
+        }
+      }
+    };
+    auto direction = [](int degrees) {
+      return QQuaternion::fromAxisAndAngle(1, 0, 0, degrees) * Vec(0, 1, 0);
+    };
+    if (bone.bundles.empty()) {
+      if (!gain)
+        continue;
+      muscle.activation = std::lerp(bone.muscleTone * .01f, 1.f, swing);
+      accumulate(gain * muscle.activation, bone.musclePeak, bone.muscleBias,
+                 rotations[i] * direction(bone.muscleDirection));
+    } else {
+      for (auto &unit : bone.bundles) {
+        BundleProbe probe;
+        Vec axis = direction(unit.direction);
+        probe.activation = unit.tone * .01f;
+        if (!unit.child.isEmpty()) {
+          // Evaluate both spans in parent space to remove root motion.
+          auto it = std::find_if(
+              doc.bones.begin(), doc.bones.end(), [&](const Bone &b) {
+                return b.boneId == unit.child && b.parent == i;
+              });
+          if (it != doc.bones.end()) {
+            Vec origin((unit.origin - 100) * bone.length * .001f, 0, 0);
+            origin += axis * (bone.radius * .1f);
+            Vec insertion(it->length * unit.insertion * .001f, 0, 0);
+            insertion += axis * (it->radius * .1f);
+            auto bind = QQuaternion::fromEulerAngles(0, it->twist, it->bend);
+            float span = (bind * insertion - origin).length();
+            Vec end = it->local() * insertion;
+            probe.start = tips[i] + rotations[i] * origin;
+            probe.end = tips[i] + rotations[i] * end;
+            if (span > 1e-5f)
+              probe.shortening = 1 - (end - origin).length() / span;
+            probe.activation =
+                std::lerp(probe.activation, 1.f,
+                          std::clamp(probe.shortening * 3.f, 0.f, 1.f));
+          }
+        }
+        muscle.probes.push_back(probe);
+        if (unit.gain) {
+          muscle.activation = std::max(muscle.activation, probe.activation);
+          accumulate(unit.gain * .01f * probe.activation, unit.peak, unit.bias,
+                     rotations[i] * axis);
+        }
       }
     }
+    if (muscle.activation < 1e-6f)
+      continue;
+    muscle.limited = true;
+    // Bound combined displacement uniformly so overlapping bundles preserve
+    // their relative strengths.
+    float maxChange = 0;
+    for (auto &ring : factors)
+      for (float change : ring)
+        maxChange = std::max(maxChange, std::abs(change));
+    if (maxChange > .70f)
+      muscle.responseScale = .70f / maxChange;
+    float peak = 0;
+    for (auto &ring : factors)
+      for (float &change : ring) {
+        change = 1 + muscle.responseScale * change;
+        peak = std::max(peak, change);
+      }
     auto deform = [&](float scale, bool bind) {
       for (int k = 0; k < 5; k++) {
         int center = middle + (k - 2) * stride;
@@ -272,7 +322,7 @@ void Body::build(const Project &doc) {
     }
     if (deform(hi, false) > 0) {
       muscle.limited = false;
-      muscle.centerScale = hi * (1 + gain * activation * profile[2]);
+      muscle.centerScale = hi * (1 + muscle.responseScale * centerChange);
       muscle.peakScale = hi * peak;
       rest = points;
     }

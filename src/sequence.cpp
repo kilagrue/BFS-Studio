@@ -273,6 +273,9 @@ RigSolution Motion::sequence(double frame) const {
     for (size_t j = 0; j < project.bones.size(); j++) {
       auto &b = project.bones[j];
       b.pose = QQuaternion::slerp(old.bones[j].pose, b.pose, w).normalized();
+      for (size_t k = 0; k < b.bundles.size(); k++)
+        b.bundles[k].tone = qRound(std::lerp(
+            float(old.bones[j].bundles[k].tone), float(b.bundles[k].tone), w));
       b.muscleTone = qRound(
           std::lerp(float(old.bones[j].muscleTone), float(b.muscleTone), w));
       b.offset = (1 - w) * old.bones[j].offset + w * b.offset;

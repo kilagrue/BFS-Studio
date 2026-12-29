@@ -72,6 +72,7 @@ Compiled compileModel(O model) {
         if (meat) {
           auto required = o;
           required.remove("muscle");
+          required.remove("bundles");
           required.remove("profile");
           required.remove("pins");
           required.remove("contour");
@@ -148,6 +149,42 @@ Compiled compileModel(O model) {
       }
       added.boneId = id;
       added.fleshId = fid;
+      if (f.contains("bundles")) {
+        S path = fp + "/bundles";
+        if (f.contains("muscle"))
+          fail("MUSCLE", path, "Choose muscle or bundles");
+        auto list = f["bundles"].toArray();
+        if (list.empty() || list.size() > 8)
+          fail("COUNT", path, "Expected 1..8 bundles");
+        QSet<S> names;
+        for (auto value : list) {
+          O m = value.toObject();
+          S mp = path + "/" + S::number(added.bundles.size());
+          Bundle unit;
+          if (m.contains("attachment")) {
+            auto a = m.take("attachment").toObject();
+            S ap = mp + "/attachment";
+            fields(a, ap, {"child", "origin", "insertion"});
+            unit.child = ident(a["child"], ap + "/child");
+            if (!bones.contains(unit.child) ||
+                bones.value(unit.child)["parent"] != id)
+              fail("REFERENCE", ap + "/child", "Expected a direct child");
+            unit.origin = number(a["origin"], ap + "/origin", 0, 90);
+            unit.insertion = number(a["insertion"], ap + "/insertion", 10, 100);
+          }
+          fields(m, mp, {"id", "gain", "peak", "tone", "direction", "bias"});
+          unit.id = ident(m["id"], mp + "/id");
+          if (names.contains(unit.id))
+            fail("DUPLICATE", mp + "/id", "Duplicate bundle");
+          names.insert(unit.id);
+          unit.gain = number(m["gain"], mp + "/gain", 0, 35);
+          unit.peak = number(m["peak"], mp + "/peak", 38, 62);
+          unit.tone = number(m["tone"], mp + "/tone", 0, 100);
+          unit.direction = number(m["direction"], mp + "/direction", -180, 180);
+          unit.bias = number(m["bias"], mp + "/bias", 0, 100);
+          added.bundles.push_back(unit);
+        }
+      }
       if (f.contains("muscle")) {
         S mp = fp + "/muscle";
         auto m = f["muscle"].toObject();
@@ -246,6 +283,19 @@ O migrate(Project p) {
         {"radius", b.radius / 10.},
         {"stiffness", b.stiffness},
         {"damping", b.damping}};
+    if (!b.bundles.empty()) {
+      A list;
+      for (auto &u : b.bundles) {
+        O item{{"id", u.id},     {"gain", u.gain},           {"peak", u.peak},
+               {"tone", u.tone}, {"direction", u.direction}, {"bias", u.bias}};
+        if (!u.child.isEmpty())
+          item["attachment"] = O{{"child", u.child},
+                                 {"origin", u.origin},
+                                 {"insertion", u.insertion}};
+        list.append(item);
+      }
+      f["bundles"] = list;
+    }
     if (b.muscleGain >= 0) {
       O m{{"gain", b.muscleGain},
           {"peak", b.musclePeak},
@@ -292,6 +342,9 @@ O patch(O model, A edits) {
   for (auto value : edits) {
     auto edit = value.toObject();
     S path = "/changes/" + S::number(i++);
+    S bundle;
+    if (edit.contains("bundle"))
+      bundle = ident(edit.take("bundle"), path + "/bundle");
     fields(edit, path, {"id", "set"});
     S id = ident(edit["id"], path + "/id");
     auto props = edit["set"].toObject();
@@ -304,17 +357,43 @@ O patch(O model, A edits) {
         auto item = items[j].toObject();
         if (item["id"] != id)
           continue;
+        if (!bundle.isEmpty()) {
+          auto units = item.value("bundles").toArray();
+          fields(props, path + "/set",
+                 {"gain", "peak", "direction", "bias", "tone", "attachment"},
+                 false);
+          for (int k = 0; k < units.size(); k++) {
+            auto unit = units[k].toObject();
+            if (unit["id"] != bundle)
+              continue;
+            for (auto field : props.keys()) {
+              if (field == "attachment" && props[field].isNull())
+                unit.remove(field);
+              else
+                unit[field] = props[field];
+            }
+            units[k] = unit;
+            found = true;
+            break;
+          }
+          if (!found)
+            fail("REFERENCE", path + "/bundle", "Unknown bundle on this flesh");
+          item["bundles"] = units;
+          items[j] = item;
+          model[layer] = items;
+          break;
+        }
         auto allowed = item.keys();
         if (layer == "bones")
           allowed << "pose" << "offset";
         if (layer == "flesh")
-          allowed << "muscle" << "profile" << "pins" << "contour";
+          allowed << "bundles" << "muscle" << "profile" << "pins" << "contour";
         if (layer == "skins")
           allowed << "texture";
         fields(props, path + "/set", allowed, false);
         for (auto key : props.keys())
           if (((layer == "skins" && key == "texture") ||
-               (layer == "flesh" && key == "muscle")) &&
+               (layer == "flesh" && (key == "muscle" || key == "bundles"))) &&
               props[key].isNull())
             item.remove(key);
           else

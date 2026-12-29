@@ -30,7 +30,7 @@ const QStringList operations = {"capabilities",  "validate",
                                 "probe.read",    "diagnose",
                                 "ik.solve",      "rig.solve",
                                 "motion.create", "motion.sample",
-                                "motion.bake"};
+                                "motion.bake",   "face.set"};
 
 O describe(const Compiled &c) {
   Body body;
@@ -89,16 +89,21 @@ O describe(const Compiled &c) {
     warnings.append(O{{"code", "SEPARATE_CAPS"}, {"count", capped}});
   if (invalid)
     warnings.append(O{{"code", "INVERTED_OR_COLLAPSED"}, {"count", invalid}});
-  return {{"joints", joints},
-          {"tissue", tissue},
-          {"maxLengthError", worst},
-          {"invalidCells", invalid},
-          {"bounds", A{xyz(low), xyz(high)}},
-          {"nodes", int(body.points.size())},
-          {"tetrahedra", int(body.cells.size())},
-          {"triangles", int(body.skin.size())},
-          {"welded", body.welded},
-          {"warnings", warnings}};
+  O description{{"joints", joints},
+                {"tissue", tissue},
+                {"maxLengthError", worst},
+                {"invalidCells", invalid},
+                {"bounds", A{xyz(low), xyz(high)}},
+                {"nodes", int(body.points.size())},
+                {"tetrahedra", int(body.cells.size())},
+                {"triangles", int(body.skin.size())},
+                {"welded", body.welded},
+                {"warnings", warnings}};
+  if (!c.project.face.isUndefined()) {
+    description["face"] = c.project.face;
+    description["faceRig"] = faceRig(c.project.face.toObject());
+  }
+  return description;
 }
 S filename(J value, S op) {
   S name = value.toString();
@@ -176,13 +181,18 @@ class Session {
       keys << "uv";
     if ((op == "render" || op == "export") && req.contains("face"))
       keys << "face";
+    if (op == "skeleton.create" && req.contains("face"))
+      keys << "face";
+    if (op == "face.set")
+      keys << "face" << "expectedRevision";
     fields(req, "", keys);
     bool bound = req.value("surface") == "bound";
     if ((req.contains("textures") || req.contains("uv")) && !bound)
       fail("SURFACE", "/surface", "Textures and UVs require bound");
     if (req.contains("uv") && !req["uv"].isBool())
       fail("TYPE", "/uv", "Expected boolean");
-    if (req.contains("face") && (!bound || !req["face"].isObject()))
+    if ((op == "render" || op == "export") && req.contains("face") &&
+        (!bound || !req["face"].isObject()))
       fail("FACE", "/face", "Expected face object with bound surface");
     bool fused = req.contains("surface");
     if (fused && ((!bound && req["surface"] != "fused") ||
@@ -190,6 +200,8 @@ class Session {
       fail("SURFACE", "/surface", "Expected fused or bound for PNG or OBJ");
     if (op == "skeleton.create") {
       auto candidate = humanoid(req.value("shape"));
+      if (req.contains("face"))
+        candidate["face"] = req.value("face");
       auto result = describe(compileModel(candidate));
       motion = {};
       model = candidate;
@@ -253,6 +265,26 @@ class Session {
     }
     if (model.empty())
       fail("EMPTY", "/op", "Create or load first");
+    if (op == "face.set") {
+      if (req["expectedRevision"].toInt(-1) != revision)
+        fail("STALE", "/expectedRevision", "Inspect current revision");
+      O candidate = model;
+      if (req["face"].isNull())
+        candidate.remove("face");
+      else {
+        validateFace(req["face"], "/face");
+        O face = model.value("face").toObject(),
+          update = req["face"].toObject();
+        for (auto k : update.keys())
+          face[k] = update[k];
+        candidate["face"] = face;
+      }
+      auto result = describe(compileModel(candidate));
+      motion = {};
+      model = candidate;
+      revision++;
+      return result;
+    }
     if (op == "motion.bake")
       return motion.bake();
     if (op == "motion.create" || op == "motion.sample") {
@@ -323,13 +355,18 @@ class Session {
         return nullptr;
       if (bound) {
         auto &base = binding.pose(c.project, body);
-        if (req.contains("face")) {
+        bool useFace = req.contains("face") || model.contains("face");
+        if (useFace) {
+          O params = model.value("face").toObject(),
+            overrides = req.value("face").toObject();
+          for (auto k : overrides.keys())
+            params[k] = overrides[k];
           portrait = base;
-          sculptFace(portrait, body, c, req["face"].toObject());
+          sculptFace(portrait, body, c, params);
           output["detailTriangles"] =
               int(portrait.faces.size() - base.faces.size());
         }
-        auto &mesh = req.contains("face") ? portrait : base;
+        auto &mesh = useFace ? portrait : base;
         output["vertices"] = int(mesh.points.size());
         output["triangles"] = int(mesh.faces.size());
         output["vertexColors"] = true;

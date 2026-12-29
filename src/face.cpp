@@ -3,22 +3,71 @@
 #include <cmath>
 #include <numbers>
 namespace bfs {
-void sculptFace(Surface &mesh, const Body &body, const Compiled &c, O params) {
-  fields(params, "/face",
-         {"jaw", "nose", "eyeSize", "eyeSpacing", "ears", "smile", "blink",
-          "gaze", "brow", "open", "hair"},
+QStringList expressionChannels() {
+  return {"smile", "open",  "blink", "blinkL", "blinkR",
+          "gaze",  "gazeY", "brow",  "pucker"};
+}
+void validateFace(J value, S path) {
+  if (!value.isObject())
+    fail("FACE", path, "Expected an object");
+  auto params = value.toObject();
+  auto channels = expressionChannels();
+  fields(params, path,
+         channels + QStringList{"jaw", "nose", "eyeSize", "eyeSpacing", "ears",
+                                "hair"},
          false);
-  auto get = [&](S k, int low, int high, int fallback = 0) {
-    return .01f * (params.contains(k)
-                       ? number(params[k], "/face/" + k, low, high)
-                       : fallback);
+  for (auto key : params.keys()) {
+    auto p = path + "/" + key;
+    if (key == "hair") {
+      auto v = params[key].toString();
+      if (v.size() != 7 || !v.startsWith('#') || !QColor(v).isValid())
+        fail("COLOR", p, "Expected #RRGGBB");
+    } else if (channels.contains(key)) {
+      bool positive =
+          key.startsWith("blink") || key == "open" || key == "pucker";
+      number(params[key], p, positive ? 0 : -100, 100);
+    } else {
+      int extent = key == "nose"         ? 50
+                   : key == "eyeSpacing" ? 15
+                   : key == "ears"       ? 30
+                                         : 20;
+      number(params[key], p, 100 - extent, 100 + extent);
+    }
+  }
+}
+namespace {
+struct Controls {
+  QQuaternion jaw, eyes;
+  float left, right, pucker;
+  explicit Controls(O p) {
+    auto val = [&](S name) { return p.value(name).toInt() * .01f; };
+    jaw = QQuaternion::fromAxisAndAngle(1, 0, 0, 10 * val("open"));
+    eyes =
+        QQuaternion::fromEulerAngles(-16 * val("gazeY"), 22 * val("gaze"), 0);
+    left = std::max(val("blink"), val("blinkL"));
+    right = std::max(val("blink"), val("blinkR"));
+    pucker = val("pucker");
+  }
+};
+} // namespace
+O faceRig(O p) {
+  Controls r(p);
+  auto quat = [](QQuaternion q) { return A{q.x(), q.y(), q.z(), q.scalar()}; };
+  return {{"jawRotation", quat(r.jaw)},
+          {"eyeRotation", quat(r.eyes)},
+          {"lidL", r.left},
+          {"lidR", r.right}};
+}
+void sculptFace(Surface &mesh, const Body &body, const Compiled &c, O params) {
+  validateFace(params, "/face");
+  Controls rig(params);
+  auto get = [&](S k, int fallback = 0) {
+    return params.value(k).toInt(fallback) * .01f;
   };
-  float jaw = get("jaw", 80, 120, 100), nose = get("nose", 50, 150, 100),
-        eye = get("eyeSize", 80, 120, 100),
-        spacing = get("eyeSpacing", 85, 115, 100),
-        ears = get("ears", 70, 130, 100), smile = get("smile", -100, 100),
-        blink = get("blink", 0, 100), gaze = get("gaze", -100, 100),
-        brow = get("brow", -100, 100), open = get("open", 0, 100);
+  float jaw = get("jaw", 100), nose = get("nose", 100),
+        eye = get("eyeSize", 100), spacing = get("eyeSpacing", 100),
+        ears = get("ears", 100), smile = get("smile"), brow = get("brow"),
+        open = get("open");
   int h = c.order.indexOf("head");
   if (h < 0)
     fail("FACE", "/face", "Expected a head bone");
@@ -61,7 +110,13 @@ void sculptFace(Surface &mesh, const Body &body, const Compiled &c, O params) {
       float chin =
           gaussian(0, (y - .16f) / .18f) * std::clamp(y * 10.f, 0.f, 1.f);
       p[0] *= 1 + (jaw - 1) * chin;
-      p[1] -= .055f * open * chin * front;
+      // Rotate the lower face about a hinge near the ears, fading into the
+      // neck.
+      Vec pivot(0, .405f * height, .10f * depth);
+      Vec arm = Vec(p.x(), p.y() * height, p.z()) - pivot;
+      Vec delta = (rig.jaw * arm - arm) * chin * front;
+      p[1] += delta.y() / height;
+      p[2] += delta.z();
       float cheek = gaussian((std::abs(x) - .48f) / .28f,
                              (y - .36f - .025f * smile) / .10f);
       float bridge = .12f * gaussian(x / .119f, (y - .412f) / .13f) +
@@ -157,6 +212,7 @@ void sculptFace(Surface &mesh, const Body &body, const Compiled &c, O params) {
   }
   Vec ink(46, 34, 49);
   for (float side : {-1.f, 1.f}) {
+    float blink = side > 0 ? rig.left : rig.right;
     auto eyePoint = [&](float t, float s, float offset) {
       float arc = 1.0002f - t * t;
       float x = side * .39f * spacing + .246f * eye * t;
@@ -166,7 +222,11 @@ void sculptFace(Surface &mesh, const Body &body, const Compiled &c, O params) {
                     offset + .049f * arc * (1.0002f - blink) * 4 * s * (1 - s));
     };
     patch(72, 32, [&](float t, float s) {
-      float x = t - .38f * gaze, y = (s - .42f) * (1 - t * t) * 1.18f - .038f;
+      // Rotate a virtual unit eyeball beneath the eyelid aperture.
+      float ny = (s - .42f) * (1 - t * t) * 1.18f * (1 - blink) - .038f;
+      auto iris = rig.eyes.conjugated() *
+                  Vec(t, ny, std::sqrt(std::max(0.f, 1 - t * t - ny * ny)));
+      float x = iris.x(), y = iris.y();
       float r = std::hypot(x, y);
       Vec color(255, 249, 234);
       if (r < .535f)
@@ -208,13 +268,16 @@ void sculptFace(Surface &mesh, const Body &body, const Compiled &c, O params) {
     });
   }
   patch(64, 16, [&](float t, float s) {
-    float arc = 1.0002f - t * t, x = (.29f + .054f * smile) * t;
+    float arc = 1.0002f - t * t,
+          x = (.29f + .054f * smile) * (1 - .4f * rig.pucker) * t;
     float y = .214f + .057f * smile * t * t + .009f * arc;
     float lip = .023f + .012f * (1 - std::abs(t));
     y += (s - .5f) * lip * arc - open * .075f * (1 - s) * arc;
     auto color = std::abs(s - .5f) < .112f + .24f * open ? Vec(87, 37, 49)
                                                          : Vec(201, 89, 92);
-    return std::pair{attach(x, y, .015f + .026f * arc * 4 * s * (1 - s)),
+    return std::pair{attach(x, y,
+                            .015f + .054f * rig.pucker * arc +
+                                .026f * arc * 4 * s * (1 - s)),
                      color};
   });
 }

@@ -90,6 +90,7 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
     b.offset = {};
   }
   auto id = migrate(project);
+  id.remove("face");
   if (key != id) {
     SkinBinding next;
     next.build(project);

@@ -1,4 +1,5 @@
 #include "compile.h"
+#include "face.h"
 #include "pose.h"
 #include <QColor>
 #include <QRegularExpression>
@@ -34,7 +35,9 @@ int number(J value, S path, int low, int high, int scale) {
   return int(n);
 }
 Compiled compileModel(O model) {
-  fields(model, "/model", {"id", "bones", "flesh", "skins"});
+  auto requiredModel = model;
+  requiredModel.remove("face");
+  fields(requiredModel, "/model", {"id", "bones", "flesh", "skins"});
   ident(model["id"], "/model/id");
   QSet<S> ids;
   QMap<S, O> bones, flesh, skins;
@@ -184,6 +187,12 @@ Compiled compileModel(O model) {
     if (before == pending.size())
       fail("CYCLE", paths[pending.first()] + "/parent", "Cyclic ancestry");
   }
+  if (model.contains("face")) {
+    if (!out.order.contains("head"))
+      fail("FACE", "/model/face", "Expected head bone");
+    validateFace(model["face"], "/model/face");
+    out.project.face = model.value("face");
+  }
   out.project.modelId = model["id"].toString();
   return out;
 }
@@ -238,8 +247,11 @@ O migrate(Project p) {
           O{{"file", b.textureFile}, {"opacity", b.textureOpacity}};
     skins.append(skin);
   }
-  return {
+  O result{
       {"id", p.modelId}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
+  if (!p.face.isUndefined())
+    result["face"] = p.face;
+  return result;
 }
 O patch(O model, A edits) {
   if (edits.empty() || edits.size() > 256)

@@ -176,14 +176,14 @@ python3 examples/pack_model.py character.bfs4 character.zip
 
 ## 参数化头部
 
-使用带 head 骨的标准人型。CLI 的 render 和 OBJ export 在顶层指定 `"surface":"bound"` 和 `"face":{}` 即可生成五官。省略 face 保持原外观。详见[多视角示例](examples/face.jsonl)。以下命令在运行包根目录执行，输出目录及图片文件应尚未存在。
+使用带 head 骨的标准人型。CLI 的 render 和 OBJ export 在顶层指定 `"surface":"bound"` 和 `"face":{}` 即可生成五官。省略 face 时使用模型中已有的设置。详见[多视角示例](examples/face.jsonl)。以下命令在运行包根目录执行，输出目录及图片文件应尚未存在。
 
 ```sh
 ./bfs-cli < examples/face.jsonl
 python3 examples/portrait.py ./bfs-cli portrait
 ```
 
-[动画示例](examples/portrait.py) 固定相机，使用 pose.set 旋转头骨，再逐帧传入表情。portrait.jsonl 记录完整请求，可在空目录重放。参数只作用于本次渲染或导出，未写入 .bfs4 或 motion.bake。
+[动画示例](examples/portrait.py) 固定相机，使用 pose.set 旋转头骨，再逐帧传入表情。portrait.jsonl 记录完整请求，可在空目录重放。直接传给 render 或 export 的参数只覆盖本次输出。
 
 | face 字段 | 整数范围 | 默认值 |
 |---|---|---|
@@ -195,3 +195,19 @@ python3 examples/portrait.py ./bfs-cli portrait
 | blink 闭眼、open 张嘴 | 0 至 100 | 0 |
 
 hair 可选十六进制颜色字符串，如 `"#633752"`，启用短发。鼻部、脸颊和下颌在绑定皮肤上变形，眼睛、嘴唇、眉毛、耳朵与头发为附加曲面。返回 detailTriangles 表示附加面数。使用 uv 导出时 face_details 分组采用顶点色，不含 UV。整体不保证封闭。没有独立眼球、口腔或下颌骨。自定义头型可能产生穿插，超出投影表面时返回 FACE。诊断中的 invalidCells 仅针对肉体单元。
+
+## 面部控制与表情曲线
+
+在运行包根目录执行 `python3 examples/expression.py ./bfs-cli frames`，输出目录须尚未存在。[脚本](examples/expression.py) 先保存并重新加载 actor.bfs4，再用[动作定义](examples/expression.json)同时驱动头骨和表情，输出 clip.json、motion.json 和 60 张透明 PNG。
+
+```json
+{"apiVersion":1,"requestId":"body","op":"skeleton.create","shape":{},"face":{"hair":"#623753","jaw":94}}
+{"apiVersion":1,"requestId":"wink","op":"face.set","expectedRevision":1,"face":{"blinkL":100,"smile":75}}
+{"apiVersion":1,"requestId":"preview","op":"render","surface":"bound","file":"wink.png"}
+```
+
+模型顶层 face 随 .bfs4 保存，需要 head 骨。face.set 合并指定字段，传 null 删除整个面部配置。写入成功会增加 revision 并清除当前动作。render 和 OBJ export 使用 bound 表面时可临时覆盖指定字段。文件保存当前状态，动作定义需另存。
+
+clip.expression 可控制 smile、brow、gaze、gazeY（−100 至 100）和 blink、blinkL、blinkR、open、pucker（0 至 100）。gazeY 正值向上，pucker 控制噘嘴。左右以角色自身为准，各眼闭合度取双眼通道与对应单眼通道的较大值。每条曲线可填常数、[动作函数](MOTION.md)或 1 至 128 个按相位严格递增的 [相位,数值] 关键帧。相位范围 0 至 1，区间内线性插值，两端保持。函数输出限制到通道范围，再四舍五入。未指定通道沿用创建动作时的值。
+
+motion.sample 和 diagnose 在启用面部时返回 face 和 faceRig。jawRotation 与 eyeRotation 为头部局部坐标下的 [x,y,z,w] 四元数，坐标轴依次指向正视图右侧、上方、面部前方。lidL、lidR 为 0 至 1。虚拟下颌铰链最大旋转 10°，双眼共享视线旋转，水平范围 ±22°，垂直范围 ±16°。这些控制不改变身体骨骼数量。motion.bake 的每帧包含 face，循环的 seam.maxExpressionDelta 表示回绕前后各表情参数的最大绝对差。

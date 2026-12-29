@@ -1,4 +1,5 @@
 #include "motion.h"
+#include "face.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -38,6 +39,45 @@ double channel(J x, S path, double u) {
   return scalar(o["base"], path + "/base", -10000, 10000) +
          scalar(o["amplitude"], path + "/amplitude", -10000, 10000) *
              (wave == "sin" ? std::sin(theta) : std::cos(theta));
+}
+O expression(O tracks, O face, double u) {
+  fields(tracks, "/clip/expression", expressionChannels(), false);
+  for (auto key : tracks.keys()) {
+    auto path = "/clip/expression/" + key;
+    auto value = tracks[key];
+    int low =
+        key.startsWith("blink") || key == "open" || key == "pucker" ? 0 : -100;
+    double x = 0;
+    if (value.isArray()) {
+      auto keys = value.toArray();
+      if (keys.empty() || keys.size() > 128)
+        fail("KEYS", path, "Expected 1..128 expression keys");
+      double prev = -1, last = 0;
+      for (int i = 0; i < keys.size(); i++) {
+        auto pair = keys[i].toArray();
+        auto at = path + "/" + S::number(i);
+        if (pair.size() != 2)
+          fail("KEYS", at, "Expected [phase,value]");
+        double phase = scalar(pair[0], at + "/0", 0, 1),
+               target = scalar(pair[1], at + "/1", low, 100);
+        if (phase <= prev)
+          fail("KEYS", at, "Phases must increase");
+        if (!i)
+          x = target;
+        else if (u > prev)
+          x = std::lerp(last, target,
+                        std::min(1., (u - prev) / (phase - prev)));
+        prev = phase;
+        last = target;
+      }
+    } else {
+      x = channel(value, path, u);
+      if (value.isDouble())
+        scalar(value, path, low, 100);
+    }
+    face[key] = qRound(std::clamp(x, double(low), 100.));
+  }
+  return face;
 }
 A triple(J v, S path, double u) {
   A values = v.toArray(), out;
@@ -81,7 +121,13 @@ QQuaternion rotation(O layer, S path, double u) {
 }
 } // namespace
 Motion::Motion(O model, O definition) : base(model), clip(definition) {
-  fields(clip, "/clip", {"frames", "fps", "loop", "layers", "constraints"});
+  O required = clip;
+  if (clip.contains("expression")) {
+    required.remove("expression");
+    if (clip["expression"].toObject().empty())
+      fail("FACE", "/clip/expression", "Expected nonempty channels");
+  }
+  fields(required, "/clip", {"frames", "fps", "loop", "layers", "constraints"});
   frames = number(clip["frames"], "/clip/frames", 2, 600);
   fps = number(clip["fps"], "/clip/fps", 1, 120);
   if (!clip["loop"].isBool())
@@ -132,6 +178,9 @@ RigSolution Motion::atPhase(double u) const {
     }
   }
   auto model = migrate(compiled.project);
+  if (clip.contains("expression"))
+    model["face"] = expression(clip["expression"].toObject(),
+                               base.value("face").toObject(), u);
   compileModel(model);
   A rules = clip["constraints"].toArray();
   for (int k = 0; k < rules.size(); k++) {
@@ -164,9 +213,12 @@ O Motion::bake() const {
         failed++;
       maxError = std::max(maxError, rule["residual"].toDouble());
     }
-    samples.append(O{{"time", double(i) / fps},
-                     {"offset", xyz(c.project.bones.front().offset)},
-                     {"rotations", rotations}});
+    O frame{{"time", double(i) / fps},
+            {"offset", xyz(c.project.bones.front().offset)},
+            {"rotations", rotations}};
+    if (!c.project.face.isUndefined())
+      frame["face"] = c.project.face;
+    samples.append(frame);
   }
   O diagnostics;
   if (loop) {
@@ -184,6 +236,14 @@ O Motion::bake() const {
                    {"rootDistance", (startPose.bones.front().offset -
                                      endPose.bones.front().offset)
                                         .length()}};
+    if (!startPose.face.isUndefined()) {
+      int delta = 0;
+      for (auto k : expressionChannels())
+        delta = std::max(delta,
+                         std::abs(startPose.face.toObject().value(k).toInt() -
+                                  endPose.face.toObject().value(k).toInt()));
+      diagnostics["maxExpressionDelta"] = delta;
+    }
   }
   return {{"seam", diagnostics},
           {"fps", fps},

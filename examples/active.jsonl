@@ -1,0 +1,6 @@
+{"op":"load","file":"active.bfsu","revision":0}
+{"op":"deform","controls":{}}
+{"op":"deform","controls":{},"activation":{"fan":0.5}}
+{"op":"deform","controls":{},"activation":{"fan":1}}
+{"op":"deform","controls":{"slide":{"mm":-2}},"activation":{"fan":1}}
+{"op":"step","revision":1,"controls":{},"dt":0.016666666666666666,"activation":{"fan":1}}

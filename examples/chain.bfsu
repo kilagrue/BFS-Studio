@@ -1,0 +1,21 @@
+{
+ "format":"BFS-Units/1",
+ "points":{
+  "a":[0,0,0],"b":[20,0,0],"c":[20,12,0],"d":[0,12,0],
+  "a1":[0,0,10],"b1":[20,0,10],"c1":[20,12,10],"d1":[0,12,10],
+  "tip":[60,12,10],"tx":[76,12,10],"ty":[60,28,10],"tz":[60,12,26]
+ },
+ "units":{
+  "slide":{"type":"slider","points":["a"],"origin":[0,0,0],"axis":[1,0,0]},
+  "car":{"type":"rigidHex","points":["a","b","c","d","a1","b1","c1","d1"],"density":1800},
+  "elbow":{"type":"hinge","points":["c1"],"rotation":[0,0,1]},
+  "bar":{"type":"link","points":["c1","tip"]},
+  "socket":{"type":"ball","points":["tip"],"rotationA":[1,0,0],"rotationB":[0,1,0]},
+  "tool":{"type":"rigidTet","points":["tip","tx","ty","tz"],"density":1800}
+ },
+ "rig":{
+  "car":{"parent":null,"joint":"slide"},
+  "bar":{"parent":"car","joint":"elbow"},
+  "tool":{"parent":"bar","joint":"socket"}
+ }
+}

@@ -1,0 +1,4 @@
+{"op": "load", "revision": 0, "file": "arch.bfsu"}
+{"op": "grow", "revision": 1, "prefix": "bundle", "density": 1050, "heightMM": 10, "material": {"frequencyHz": 7, "dampingRatio": 0.55}, "faces": [{"bone": "base0", "face": 1}, {"bone": "base1", "face": 1}, {"bone": "base2", "face": 1}, {"bone": "base3", "face": 1}, {"bone": "base4", "face": 1}, {"bone": "base5", "face": 1}, {"bone": "base6", "face": 1}, {"bone": "base7", "face": 1}], "layers": 3}
+{"op": "deform", "controls": {"slide": {"mm": 3}}}
+{"op": "export"}

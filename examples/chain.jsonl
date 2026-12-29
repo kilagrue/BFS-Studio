@@ -1,0 +1,2 @@
+{"op":"load","revision":0,"file":"chain.bfsu"}
+{"op":"pose","controls":{"slide":{"mm":5},"elbow":{"deg":90},"socket":{"degA":90,"degB":90,"order":"AB"}}}

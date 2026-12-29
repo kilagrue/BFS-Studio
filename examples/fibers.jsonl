@@ -1,0 +1,4 @@
+{"op": "load", "revision": 0, "file": "dome.bfsu"}
+{"op": "grow", "revision": 1, "prefix": "muscle", "heightMM": 5, "layers": 2, "fill": "tet", "faces": [{"bone": "base0", "face": 0}, {"bone": "base1", "face": 0}, {"bone": "base2", "face": 0}, {"bone": "base3", "face": 0}], "density": 1050, "fiber": {"axis": [1, 0, 0], "strength": 0.9}}
+{"op": "deform", "controls": {"slide": {"mm": 2.5}}}
+{"op": "export"}

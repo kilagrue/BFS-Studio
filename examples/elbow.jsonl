@@ -1,0 +1,5 @@
+{"op": "load", "file": "elbow.bfsu", "revision": 0}
+{"op": "balance", "hinge": "elbow", "minDeg": -45, "maxDeg": 45, "springNmPerRad": 1, "stiffnessNPerMM": {"biceps": 2, "triceps": 2}, "activation": {"biceps": 0, "triceps": 0}}
+{"op": "balance", "hinge": "elbow", "minDeg": -45, "maxDeg": 45, "springNmPerRad": 1, "stiffnessNPerMM": {"biceps": 2, "triceps": 2}, "activation": {"biceps": 1, "triceps": 0}}
+{"op": "balance", "hinge": "elbow", "minDeg": -45, "maxDeg": 45, "springNmPerRad": 1, "stiffnessNPerMM": {"biceps": 2, "triceps": 2}, "activation": {"biceps": 0, "triceps": 1}}
+{"op": "balance", "hinge": "elbow", "minDeg": -45, "maxDeg": 45, "springNmPerRad": 1, "stiffnessNPerMM": {"biceps": 2, "triceps": 2}, "activation": {"biceps": 1, "triceps": 1}}

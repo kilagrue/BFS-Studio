@@ -1,0 +1,12 @@
+{
+ "format":"BFS-Units/1",
+ "points":{"left":[-5,0,0],"a":[0,0,0],"b":[20,0,0],"right":[25,0,0],"c":[10,6,0],"d":[10,0,5],"e":[10,-6,0]},
+ "units":{
+   "origin":{"type":"link","points":["left","a"]},
+   "insertion":{"type":"link","points":["b","right"]},
+   "slide":{"type":"slider","origin":[20,0,0],"axis":[1,0,0],"points":["b"]},
+   "upper":{"type":"softTet","points":["a","b","c","d"],"density":1050,"bone":"origin","secondBone":"insertion","fiber":{"bundle":"fan","axis":[0,1,0],"strength":0.95,"maxShortening":0.25}},
+   "lower":{"type":"softTet","points":["a","b","d","e"],"density":1050,"bone":"origin","secondBone":"insertion","fiber":{"bundle":"fan","axis":[0,1,0],"strength":0.95,"maxShortening":0.25}}
+ },
+ "rig":{"insertion":{"parent":null,"joint":"slide"}}
+}

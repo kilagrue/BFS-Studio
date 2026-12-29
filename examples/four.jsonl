@@ -1,0 +1,6 @@
+{"op":"catalog"}
+{"op":"load","revision":0,"file":"four.bfsu"}
+{"op":"query","id":"fiber"}
+{"op":"patch","revision":1,"changes":{"units":{"fiber":{"type":"shell","strand":"guide","outer":0.06,"inner":0.03,"density":1300}}}}
+{"op":"export"}
+{"op":"save","file":"four-copy.bfsu"}

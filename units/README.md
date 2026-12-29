@@ -1,0 +1,166 @@
+# BFS-Units/1 · 四系 AI 建模接口
+
+首版原生 C++ 数据层。独立命令 bfs-units 通过标准输入输出接收 JSON Lines。每轮运行从空文档、revision 0 开始。依赖 C++20 和 Qt 6 Core、Gui。工程根目录执行以下命令。
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target bfs-units
+cd examples
+../build/bfs-units < four.jsonl
+```
+
+示例包含 12 类单元各一个。four.jsonl 使用 load、query、export 和 save，重复运行时请改用未占用的保存文件名。单独执行回归测试可在根目录运行 python3 tests/units.py build/bfs-units examples/four.bfsu。
+
+## 会话
+
+| op | 参数 | 行为 |
+|---|---|---|
+| catalog | 无 | 返回类型、所属系、连接点数、参数及质量归属 |
+| create | revision、model | 校验整个文档后替换当前模型 |
+| patch | revision、changes | points、units 和 rig 按 ID 整条替换或新增，null 删除，整批校验后提交 |
+| pose | controls | 返回世界点、姿态矩阵和刚性误差 |
+| deform | controls | 计算骨姿态和柔性体元静态接触，返回收敛诊断 |
+| balance | hinge、stiffnessNPerMM、minDeg、maxDeg、springNmPerRad，可选 activation、loadNm | 单转动副静力平衡与肉形变 |
+| drive | revision、dt、inertiaKgM2、dampingNmsPerRad 和 balance 参数 | 肌肉驱动单关节连续运动 |
+| attachments | 无 | 列出拓扑上未占用的刚性体元面及有序点 ID |
+| grow | revision、prefix、faces、heightMM、density，可选 profile、material、layers、fill、fiber | 批量生成肉体元，成功后清空动态状态 |
+| step | revision、controls、dt | 推进肉系动态状态 |
+| resetMotion | revision | 清空动态状态 |
+| query | 可选 id | 查询全部或指定单元，返回定义、质量、体积和分系统计 |
+| export | 无 | 返回可直接传给 create 的 model |
+| save | file | 新建当前目录的 .bfsu 文件，不覆盖已有文件 |
+| load | revision、file | 读取当前目录的 .bfsu 文件，重新检查拓扑 |
+
+可选 requestId 原样返回。修改携带当前 revision，成功递增一次。失败保留原文档及版本号。单元错误包含 id、field 和 message。文件大小上限 16 MiB。点和单元共用唯一 ID 空间。长度用毫米，体积用立方毫米，密度用 kg/m³，质量用 kg。
+
+## 单元约定
+
+填写 type，连接点通过 points 顺序引用。坐标相同的不同 ID 不会自动焊接。
+
+- link 两端不重合。slider 有一个活动点，origin 和 axis 定义固定直线，活动点应在线上。hinge 和 ball 各引用一个固定点，前者保存 rotation，后者分别保存 rotationA 与 rotationB，均为三分量向量，绑定后按下文的轴向约定驱动。
+- rigidTet、softTet 的四点需满足正有向体积。rigidHex、softHex 前四点沿底面绕行，后四点为对应顶面点，从顶面朝底面看前四点逆时针。首版要求凸、各面共面且非退化。四类体元均需 density，肉体元通过 bone 引用一个骨单元。直接附着时至少共享一个骨连接点，外层柔性六面体可经 under 间接附着。
+- triangle、quad 通过 flesh 引用肉体元，点序必须与完整外表面朝向一致，允许循环移位。共享内面不可贴皮。此版不支持局部细分贴面。
+- strand 引用一个固定根点，curve 为随后的折线坐标数组。shell 通过 strand 引用毛线，不重复存点。体积取 π × (outer² − inner²) × 折线长，内外半径以毫米表示，质量由 density 推导。按理想管计算，尚未扣除紧弯时的自交体积。
+- 总量取各实体单元之和，假定实体没有空间重叠。会检查相同点集的重复体元和共享面朝向，不进行任意空间布尔求交。无质量单元不接受密度、质量或体积字段。
+
+## 边界
+
+当前完成数据建模、几何检查及质量统计。已支持树形骨链正向运动学。尚未接入关节限位、闭环求解、柔性体元动态模拟、毛壳碰撞和四系出图。Origin 03 保留独立的模型与渲染路径。
+
+## 骨链正向运动学
+
+在 examples 目录运行 `../build/bfs-units < chain.jsonl`。示例用移动副带动刚性六面体，转动副带动线性骨，球面副带动末端刚性四面体。
+
+可选的顶层 rig 按刚体或线性骨 ID 索引。每项包含 parent 与 joint，分别引用父体和运动副。parent 为 null 表示世界，joint 为 null 表示与父体固连。未列出的刚体固定在世界中。每个运动副只能绑定一次。子体必须包含关节点，转动副和球面副若有父体，还需与父体共享该点。移动副的固定线随父体变换。patch 可按 ID 添加、替换或删除 rig 项。
+
+```json
+{"op":"pose","controls":{"slide":{"mm":5},"elbow":{"deg":90},"socket":{"degA":90,"degB":90,"order":"AB"}}}
+```
+
+每次从建模姿态出发，未指定的驱动取零。controls 传空对象可回到原姿态。pose 不改写模型或 revision。移动量以毫米计，角度按右手规则。当前试用约定将转动向量归一化为父体初始坐标系中的固定轴。球面副两轴须线性独立，驱动时必须指定 AB 或 BA，AB 表示先绕 A 再绕 B。未引入第三个独立扭转角。
+
+points 仅返回刚体和线性骨的世界坐标。frames 中 matrix 为逐行存储的 4×4 矩阵，左乘初始点列向量 [x,y,z,1] 得到世界点。xyzw 是旋转四元数，translation 为平移量。maxErrorMM 为刚体内点对距离的最大绝对变化。rigidMassKg 只统计刚性体元。共享点位置冲突超过 0.0001 毫米时拒绝该姿态。
+
+## 肉系静态接触
+
+在 examples 下执行 `../build/bfs-units < press.jsonl`。上下两层肉各厚 10 mm，初始间隙 2 mm。上方骨块下移 4 mm 后两层肉应在 z = 9 mm 相接。最后一条命令重算初始姿态。
+
+deform 接受与 pose 相同的 controls。肉需附着于线性骨或刚性体元。与骨共用的点受骨约束，其余点向宿主变换后的初始位置回弹。共享自由点按各单元分摊的质量加权。每轮依次投影体积约束和凸包接触约束。四边面按两种对角线剖分的平均值计算有向体积。皮和毛不参与求解。
+
+- points 合并骨和肉的世界坐标。flesh 按单元报告 massKg、volumeMM3 和相对体积误差 relativeError。
+- initialContacts 为第一轮发现的接触对数。penetrationMM 是最终最大残余穿透。converged 要求穿透不超过 0.0001 mm，且相对体积误差不超过 0.0001。调用方应先检查 ok，再检查 converged。
+- 检测无共享点的肉体元之间及肉与刚性体元之间的凸包接触。逐对检测适合小模型。尚未处理局部翻折、摩擦和高速穿越。固定回弹系数用于静态近似，未标定材料弹性。每次由初始状态重算，无惯性与跨帧状态。
+
+## 连续动作
+
+在 examples 目录执行 `../build/bfs-units < rebound.jsonl`。41 帧示例依次压下、保持、卸载和自由回弹。
+
+```json
+{"op":"step","revision":1,"controls":{"slide":{"mm":1}},"dt":0.016666666666666666,"frequencyHz":6,"dampingRatio":0.45}
+{"op":"resetMotion","revision":1}
+```
+
+- dt 单位为秒，范围 0.0001 至 0.1。每帧指定完整目标，缺省关节回零。按关节标量线性插值，角度可跨整圈。连续驱动球面副时保持轴序一致。
+- 自由点用隐式欧拉法积分相对骨附着目标的弹簧和阻尼，再投影体积与接触约束。每次调用全局 frequencyHz 默认 6，允许 0.1 至 60。dampingRatio 默认 0.45，允许 0 至 4。这两个参数用于控制回弹，不代表组织的实测材料常数。
+- timeS 为累计时间。maxSpeedMMs 是最后子步肉节点最大速度，包含固定点。contactSteps 是首次投影检测到接触的子步数，peakResidualMM 为各子步求解后穿透深度的最大值。其余静态诊断对应最后子步。
+- 每个子步最长 1/240 秒，每个角度增量最多 5 度。以体积除以最大面面积估算厚度，节点或目标位移超过最小厚度的 20% 时加倍子步重试。最多 256 个子步。仍是离散检测，无法保证完全捕捉高速接触。
+- step 成功才推进时间和速度。失败保留前一帧。resetMotion 以及成功的 create、load、patch 清空运动状态。pose 和 deform 不读取或改写运动状态。运动状态仅在当前会话内保存，revision 只反映模型编辑。
+
+## 刚性骨接触与组织材料
+
+在 examples 目录执行 `../build/bfs-units < tissue.jsonl`。两个相邻柔性六面体共用一面，各自固定在刚性基底上。刚性压头只覆盖左侧的一部分。压头初始间隙为 2 mm，下移 3 mm。相邻组织通过共享节点传递形变。
+
+- rigidTet 和 rigidHex 按骨姿态提供不可移动的接触边界。求解只修正肉的自由点。线性骨和运动副没有实体碰撞体。尚无接触力反推骨姿态、骨与骨碰撞或连续碰撞检测。
+- boneContacts 给出首次体积投影后、接触修正前的骨与肉 ID 和穿入深度。step 返回最后子步的列表，boneContactSteps 统计整帧首次投影检测到骨接触的子步数。最终残余穿透由 penetrationMM 报告。刚性障碍点的位移也计入子步检查。
+- softTet 与 softHex 可选填 `"material":{"frequencyHz":5,"dampingRatio":0.55}`。两项一起填写，范围沿用 step。动态求解优先使用单元材料，未填时采用当帧参数。共享点的弹簧和阻尼系数按节点分摊质量加权。静态 deform 沿用统一回弹系数。材料数值是示例设置，未经人体组织实验标定。
+
+## 从骨面批量生成肉
+
+在 examples 目录执行 `../build/bfs-units < grow.jsonl`。示例加载 anchor.bfsu，沿八个骨面建立中间厚、两端薄的组织带，再压入并导出模型。
+
+```json
+{"op":"load","revision":0,"file":"anchor.bfsu"}
+{"op":"attachments"}
+{"op":"grow","revision":1,"prefix":"pad","faces":[{"bone":"base0","face":1}],"heightMM":5,"profile":{"p001":3,"p011":3},"density":1050,"material":{"frequencyHz":7,"dampingRatio":0.55}}
+```
+
+从 attachments 的结果提取 bone 和 face 组成 faces。face 从 0 起算，points 按朝外顺序列出轮廓可用的点。每批 1 至 4096 个面，prefix 长度 1 至 128。generated.units 按输入顺序返回新单元，outerPoints 映射四边面底点到新外层点。结果为普通 BFS-Units/1 数据，可直接 patch、save 和求解。
+
+四边面沿外法线延伸为柔性六面体。profile 按原点 ID 覆盖默认厚度，单位为毫米。相邻四边面共用节点，沿该点所有选中四边形单位外法线的归一化和延伸。各新体元必须凸且各面共面。三角面以重心向外延伸 heightMM 构成柔性四面体，独立顶点，不能通过 profile 单独调节。失败整批回滚。仅检查拓扑占用及单元几何，空间相交需另行检查。生成不改变骨，也不会创建皮或毛。
+
+## 弧面多层组织
+
+在 examples 下运行 `../build/bfs-units < layers.jsonl`。arch.bfsu 使用八段刚性六面体组成弧形基底，示例沿外侧生成三层组织。heightMM 和 profile 表示沿共享顶点方向的总长度，各层等分，斜面垂直厚度可能较小。
+
+- grow 可指定整数 layers，默认 1，范围 1 至 32。每批最多 4096 个新体元。默认模式下多层只支持四边面，若方向抵消、向内或产生非平面四边形则整批拒绝。
+- generated.byLayer 从内到外给出各层单元 ID，每层按 faces 顺序排列。outerPoints 指向最外层连接点。
+- 外层 softHex 用 under 指向同一骨基准下的内邻 softHex，底面与内邻顶面共享四点且点序循环一致。支撑链必须终止在直接附骨的肉单元上。骨提供运动基准，层间节点仍可形变。层间不额外生成骨、皮或毛。
+- 接触计数和 boneContacts 仅记录深度超过 0.00001 mm 的接触。penetrationMM 保留求解后的原始残余穿透深度。
+
+## 三角骨面分层填充和被动纤维
+
+在 examples 下运行 `../build/bfs-units < fibers.jsonl`。dome.bfsu 的四片三角骨面组成凸起的基底。示例沿共享顶点方向延伸两层，每层四个三棱柱，合计 24 个柔性四面体。
+
+- grow 指定 `"fill":"tet"` 时仅选择刚性四面体的三角面。heightMM、profile 和 layers 的含义与四边面模式相同。每个面每层生成三个 softTet，按原始顶点 ID 排序确定共享侧面的剖分。每批最多 4096 个体元。只适用于可向外延伸的三角面片，未实现任意闭合体内部网格化或全局自交消除。
+- softTet 的 under 引用同骨且共享完整三角面的下级支撑。每组三个体元中后两个以 poolWithUnder=true 与前一个合并体积约束，组间只共享节点。质量仍按单元计算。poolRelativeError 用每组首单元 ID 索引，converged 检查组总体积和穿透残差。flesh 内 relativeError 仍报告每个单元的体积相对变化，组内单元可发生显著体积变化。翻转或塌陷时报错。
+- grow 或单个 softTet 可选用 `"fiber":{"axis":[1,0,0],"strength":0.9}`。axis 是建模空间中的非零材料方向，归一化后用四面体初始边基底表示，随单元变形。strength 是 0 至 1 的无量纲投影强度。0 只测量，非零时抑制轴向伸缩。fiberStrain 返回变形后单位材料线长度减一，负值代表压缩。省略 bundle 时只模拟被动纤维。
+
+## 双端附着与主动纤维束
+
+在 examples 下运行 `../build/bfs-units < active.jsonl`。两个柔性四面体共用一面，左右两端分别附在线性骨上。示例沿 Y 方向收缩，骨端沿 X 方向移动，用于区分主动形变和骨骼驱动。
+
+```json
+{"op":"deform","controls":{},"activation":{"fan":0.5}}
+{"op":"step","revision":1,"dt":0.016666666666666666,"controls":{"slide":{"mm":-2}},"activation":{"fan":1}}
+```
+
+- softTet 或 grow 的 fiber 可增加 `"bundle":"fan","maxShortening":0.25`。两项同时提供。束名非空，最大缩短比例为 0 至 0.8，示例值未作生理标定。共享束名的单元使用相同激活量，各自保留方向和最大缩短比例。
+- activation 为束名到 0 至 1 数值的映射。未指定的束回到零激活。deform 独立求解，step 从上次成功的激活量在子步内线性插值。失败保留旧状态。resetMotion 同时清零激活量。pose 不接受肌肉激活。
+- targetStrain 为每个主动单元的目标应变，等于激活量乘以最大缩短比例再取负数。fiberStrain 为实测应变。目标是软约束，受附着、体积和接触限制。converged 不代表目标应变已达到。不同束仍可能因共享节点而相互影响。
+- 直接附骨的 softTet 或 softHex 可指定 secondBone。两个宿主必须是线性骨或刚性实体，各有至少一个独有锚点。共享骨点严格跟随骨姿态，自由点按初始位置到两组最近锚点的距离混合宿主变换后的回弹目标。与 under 不同时使用。deform 和 step 仍由关节控制。单转动副静力反馈使用 balance。
+
+## 单转动副力矩反馈
+
+在 examples 下执行 `../build/bfs-units < elbow.jsonl`。示例是对称的屈伸实验机构，角度以建模姿态为零。连杆、附着点、刚度和限位均为测试值，不能用于人体测量。
+
+```json
+{"op":"balance","hinge":"elbow","minDeg":-45,"maxDeg":45,"springNmPerRad":1,"stiffnessNPerMM":{"biceps":2,"triceps":2},"activation":{"biceps":1},"loadNm":-0.5}
+```
+
+- 只读操作。除指定转动副外，各运动副保持初始姿态。stiffnessNPerMM 按参与反馈的 softTet ID 填写正刚度，activation 按束名填写。未列入刚度表的单元仍参与形变，不产生反馈力矩。每条受力路径必须跨关节、每端恰有一个附着点，初始纤维平行于两端连线。
+- 以初始长度乘以 1 减去激活量与最大缩短比例的乘积得到目标长度。拉力等于刚度乘以 strength 再乘以超过目标长度的部分，松弛时为零。每次试转都重算附着点距离和有符号力臂。净力矩为各肌肉力矩加外载 loadNm，减去关节回正刚度 springNmPerRad 乘以弧度角。正向按转轴右手规则。
+- 搜索范围在正负 180 度内且包含零。沿初始净力矩方向每 0.5 度采样，找到首次变号后用二分法求根，否则在限位处计算支撑反力矩。可能漏掉采样点之间的多个平衡点，不保证平衡稳定性。
+- balance.controls 可复用于 pose。balance.muscles 逐单元返回长度、张力、力臂和力矩。netNm 未包含限位反力矩 reactionNm。converged 要求力矩平衡和肉系约束均通过。平衡角确定后才执行形变与碰撞，未把接触力、重力或动态惯性自动反馈给关节。
+
+## 肌肉驱动的单关节动力学
+
+运行 `cd examples && ../build/bfs-units < drive.jsonl`。示例使用 240 帧激活值，屈肌和伸肌各用 1.5 秒的正弦平方脉冲，最后放松 1 秒。没有预设关节角度。
+
+```json
+{"op":"drive","revision":1,"dt":0.016666666666666666,"hinge":"elbow","inertiaKgM2":0.055,"dampingNmsPerRad":0.52,"springNmPerRad":1,"minDeg":-45,"maxDeg":45,"stiffnessNPerMM":{"biceps":2,"triceps":2},"activation":{"biceps":1}}
+```
+
+- 继承 balance 的路径和单位约定。inertiaKgM2 是绕轴的等效转动惯量，需由调用方指定，未给无质量线性骨增加质量。dampingNmsPerRad 是角速度黏性阻尼系数。示例均为实验参数。
+- 每帧 dt 为 0.0001 至 0.1 秒。关节子步最长 1/240 秒。子步内插值激活量，按当前角度重算肌肉力矩。角速度按 (惯量 × 旧角速度 + 步长 × 未阻尼净力矩) 除以 (惯量 + 步长 × 阻尼系数) 更新，再积分角度，逐子步调用肉系 step。角增量超过 5 度拒绝整帧，需缩短 dt。此限制不能保证所有高刚度参数均稳定。
+- drive.controls 是当前姿态。speedRadS、kineticJ 和 netNm 分别为角速度、转动动能和帧末含阻尼净力矩。限位采用无反弹停止，hitLimit 标记帧内撞限位，limitImpulseNms 记录有符号角冲量总和，未计入 netNm。jointSteps 是关节子步数，外层 substeps 是肉系子步总数。
+- 失败不提交任何子步。切换关节或在 step 与 drive 之间切换前使用 resetMotion。仍限单转动副，不自动计入重力、肉组织碰撞反力或多关节耦合。

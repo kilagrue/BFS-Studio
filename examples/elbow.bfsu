@@ -1,0 +1,181 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "shoulder": [
+      -250,
+      0,
+      0
+    ],
+    "wrist": [
+      230,
+      0,
+      0
+    ],
+    "bicepsA": [
+      -140,
+      30,
+      0
+    ],
+    "bicepsB": [
+      40,
+      30,
+      0
+    ],
+    "bicepsC": [
+      -50,
+      50,
+      0
+    ],
+    "bicepsD": [
+      -50,
+      30,
+      16
+    ],
+    "tricepsA": [
+      -140,
+      -30,
+      0
+    ],
+    "tricepsB": [
+      40,
+      -30,
+      0
+    ],
+    "tricepsC": [
+      -50,
+      -50,
+      0
+    ],
+    "tricepsD": [
+      -50,
+      -30,
+      -16
+    ]
+  },
+  "units": {
+    "humerus": {
+      "type": "link",
+      "points": [
+        "shoulder",
+        "pivot"
+      ]
+    },
+    "forearm": {
+      "type": "link",
+      "points": [
+        "pivot",
+        "wrist"
+      ]
+    },
+    "elbow": {
+      "type": "hinge",
+      "rotation": [
+        0,
+        0,
+        1
+      ],
+      "points": [
+        "pivot"
+      ]
+    },
+    "bicepsALink": {
+      "type": "link",
+      "points": [
+        "shoulder",
+        "bicepsA"
+      ]
+    },
+    "bicepsBLink": {
+      "type": "link",
+      "points": [
+        "pivot",
+        "bicepsB"
+      ]
+    },
+    "biceps": {
+      "type": "softTet",
+      "points": [
+        "bicepsA",
+        "bicepsB",
+        "bicepsC",
+        "bicepsD"
+      ],
+      "bone": "bicepsALink",
+      "secondBone": "bicepsBLink",
+      "density": 1050,
+      "fiber": {
+        "bundle": "biceps",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "maxShortening": 0.2
+      }
+    },
+    "tricepsALink": {
+      "type": "link",
+      "points": [
+        "shoulder",
+        "tricepsA"
+      ]
+    },
+    "tricepsBLink": {
+      "type": "link",
+      "points": [
+        "pivot",
+        "tricepsB"
+      ]
+    },
+    "triceps": {
+      "type": "softTet",
+      "points": [
+        "tricepsA",
+        "tricepsB",
+        "tricepsC",
+        "tricepsD"
+      ],
+      "bone": "tricepsALink",
+      "secondBone": "tricepsBLink",
+      "density": 1050,
+      "fiber": {
+        "bundle": "triceps",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "strength": 1,
+        "maxShortening": 0.2
+      }
+    }
+  },
+  "rig": {
+    "forearm": {
+      "parent": "humerus",
+      "joint": "elbow"
+    },
+    "bicepsALink": {
+      "parent": "humerus",
+      "joint": null
+    },
+    "bicepsBLink": {
+      "parent": "forearm",
+      "joint": null
+    },
+    "tricepsALink": {
+      "parent": "humerus",
+      "joint": null
+    },
+    "tricepsBLink": {
+      "parent": "forearm",
+      "joint": null
+    }
+  }
+}

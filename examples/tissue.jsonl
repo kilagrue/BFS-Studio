@@ -1,0 +1,3 @@
+{"op":"load","revision":0,"file":"tissue.bfsu"}
+{"op":"deform","controls":{"slide":{"mm":3}}}
+{"op":"step","revision":1,"dt":0.0166666667,"controls":{"slide":{"mm":3}}}

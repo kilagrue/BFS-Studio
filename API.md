@@ -335,3 +335,26 @@ mirror 默认为 false。开启时 set 仅允许 sculpt。标准 _L 和 _R 骨�
 diagnose 的 tissue 条目中，sculpt.affected 为实际改动的节点数，limited 为达到幅度限制且被截断的节点数，minScale 与 maxScale 为包含固定端点的径向倍率范围。建议同时检查 invalidCells 和实际动作序列。
 
 运行 `python3 examples/gait.py build/bfs-cli demo27 walk --toon --sculpt`。新目录中包括前后对照、雕刻参数、模型、诊断报告和行走图集。
+
+## 网格采样与折角探针
+
+下例从空会话开始，创建人型、调整采样、诊断表面并输出平滑后的透明图。
+
+```json
+{"apiVersion":1,"requestId":"actor","op":"skeleton.create","sides":24,"shape":{}}
+{"apiVersion":1,"requestId":"quality","op":"mesh.set","expectedRevision":1,"sides":36}
+{"apiVersion":1,"requestId":"check","op":"skin.inspect","smooth":3}
+{"apiVersion":1,"requestId":"png","op":"render","surface":"bound","smooth":3,"file":"figure.png","options":{"toon":true,"outline":2}}
+```
+
+模型顶层 sides 控制每个肉体截面的环向采样，支持 12、24、36，默认 12。沿骨轴仍为九个截面。skeleton.create 接受同名参数。mesh.set 需要当前 expectedRevision，成功后保留当前姿态、递增版本并清除已创建的动作。建议在创建动作之前选定精度。BFS4 保存精度，旧版 BFS 1 仅支持默认值。提高采样会增加计算和内存用量，改变网格索引与皮肤绑定。贴图绑定的影响节点数随密度调整到 32、64、96。不要跨精度复用顶点索引。
+
+smooth 是请求顶层参数，整数 0–4，默认 0。render 和 export 使用该参数时需指定 surface 为 bound，导出格式为 OBJ。motion.atlas 和 skin.inspect 直接接受 smooth。0 保留已有平滑，1–4 在每次姿态求值后追加相应次数的双步滤波。总位移受相邻三角形最小高度限制。相同精度下不改变 UV、三角形连接或顶点颜色。渲染器会重新计算法线。高档数不保证消除已有的折叠或自交。
+
+skin.inspect 是只读操作。检查当前姿态的绑定皮肤主体，不包括后续附加的面部与手指细节。先 motion.sample 再检查即可逐帧定位异常。结果包含全局统计和按骨名索引的 bones。相邻三角形法线夹角以度为单位，0 表示平坦。
+
+- meanDeg、p95Deg、maxDeg 分别表示均值、第 95 百分位和最大折角。sharpEdges 统计达到 60° 的边，属于排查线索。不同网格密度的边数与分布可能不同。
+- peak 给出最大折角边的世界坐标中点 midpoint、顶点及相邻三角形的零基索引。没有可测边时为 null。
+- degenerateFaces、boundaryEdges、nonManifoldEdges、inconsistentEdges 分别统计退化面、边界边、超过两面共享的边和两侧绕向不一致的边。退化面不参与边统计。跨骨边全局计一次，在两侧分区各计一次。
+
+运行 `python3 examples/quality.py build/bfs-cli demo28`，输出目录需尚未创建。示例用同一跑步动作的第 4 帧（从 0 开始）对比三种设置，并生成 36 档角色、动作、图集、逐帧 scan.json 和三份分区报告。

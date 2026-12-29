@@ -42,6 +42,7 @@ bool Project::decode(QByteArray data) {
     next.push_back(b);
   }
   bones = next;
+  sides = 12; // BFS 1 only stores the original bone parameters.
   return true;
 }
 static Vec cross(Vec a, Vec b) { return Vec::crossProduct(a, b); }
@@ -53,7 +54,8 @@ void Body::build(const Project &doc) {
   std::vector<QQuaternion> frames, seams(count);
   std::vector<bool> join(count);
   std::set<std::pair<int, int>> unique;
-  constexpr int sides = 12, rings = 8;
+  constexpr int rings = 8;
+  const int sides = doc.sides == 24 || doc.sides == 36 ? doc.sides : 12;
   sculptStats.resize(count);
   auto falloff = [](float distance, float radius) {
     float u = std::min(1.f, std::abs(distance) / radius);
@@ -204,7 +206,9 @@ void Body::build(const Project &doc) {
   // Redistribute the five interior rings. Shared seams and axial nodes stay
   // fixed.
   muscles.resize(count);
-  constexpr int stride = sides + 1, perBone = rings * sides * 3;
+  const int stride = sides + 1, perBone = rings * sides * 3;
+  // One factor per angular sample on each of the five editable interior rings.
+  std::vector<float> factors(5 * sides);
   for (int i = 0; i < count; i++) {
     const auto &bone = doc.bones[i];
     float gain = std::max(0, bone.muscleGain) * .01f;
@@ -226,7 +230,8 @@ void Body::build(const Project &doc) {
     auto &muscle = muscles[i];
     int middle = ends[i] - 4 * stride;
     constexpr float shape[] = {-.7f, .05f, 1.f, .05f, -.7f};
-    float factors[5][sides] = {}, centerChange = 0;
+    std::fill(factors.begin(), factors.end(), 0.f);
+    float centerChange = 0;
     auto accumulate = [&](float amount, int peak, int bias, Vec axis) {
       float shift = (peak - 50) / 12.f;
       for (int k = 0; k < 5; k++) {
@@ -240,7 +245,7 @@ void Body::build(const Project &doc) {
           Vec radial = (rest[center + j + 1] - rest[center]).normalized();
           float weight =
               1 + bias * .01f * std::clamp(dot(axis, radial), -1.f, 1.f);
-          factors[k][j] += amount * profile * weight;
+          factors[k * sides + j] += amount * profile * weight;
         }
       }
     };
@@ -295,24 +300,23 @@ void Body::build(const Project &doc) {
     // Bound combined displacement uniformly so overlapping bundles preserve
     // their relative strengths.
     float maxChange = 0;
-    for (auto &ring : factors)
-      for (float change : ring)
-        maxChange = std::max(maxChange, std::abs(change));
+    for (float change : factors)
+      maxChange = std::max(maxChange, std::abs(change));
     if (maxChange > .70f)
       muscle.responseScale = .70f / maxChange;
     float peak = 0;
-    for (auto &ring : factors)
-      for (float &change : ring) {
-        change = 1 + muscle.responseScale * change;
-        peak = std::max(peak, change);
-      }
+    for (float &change : factors) {
+      change = 1 + muscle.responseScale * change;
+      peak = std::max(peak, change);
+    }
     auto deform = [&](float scale, bool bind) {
       for (int k = 0; k < 5; k++) {
         int center = middle + (k - 2) * stride;
 
         for (int j = 1; j <= sides; j++) {
           auto v = rest[center + j] - rest[center];
-          points[center + j] = rest[center] + v * (scale * factors[k][j - 1]);
+          points[center + j] =
+              rest[center] + v * (scale * factors[k * sides + j - 1]);
         }
       }
       double total = 0;

@@ -39,6 +39,7 @@ struct Project {
   QString modelId = "legacy";
   QJsonValue face{QJsonValue::Undefined};
   QJsonValue hands{QJsonValue::Undefined};
+  int sides = 12;
   QByteArray encode() const;
   bool decode(QByteArray data);
 };

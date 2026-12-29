@@ -186,7 +186,7 @@ public:
     if (layer == 1) {
       QPolygonF line;
       for (int i = 0; i < int(p.size()); i++)
-        if (body.owner[i] == selected && body.section[i] == band && i % 13 != 0)
+        if (body.owner[i] == selected && body.section[i] == band && i % (doc.sides + 1) != 0)
           line << screen(p[i]);
       g.setBrush(Qt::NoBrush);
       g.setPen(QPen(QColor("#58ffde"), 3));

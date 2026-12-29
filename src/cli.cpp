@@ -1,5 +1,6 @@
 #include "binding.h"
 #include "compile.h"
+#include "curvature.h"
 #include "face.h"
 #include "gait.h"
 #include "limbs.h"
@@ -31,6 +32,7 @@ const QStringList operations = {"capabilities",  "validate",
                                 "pose.set",      "pose.reset",
                                 "pose.get",      "pose.matrix",
                                 "probe.read",    "diagnose",
+                                "mesh.set",      "skin.inspect",
                                 "ik.solve",      "rig.solve",
                                 "motion.create", "motion.sample",
                                 "motion.atlas",  "motion.bake",
@@ -132,6 +134,7 @@ O describe(const Compiled &c) {
   if (invalid)
     warnings.append(O{{"code", "INVERTED_OR_COLLAPSED"}, {"count", invalid}});
   O description{{"joints", joints},
+                {"sides", c.project.sides},
                 {"tissue", tissue},
                 {"maxLengthError", worst},
                 {"invalidCells", invalid},
@@ -224,6 +227,7 @@ class Session {
                         {"requestId", "cell"},
                         {"op", "render"},
                         {"surface", "bound"},
+                        {"smooth", req.value("smooth").toInt()},
                         {"options", opts},
                         {"file", "cell.png"}},
                        &tile);
@@ -256,6 +260,7 @@ class Session {
             {"rowsPerView", rows},
             {"yaws", views},
             {"followZ", follow},
+            {"smooth", req.value("smooth").toInt()},
             {"edgeCells", edges},
             {"emptyCells", blank}};
   }
@@ -305,6 +310,14 @@ class Session {
       keys << "clip" << "expectedRevision";
     if (op == "motion.sample")
       keys << "time" << "expectedRevision";
+    if (op == "mesh.set")
+      keys << "sides" << "expectedRevision";
+    if (op == "skeleton.create" && req.contains("sides"))
+      keys << "sides";
+    if (req.contains("smooth") &&
+        (op == "skin.inspect" || op == "motion.atlas" || op == "render" ||
+         op == "export"))
+      keys << "smooth";
     if (op == "skeleton.create" && req.contains("shape"))
       keys << "shape";
     if ((op == "render" || op == "export") && req.contains("surface"))
@@ -335,6 +348,10 @@ class Session {
       req["followZ"] = true;
     fields(req, "", keys);
     bool bound = req.value("surface") == "bound";
+    if (req.contains("smooth") && !bound && (op == "render" || op == "export"))
+      fail("SURFACE", "/surface", "Smoothing requires bound skin");
+    int smooth =
+        req.contains("smooth") ? number(req["smooth"], "/smooth", 0, 4) : 0;
     if ((req.contains("textures") || req.contains("uv")) && !bound)
       fail("SURFACE", "/surface", "Textures and UVs require bound");
     if (req.contains("uv") && !req["uv"].isBool())
@@ -348,6 +365,8 @@ class Session {
       fail("SURFACE", "/surface", "Expected fused or bound for PNG or OBJ");
     if (op == "skeleton.create") {
       auto candidate = humanoid(req.value("shape"));
+      if (req.contains("sides"))
+        candidate["sides"] = req["sides"];
       if (req.contains("hands"))
         candidate["hands"] = req.value("hands");
       if (req.contains("face"))
@@ -362,6 +381,8 @@ class Session {
       return {
           {"operations", A::fromStringList(operations)},
           {"maxBones", 64},
+          {"sides", A{12, 24, 36}},
+          {"smooth", A{0, 4}},
           {"probes",
            A{"start", "end", "direction", "lengthError", "distance", "angle"}},
           {"render", O{{"format", "PNG"},
@@ -376,15 +397,20 @@ class Session {
           {"anglesDeg", A{-180, 180, 1}},
           {"material", A{0, 100, 1}},
           {"units", "scene units, degrees"}};
-    if (op == "create" || op == "validate" || op == "apply" || op == "load") {
+    if (op == "create" || op == "validate" || op == "apply" ||
+        op == "mesh.set" || op == "load") {
       O candidate = req["model"].toObject();
       int next = revision + 1;
-      if (op == "apply") {
+      if (op == "apply" || op == "mesh.set") {
         if (model.empty())
           fail("EMPTY", "/op", "Create or load first");
         if (req["expectedRevision"].toInt(-1) != revision)
           fail("STALE", "/expectedRevision", "Inspect current revision");
-        candidate = patch(model, req["changes"].toArray());
+        if (op == "mesh.set") {
+          candidate = model;
+          candidate["sides"] = req["sides"];
+        } else
+          candidate = patch(model, req["changes"].toArray());
       }
       if (op == "load") {
         S name = filename(req["file"], op);
@@ -556,6 +582,16 @@ class Session {
     auto c = compileModel(model);
     if (readPose || op == "probe.read")
       return samplePose(c, req);
+    if (op == "skin.inspect") {
+      Body body;
+      body.build(c.project);
+      auto &mesh = binding.pose(c.project, body, smooth);
+      auto report = curvature(mesh, c.order);
+      report["smooth"] = smooth;
+      report["sides"] = c.project.sides;
+      report["vertices"] = int(mesh.points.size());
+      return report;
+    }
     if (op == "diagnose")
       return describe(c);
     if (op == "inspect") {
@@ -571,7 +607,8 @@ class Session {
       if (!fused)
         return nullptr;
       if (bound) {
-        auto &base = binding.pose(c.project, body);
+        auto &base = binding.pose(c.project, body, smooth);
+        output["smooth"] = smooth;
         bool useFace = req.contains("face") || model.contains("face");
         bool useHands = model.contains("hands");
         if (useFace || useHands)

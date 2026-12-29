@@ -188,6 +188,13 @@
         },
         "hands": {
           "$ref": "#/$defs/hands"
+        },
+        "sides": {
+          "enum": [
+            12,
+            24,
+            36
+          ]
         }
       },
       "required": [
@@ -1689,6 +1696,11 @@
         },
         "face": {
           "$ref": "#/$defs/face"
+        },
+        "smooth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         }
       },
       "required": [
@@ -1725,6 +1737,16 @@
               "const": "bound"
             }
           }
+        },
+        "smooth": {
+          "properties": {
+            "surface": {
+              "const": "bound"
+            }
+          },
+          "required": [
+            "surface"
+          ]
         }
       }
     },
@@ -1869,6 +1891,11 @@
         },
         "face": {
           "$ref": "#/$defs/face"
+        },
+        "smooth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         }
       },
       "dependentSchemas": {
@@ -1891,6 +1918,16 @@
               "const": "bound"
             }
           }
+        },
+        "smooth": {
+          "properties": {
+            "surface": {
+              "const": "bound"
+            }
+          },
+          "required": [
+            "surface"
+          ]
         }
       }
     },
@@ -1963,6 +2000,13 @@
         },
         "hands": {
           "$ref": "#/$defs/hands"
+        },
+        "sides": {
+          "enum": [
+            12,
+            24,
+            36
+          ]
         }
       },
       "required": [
@@ -3124,8 +3168,73 @@
         "ink": {
           "type": "string",
           "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "smooth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         }
       },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "mesh.set"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sides": {
+          "enum": [
+            12,
+            24,
+            36
+          ]
+        }
+      },
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op",
+        "expectedRevision",
+        "sides"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "const": 1
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "op": {
+          "const": "skin.inspect"
+        },
+        "smooth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "apiVersion",
+        "requestId",
+        "op"
+      ],
       "additionalProperties": false
     }
   ]

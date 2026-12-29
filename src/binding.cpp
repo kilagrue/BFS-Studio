@@ -5,6 +5,7 @@
 #include <QTextStream>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 namespace bfs {
 void SkinBinding::build(const Project &project) {
@@ -22,13 +23,15 @@ void SkinBinding::build(const Project &project) {
     if (visible[i])
       nodes.push_back(i);
   std::vector<std::pair<float, int>> distances(nodes.size());
-  links.resize(mesh.points.size());
+  // Keep the physical support of the kernel stable as ring density increases.
+  support = 32 * (project.sides / 12);
+  links.resize(mesh.points.size() * support);
   mesh.vertexColors.reserve(mesh.points.size());
   for (size_t j = 0; j < mesh.points.size(); j++) {
     Vec p = mesh.points[j];
     for (size_t k = 0; k < nodes.size(); k++)
       distances[k] = {(bind.points[nodes[k]] - p).lengthSquared(), nodes[k]};
-    auto &set = links[j];
+    auto set = neighbours(j);
     auto end = distances.begin() + set.size();
     std::nth_element(distances.begin(), end, distances.end());
     // Compact support fades to zero at the first excluded neighbour.
@@ -56,7 +59,7 @@ void SkinBinding::build(const Project &project) {
   for (auto &f : mesh.faces) {
     std::fill(scores.begin(), scores.end(), 0.f);
     for (int j : {f.a, f.b, f.c})
-      for (auto &link : links[j])
+      for (auto &link : neighbours(j))
         scores[bind.owner[link.node]] += link.weight;
     f.bone =
         int(std::max_element(scores.begin(), scores.end()) - scores.begin());
@@ -74,7 +77,8 @@ void SkinBinding::build(const Project &project) {
     mesh.uv.push_back(tri);
   }
 }
-const Surface &SkinBinding::pose(Project project, const Body &body) {
+const Surface &SkinBinding::pose(Project project, const Body &body,
+                                 int smooth) {
   for (const auto &cell : body.cells) {
     auto [a, b, c, d] = cell.ids;
     auto &p = body.points;
@@ -101,9 +105,9 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
     next.key = id;
     *this = std::move(next);
   }
-  for (size_t j = 0; j < links.size(); j++) {
+  for (size_t j = 0; j < mesh.points.size(); j++) {
     Vec p;
-    for (auto &link : links[j]) {
+    for (auto &link : neighbours(j)) {
       int i = link.node, b = bind.owner[i];
       p += link.weight * (body.points[i] + body.rotations[b] * link.local);
     }
@@ -115,16 +119,65 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
   for (auto f : mesh.faces)
     for (int i : {f.a, f.b, f.c})
       degree[i] += 2;
-  for (int pass = 0; pass < 6; pass++) {
+  auto sumNeighbours = [&](const std::vector<Vec> &p) {
     std::fill(sum.begin(), sum.end(), Vec{});
-    auto &p = mesh.points;
     for (auto f : mesh.faces) {
       sum[f.a] += p[f.b] + p[f.c];
       sum[f.b] += p[f.a] + p[f.c];
       sum[f.c] += p[f.a] + p[f.b];
     }
+  };
+  auto &p = mesh.points;
+  for (int pass = 0; pass < 6; pass++) {
+    sumNeighbours(p);
     for (size_t i = 0; i < p.size(); i++)
       p[i] = .5f * (p[i] + sum[i] / degree[i]);
+  }
+  if (smooth < 0 || smooth > 4)
+    fail("RANGE", "/smooth", "Expected 0..4 smoothing passes");
+  if (!smooth)
+    return mesh;
+
+  // A balanced Taubin pair (I + tL)(I - tL) = I - t²L² suppresses high
+  // frequencies without the first-order shrinkage of extra Laplacian passes.
+  // Apply it in displacement space so translations do not affect the filter.
+  // Limit total movement to 1/6 of the smallest incident triangle altitude.
+  // Both edge perturbations stay below h/3, so the oriented area can change
+  // by at most (2/3 + 1/9) of its initial value. Degenerate faces stay fixed.
+  const auto original = p;
+  std::vector<float> limit2(p.size(), std::numeric_limits<float>::max());
+  for (auto f : mesh.faces) {
+    const Vec ab = p[f.b] - p[f.a], ac = p[f.c] - p[f.a], bc = p[f.c] - p[f.b];
+    const float longest2 =
+        std::max({ab.lengthSquared(), ac.lengthSquared(), bc.lengthSquared()});
+    const float bound =
+        longest2 > 0
+            ? Vec::crossProduct(ab, ac).lengthSquared() / (36.f * longest2)
+            : 0;
+    for (int i : {f.a, f.b, f.c})
+      limit2[i] = std::min(limit2[i], bound);
+  }
+  std::vector<Vec> delta(p.size());
+  for (int pass = 0; pass < smooth; ++pass) {
+    std::fill(delta.begin(), delta.end(), Vec{});
+    for (auto f : mesh.faces) {
+      const Vec ab = p[f.b] - p[f.a], ac = p[f.c] - p[f.a],
+                bc = p[f.c] - p[f.b];
+      delta[f.a] += ab + ac;
+      delta[f.b] += bc - ab;
+      delta[f.c] -= ac + bc;
+    }
+    for (size_t i = 0; i < p.size(); ++i)
+      delta[i] /= degree[i];
+    sumNeighbours(delta);
+    constexpr float t = .64f;
+    for (size_t i = 0; i < p.size(); ++i)
+      p[i] += (delta[i] - sum[i] / degree[i]) * (t * t);
+  }
+  for (size_t i = 0; i < p.size(); ++i) {
+    const Vec move = p[i] - original[i];
+    if (move.lengthSquared() > limit2[i])
+      p[i] = original[i] + move * std::sqrt(limit2[i] / move.lengthSquared());
   }
   return mesh;
 }

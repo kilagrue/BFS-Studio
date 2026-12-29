@@ -105,6 +105,12 @@ Compiled compileModel(O model) {
   auto requiredModel = model;
   requiredModel.remove("face");
   requiredModel.remove("hands");
+  int sides = 12;
+  if (requiredModel.contains("sides")) {
+    sides = requiredModel.take("sides").toInt();
+    if (sides != 12 && sides != 24 && sides != 36)
+      fail("RANGE", "/model/sides", "Expected 12, 24 or 36 samples per ring");
+  }
   fields(requiredModel, "/model", {"id", "bones", "flesh", "skins"});
   ident(model["id"], "/model/id");
   QSet<S> ids;
@@ -171,6 +177,7 @@ Compiled compileModel(O model) {
       fail("REFERENCE", paths[skins[key]["id"].toString()] + "/flesh",
            "Unknown flesh");
   Compiled out;
+  out.project.sides = sides;
   out.project.bones.clear();
   while (!pending.empty()) {
     int before = pending.size();
@@ -404,6 +411,8 @@ O migrate(Project p) {
   }
   O result{
       {"id", p.modelId}, {"bones", bones}, {"flesh", flesh}, {"skins", skins}};
+  if (p.sides != 12)
+    result["sides"] = p.sides;
   if (!p.face.isUndefined())
     result["face"] = p.face;
   if (!p.hands.isUndefined())

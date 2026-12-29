@@ -35,6 +35,72 @@ int number(J value, S path, int low, int high, int scale) {
              .arg(1. / scale));
   return int(n);
 }
+namespace {
+std::vector<Stroke> strokes(J value, S path) {
+  auto list = value.toArray();
+  if (list.empty() || list.size() > 32)
+    fail("COUNT", path, "Expected 1..32 strokes");
+  std::vector<Stroke> result;
+  for (auto v : list) {
+    auto o = v.toObject();
+    S p = path + "/" + S::number(result.size());
+    fields(o, p, {"at", "angle", "width", "arc", "amount"});
+    result.push_back({number(o["at"], p + "/at", 10, 90),
+                      number(o["angle"], p + "/angle", -180, 180),
+                      number(o["width"], p + "/width", 13, 100),
+                      number(o["arc"], p + "/arc", 20, 180),
+                      number(o["amount"], p + "/amount", -45, 55)});
+  }
+  return result;
+}
+O strokeJson(Stroke s) {
+  return {{"at", s.at},
+          {"angle", s.angle},
+          {"width", s.width},
+          {"arc", s.arc},
+          {"amount", s.amount}};
+}
+void mirrorSculpt(A &items, const O &source, O &props, S path) {
+  S bone = source["bone"].toString();
+  bool left = bone.endsWith("_L"), right = bone.endsWith("_R");
+  bool paired = left || right;
+  if (!paired &&
+      !QStringList{"pelvis", "spine", "chest", "neck", "head"}.contains(bone))
+    fail("MIRROR", path, "Expected a central humanoid bone or _L/_R pair");
+  A reflected;
+  auto value = props["sculpt"];
+  if (!value.isNull()) {
+    for (auto s : strokes(value, path + "/set/sculpt")) {
+      if (!paired && std::abs(s.angle) == 90)
+        continue;
+      s.angle = s.angle >= 0 ? 180 - s.angle : -180 - s.angle;
+      reflected.append(strokeJson(s));
+    }
+  }
+  if (!paired) {
+    if (!value.isNull()) {
+      auto all = value.toArray();
+      for (auto v : reflected)
+        all.append(v);
+      props["sculpt"] = all;
+    }
+    return;
+  }
+  S other = bone.left(bone.size() - 2) + (left ? "_R" : "_L");
+  for (int i = 0; i < items.size(); i++) {
+    auto target = items[i].toObject();
+    if (target["bone"] != other)
+      continue;
+    if (value.isNull())
+      target.remove("sculpt");
+    else
+      target["sculpt"] = reflected;
+    items[i] = target;
+    return;
+  }
+  fail("REFERENCE", path + "/mirror", "Missing paired flesh");
+}
+} // namespace
 Compiled compileModel(O model) {
   auto requiredModel = model;
   requiredModel.remove("face");
@@ -76,6 +142,7 @@ Compiled compileModel(O model) {
           required.remove("profile");
           required.remove("pins");
           required.remove("contour");
+          required.remove("sculpt");
           fields(required, path,
                  {"id", "bone", "radius", "stiffness", "damping"});
         } else {
@@ -149,6 +216,8 @@ Compiled compileModel(O model) {
       }
       added.boneId = id;
       added.fleshId = fid;
+      if (f.contains("sculpt"))
+        added.sculpt = strokes(f["sculpt"], fp + "/sculpt");
       if (f.contains("bundles")) {
         S path = fp + "/bundles";
         if (f.contains("muscle"))
@@ -283,6 +352,12 @@ O migrate(Project p) {
         {"radius", b.radius / 10.},
         {"stiffness", b.stiffness},
         {"damping", b.damping}};
+    if (!b.sculpt.empty()) {
+      A a;
+      for (auto stroke : b.sculpt)
+        a.append(strokeJson(stroke));
+      f["sculpt"] = a;
+    }
     if (!b.bundles.empty()) {
       A list;
       for (auto &u : b.bundles) {
@@ -342,6 +417,13 @@ O patch(O model, A edits) {
   for (auto value : edits) {
     auto edit = value.toObject();
     S path = "/changes/" + S::number(i++);
+    bool mirror = false;
+    if (edit.contains("mirror")) {
+      if (!edit["mirror"].isBool() || edit.contains("bundle"))
+        fail("MIRROR", path + "/mirror",
+             "Expected a boolean for a sculpt edit");
+      mirror = edit.take("mirror").toBool();
+    }
     S bundle;
     if (edit.contains("bundle"))
       bundle = ident(edit.take("bundle"), path + "/bundle");
@@ -357,6 +439,12 @@ O patch(O model, A edits) {
         auto item = items[j].toObject();
         if (item["id"] != id)
           continue;
+        if (mirror) {
+          if (layer != "flesh" || props.size() != 1 ||
+              !props.contains("sculpt"))
+            fail("MIRROR", path, "Mirror only supports sculpt");
+          mirrorSculpt(items, item, props, path);
+        }
         if (!bundle.isEmpty()) {
           auto units = item.value("bundles").toArray();
           fields(props, path + "/set",
@@ -387,13 +475,15 @@ O patch(O model, A edits) {
         if (layer == "bones")
           allowed << "pose" << "offset";
         if (layer == "flesh")
-          allowed << "bundles" << "muscle" << "profile" << "pins" << "contour";
+          allowed << "sculpt" << "bundles" << "muscle" << "profile" << "pins"
+                  << "contour";
         if (layer == "skins")
           allowed << "texture";
         fields(props, path + "/set", allowed, false);
         for (auto key : props.keys())
           if (((layer == "skins" && key == "texture") ||
-               (layer == "flesh" && (key == "muscle" || key == "bundles"))) &&
+               (layer == "flesh" &&
+                (key == "muscle" || key == "bundles" || key == "sculpt"))) &&
               props[key].isNull())
             item.remove(key);
           else

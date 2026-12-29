@@ -1,0 +1,15 @@
+[
+  {"id":"clavicle_L_volume","mirror":true,"set":{"sculpt":[
+    {"at":55,"width":80,"angle":0,"arc":140,"amount":12}]}},
+  {"id":"upperArm_L_volume","mirror":true,"set":{"sculpt":[
+    {"at":34,"width":64,"angle":15,"arc":135,"amount":24}]}},
+  {"id":"spine_volume","mirror":true,"set":{"sculpt":[
+    {"at":49,"width":48,"angle":0,"arc":86,"amount":-14}]}},
+  {"id":"chest_volume","mirror":true,"set":{"sculpt":[
+    {"at":61,"width":55,"angle":10,"arc":85,"amount":15}]}},
+  {"id":"thigh_L_volume","mirror":true,"set":{"sculpt":[
+    {"at":34,"width":48,"angle":25,"arc":110,"amount":24}]}},
+  {"id":"shin_L_volume","mirror":true,"set":{"sculpt":[
+    {"at":35,"width":44,"angle":-35,"arc":145,"amount":28},
+    {"at":74,"width":32,"angle":0,"arc":120,"amount":-10}]}}
+]

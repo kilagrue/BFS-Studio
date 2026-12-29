@@ -17,7 +17,7 @@ with subprocess.Popen([cli],cwd=out,stdin=subprocess.PIPE,stdout=subprocess.PIPE
     def call(op,**args):
         global serial, revision
         serial += 1
-        if op in ('motion.create','motion.sample'):
+        if op in ('motion.create','motion.sample','apply'):
             args['expectedRevision']=revision
         print(json.dumps(dict(apiVersion=1,requestId=f'g{serial}',op=op,**args)),file=p.stdin,flush=True)
         reply=json.loads(p.stdout.readline())
@@ -27,6 +27,15 @@ with subprocess.Popen([cli],cwd=out,stdin=subprocess.PIPE,stdout=subprocess.PIPE
         return reply['result']
     call('skeleton.create',shape={'footWidth':100},hands={'gripL':55,'gripR':55},
          face=dict(hair='#643655',smile=36))
+    if '--sculpt' in sys.argv[4:]:
+        changes=json.loads(Path(__file__).with_name('sculpt.json').read_text())
+        options=dict(width=360,height=520,focus=[0,.4,0],orthoHeight=18,
+                     toon=True,outline=2,ink='#211d35')
+        call('render',surface='bound',file='before.png',options=options)
+        report=call('apply',changes=changes)
+        (out/'sculpt.json').write_text(json.dumps(changes,indent=2))
+        (out/'diagnosis.json').write_text(json.dumps(report,indent=2))
+        call('render',surface='bound',file='after.png',options=options)
     call('save',file='actor.bfs4')
     call('motion.create',clip=clip)
     baked=call('motion.bake')

@@ -11,6 +11,9 @@ struct Bundle {
   int gain = 0, peak = 50, tone = 0, direction = 0, bias = 100, origin = 20,
       insertion = 30;
 };
+struct Stroke {
+  int at, angle, width, arc, amount;
+};
 struct Bone {
   int parent = -1, length = 30, radius = 6, bend = 0, twist = 0, stiffness = 60,
       damping = 30;
@@ -26,6 +29,7 @@ struct Bone {
   int muscleGain = -1, musclePeak = 50, muscleTone = 0;
   int muscleDirection = 0, muscleBias = 0;
   std::vector<Bundle> bundles;
+  std::vector<Stroke> sculpt;
   QQuaternion local() const {
     return (QQuaternion::fromEulerAngles(0, twist, bend) * pose).normalized();
   }
@@ -55,6 +59,11 @@ struct Body {
     bool limited = false;
   };
   std::vector<Muscle> muscles;
+  struct SculptStats {
+    float minScale = 1, maxScale = 1;
+    int affected = 0, limited = 0;
+  };
+  std::vector<SculptStats> sculptStats;
   std::vector<QQuaternion> rotations;
   int welded = 0;
   struct Edge {

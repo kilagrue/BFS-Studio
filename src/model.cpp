@@ -54,6 +54,11 @@ void Body::build(const Project &doc) {
   std::vector<bool> join(count);
   std::set<std::pair<int, int>> unique;
   constexpr int sides = 12, rings = 8;
+  sculptStats.resize(count);
+  auto falloff = [](float distance, float radius) {
+    float u = std::min(1.f, std::abs(distance) / radius);
+    return (1 - u) * (1 - u) * (1 + 2 * u);
+  };
   for (int n = 0; n < int(doc.bones.size()); n++) {
     auto b = doc.bones[n];
     Vec start = n ? tips[b.parent] : Vec{};
@@ -119,9 +124,28 @@ void Body::build(const Project &doc) {
           if (!b.contour[r][0])
             depth = rad = .048f * std::min(b.radius, doc.bones[next[n]].radius);
         }
+        // Sculpt the bind mesh before computing edge lengths and rest volumes.
+        // Leave both joint rings and all rigid axis nodes untouched.
+        float scale = 1;
+        if (j >= 0 && r > 0 && r < rings && !b.sculpt.empty()) {
+          float combined = 0;
+          for (const auto &stroke : b.sculpt) {
+            float angle =
+                std::remainder(360.f * j / sides - stroke.angle, 360.f);
+            combined += stroke.amount * .01f *
+                        falloff(t * 100 - stroke.at, stroke.width) *
+                        falloff(angle, stroke.arc);
+          }
+          auto &stats = sculptStats[n];
+          scale = std::clamp(1 + combined, .55f, 1.55f);
+          stats.limited += scale != 1 + combined;
+          stats.affected += scale != 1;
+          stats.minScale = std::min(stats.minScale, scale);
+          stats.maxScale = std::max(stats.maxScale, scale);
+        }
         rest.push_back(start + (tips[n] - start) * t +
-                       frame * Vec(0, j < 0 ? 0 : rad * cos(a),
-                                   j < 0 ? 0 : depth * sin(a)));
+                       frame * Vec(0, j < 0 ? 0 : scale * rad * cos(a),
+                                   j < 0 ? 0 : scale * depth * sin(a)));
         owner.push_back(n);
         section.push_back(band);
         weight.push_back(j < 0 || (band >= 0 && (b.pins & (1 << band))) ? 0

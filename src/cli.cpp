@@ -114,6 +114,13 @@ O describe(const Compiled &c) {
       tissueRow["bundles"] = units;
       tissueRow["responseScale"] = muscle.responseScale;
     }
+    if (!c.project.bones[i].sculpt.empty()) {
+      auto &m = body.sculptStats[i];
+      tissueRow["sculpt"] = O{{"affected", m.affected},
+                              {"limited", m.limited},
+                              {"minScale", m.minScale},
+                              {"maxScale", m.maxScale}};
+    }
     tissue.append(tissueRow);
   }
   for (int i = 0; i < c.order.size(); i++)

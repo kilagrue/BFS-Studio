@@ -309,3 +309,29 @@ diagnose 和 motion.sample 在 tissue 条目下返回 bundles，包含各组的 
 ```
 
 motion.bake 的 bundleStats 按骨与肌束的组合键返回峰值激活量 maxActivation、首次达到峰值的帧 peakFrame（从 0 开始），以及有附着点时的最小和最大缩短率 minShortening、maxShortening。scaledFrames 和 fallbackFrames 分别统计所在骨段的叠加强度缩放帧数与体积补偿失败帧数。同一骨段的各组共享这两个计数，不应重复相加。
+
+## 局部雕刻与镜像
+
+先创建标准人型，再用 apply 指定肉体 ID。以下请求在左右大腿外侧增加体积。expectedRevision 应改为当前版本号。
+
+```json
+{"apiVersion":1,"requestId":"shape","op":"apply","expectedRevision":1,"changes":[{"id":"thigh_L_volume","mirror":true,"set":{"sculpt":[{"at":34,"angle":25,"width":48,"arc":110,"amount":24}]}}]}
+```
+
+sculpt 数组整体替换原笔触，传 null 清除。每段最多 32 笔，镜像展开后也须满足上限。参数均为整数。
+
+| 字段 | 范围 | 含义 |
+|---|---|---|
+| at | 10–90 | 中心距骨起点的百分比 |
+| angle | −180–180 | 沿截面环的角度，标准躯干 0° 朝世界 −X，90° 朝 +Z |
+| width | 13–100 | 纵向影响半径，占骨长的百分比 |
+| arc | 20–180 | 环向影响半角，单位为度 |
+| amount | −45–55 | 中心径向变化百分比，负数凹陷，正数隆起 |
+
+每个方向独立平滑衰减，笔触相加后径向倍率限制在 0.55–1.55。雕刻作用于绑定网格，改变静止体积。每段采样七个内部截面，每圈十二个方向，保留骨轴和两端截面。小笔触可能无法达到标称中心强度。动作中的体积补偿以雕刻后的形状为基准。保存请用 BFS4。
+
+mirror 默认为 false。开启时 set 仅允许 sculpt。标准 _L 和 _R 骨段之间自动复制镜像，覆盖配对段原有笔触，清除时也会清除两侧。pelvis、spine、chest、neck、head 在自身截面内镜像，正负 90° 的笔触只写一次。此操作按截面角度映射，不会修复原本不对称的自定义骨架。
+
+diagnose 的 tissue 条目中，sculpt.affected 为实际改动的节点数，limited 为达到幅度限制且被截断的节点数，minScale 与 maxScale 为包含固定端点的径向倍率范围。建议同时检查 invalidCells 和实际动作序列。
+
+运行 `python3 examples/gait.py build/bfs-cli demo27 walk --toon --sculpt`。新目录中包括前后对照、雕刻参数、模型、诊断报告和行走图集。

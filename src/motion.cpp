@@ -1,5 +1,6 @@
 #include "motion.h"
 #include "face.h"
+#include "gait.h"
 #include "limbs.h"
 #include <algorithm>
 #include <cmath>
@@ -126,6 +127,8 @@ QQuaternion rotation(O layer, S path, double u) {
 } // namespace
 Motion::Motion(O model, O definition) : base(model), clip(definition) {
   O required = clip;
+  if (clip.contains("gait") && !required.take("gait").isObject())
+    fail("GAIT", "/clip/gait", "Expected object");
   if (clip.contains("hands") && required.take("hands").toObject().empty())
     fail("HANDS", "/clip/hands", "Expected nonempty channels");
   if (clip.contains("expression")) {
@@ -149,12 +152,16 @@ RigSolution Motion::sample(double seconds) const {
   if (!frames)
     fail("EMPTY", "/clip", "Create a motion first");
   double u = seconds * fps / (loop ? frames : frames - 1);
-  u = loop ? u - std::floor(u) : std::clamp(u, 0., 1.);
-  return atPhase(u);
+  if (!loop)
+    u = std::clamp(u, 0., 1.);
+  return atPhase(loop ? u - std::floor(u) : u, u);
 }
-RigSolution Motion::atPhase(double u) const {
+RigSolution Motion::atPhase(double u, double cycles) const {
   // Each query starts at the captured pose, even after random seeks.
   auto compiled = compileModel(base);
+  O plan;
+  if (clip.contains("gait"))
+    plan = gaitPose(compiled, clip["gait"].toObject(), u, cycles);
   auto &bones = compiled.project.bones;
   int i = 0;
   for (auto v : clip["layers"].toArray()) {
@@ -200,9 +207,11 @@ RigSolution Motion::atPhase(double u) const {
             rule[name], "/clip/constraints/" + S::number(k) + "/" + name, u);
     rules[k] = rule;
   }
-  if (rules.empty())
-    return {model, {}};
-  return solveRig(model, rules);
+  RigSolution solution =
+      rules.empty() ? RigSolution{model, {}, {}} : solveRig(model, rules);
+  if (!plan.empty())
+    measureGait(solution, plan);
+  return solution;
 }
 O Motion::bake() const {
   if (!frames)
@@ -210,6 +219,9 @@ O Motion::bake() const {
   A samples;
   double maxError = 0;
   int failed = 0;
+  int airFrames = 0;
+  double maxGroundError = 0, maxPenetration = 0, maxSlip = 0;
+  QMap<S, Vec> planted;
   for (int i = 0; i < frames; i++) {
     auto solution = sample(double(i) / fps);
     auto c = compileModel(solution.model);
@@ -229,6 +241,35 @@ O Motion::bake() const {
       frame["face"] = c.project.face;
     if (!c.project.hands.isUndefined())
       frame["hands"] = c.project.hands;
+    if (!solution.gait.empty()) {
+      auto gait = solution.gait;
+      frame["gait"] = gait;
+      auto feet = gait["feet"].toObject();
+      bool air = true;
+      for (auto side : feet.keys()) {
+        auto foot = feet[side].toObject(), sole = foot["sole"].toObject();
+        maxPenetration =
+            std::max(maxPenetration, sole["penetration"].toDouble());
+        air = air && !sole["contact"].toBool();
+        if (!foot["stance"].toBool()) {
+          planted.remove(side);
+          continue;
+        }
+        maxGroundError =
+            std::max(maxGroundError, std::abs(sole["clearance"].toDouble()));
+        auto a = foot["ankle"].toArray();
+        // Restore virtual travel for an in-place sprite. Measure horizontal
+        // drift relative to the first sample of each support interval.
+        Vec point(a[0].toDouble(), 0,
+                  a[2].toDouble() + gait["distance"].toDouble() -
+                      gait["travelZ"].toDouble());
+        if (!planted.contains(side))
+          planted[side] = point;
+        maxSlip = std::max(maxSlip, double((point - planted[side]).length()));
+      }
+      if (air)
+        airFrames++;
+    }
     samples.append(frame);
   }
   O diagnostics;
@@ -264,12 +305,18 @@ O Motion::bake() const {
       diagnostics["maxExpressionDelta"] = delta;
     }
   }
-  return {{"seam", diagnostics},
-          {"fps", fps},
-          {"loop", loop},
-          {"ids", A::fromStringList(compileModel(base).order)},
-          {"frames", samples},
-          {"maxIKResidual", maxError},
-          {"failedGoals", failed}};
+  O result{{"seam", diagnostics},
+           {"fps", fps},
+           {"loop", loop},
+           {"ids", A::fromStringList(compileModel(base).order)},
+           {"frames", samples},
+           {"maxIKResidual", maxError},
+           {"failedGoals", failed}};
+  if (clip.contains("gait"))
+    result["gaitStats"] = O{{"airFrames", airFrames},
+                            {"maxStanceDrift", maxSlip},
+                            {"maxStanceHeightError", maxGroundError},
+                            {"maxPenetration", maxPenetration}};
+  return result;
 }
 } // namespace bfs

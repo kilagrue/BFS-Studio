@@ -1,0 +1,43 @@
+"""Bake and render a camera-tracked walk or run in a new output directory."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+cli = Path(sys.argv[1]).resolve()
+out = Path(sys.argv[2])
+mode = sys.argv[3] if len(sys.argv) > 3 else 'walk'
+if mode not in ('walk', 'run'):
+    raise ValueError('Choose walk or run')
+clip = json.loads(Path(__file__).with_name(mode+'.json').read_text())
+out.mkdir()
+(out/'clip.json').write_text(json.dumps(clip, indent=2))
+with subprocess.Popen([cli],cwd=out,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as p:
+    revision = serial = 0
+    def call(op,**args):
+        global serial, revision
+        serial += 1
+        if op in ('motion.create','motion.sample'):
+            args['expectedRevision']=revision
+        print(json.dumps(dict(apiVersion=1,requestId=f'g{serial}',op=op,**args)),file=p.stdin,flush=True)
+        reply=json.loads(p.stdout.readline())
+        if not reply['ok']:
+            raise RuntimeError(reply)
+        revision=reply['revision']
+        return reply['result']
+    call('skeleton.create',shape={'footWidth':100},hands={'gripL':55,'gripR':55},
+         face=dict(hair='#643655',smile=36))
+    call('save',file='actor.bfs4')
+    call('motion.create',clip=clip)
+    baked=call('motion.bake')
+    (out/'motion.json').write_text(json.dumps(baked))
+    for i,frame in enumerate(baked['frames']):
+        sample=call('motion.sample',time=frame['time'])
+        if sample['invalidCells']:
+            raise ValueError(f'Invalid tissue at frame {i}')
+        z=sample['gait']['travelZ']
+        call('render',surface='bound',file=f'{mode}-{i:03}.png',
+             options=dict(width=384,height=512,focus=[0,8.25,z],yaw=-58,orthoHeight=19))
+    p.stdin.close()
+    assert p.wait()==0
+print(mode, baked['failedGoals'], 'failed goals, maximum IK residual', baked['maxIKResidual'])

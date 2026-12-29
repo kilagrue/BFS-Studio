@@ -11,6 +11,6 @@ struct Motion {
   O bake() const;
 
 private:
-  RigSolution atPhase(double u) const;
+  RigSolution atPhase(double u, double cycles = 0) const;
 };
 } // namespace bfs

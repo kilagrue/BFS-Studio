@@ -734,6 +734,49 @@
           },
           "additionalProperties": false,
           "minProperties": 1
+        },
+        "gait": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "enum": [
+                "walk",
+                "run"
+              ]
+            },
+            "travel": {
+              "type": "boolean"
+            },
+            "stride": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 16
+            },
+            "lift": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 3
+            },
+            "floor": {
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "sway": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "swing": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 55
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
         }
       },
       "additionalProperties": false

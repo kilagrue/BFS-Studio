@@ -1,6 +1,7 @@
 #include "binding.h"
 #include "compile.h"
 #include "face.h"
+#include "gait.h"
 #include "limbs.h"
 #include "model.h"
 #include "motion.h"
@@ -110,6 +111,7 @@ O describe(const Compiled &c) {
     description["hands"] = c.project.hands;
     description["handRig"] = handRig(c, body);
   }
+  description["centerOfMass"] = xyz(massCenter(body));
   return description;
 }
 S filename(J value, S op) {
@@ -379,6 +381,8 @@ class Session {
       auto frame = motion.sample(seconds);
       auto result = describe(compileModel(frame.model));
       result["constraints"] = frame.reports;
+      if (!frame.gait.empty())
+        result["gait"] = frame.gait;
       model = frame.model;
       revision++;
       return result;

@@ -1,0 +1,6 @@
+{
+  "fps": 30, "frames": 24, "loop": true,
+  "gait": {"mode":"run","stride":11,"lift":1.7,"floor":0,"travel":true},
+  "layers": [{"bone":"spine","mode":"add","weight":1,"euler":[0,-9,0]}],
+  "constraints": []
+}

@@ -1,0 +1,5 @@
+{
+  "fps": 30, "frames": 36, "loop": true,
+  "gait": {"mode":"walk","stride":6,"lift":0.68,"floor":0,"travel":true},
+  "layers": [], "constraints": []
+}

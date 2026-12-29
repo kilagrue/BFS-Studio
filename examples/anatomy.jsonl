@@ -1,0 +1,3 @@
+{"apiVersion":1,"requestId":"arm","op":"anatomy.inspect","root":"upperArm_L"}
+{"apiVersion":1,"requestId":"pose","op":"anatomy.render","file":"flex.png","rotations":{"forearm_L":[-85,0,0]},"highlight":"FJ3262","yaw":-35}
+{"apiVersion":1,"requestId":"skull","op":"anatomy.render","file":"skull.png","root":"head","width":900,"height":900,"yaw":30}

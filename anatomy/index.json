@@ -1,0 +1,6732 @@
+{
+  "asset": {
+    "version": "2.0",
+    "copyright": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+    "generator": "BFS Studio anatomical atlas",
+    "extras": {
+      "source": "https://doi.org/10.18908/lsdba.nbdc00837-000",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "sourceFloorMM": -70.4799,
+  "joints": {
+    "pelvis": {
+      "parent": null,
+      "pivotM": [
+        0.0,
+        0.8814799000000001,
+        -0.001
+      ]
+    },
+    "L5": {
+      "parent": "pelvis",
+      "pivotM": [
+        -0.0006812500000000003,
+        0.9797784,
+        -0.007487750000000006
+      ]
+    },
+    "L4": {
+      "parent": "L5",
+      "pivotM": [
+        -0.0006771999999999991,
+        1.0125904000000001,
+        0.003510999999999996
+      ]
+    },
+    "L3": {
+      "parent": "L4",
+      "pivotM": [
+        -0.0006464999999999996,
+        1.0424803999999999,
+        0.013715699999999999
+      ]
+    },
+    "L2": {
+      "parent": "L3",
+      "pivotM": [
+        -0.0006604499999999991,
+        1.0773249,
+        0.017060149999999993
+      ]
+    },
+    "L1": {
+      "parent": "L2",
+      "pivotM": [
+        -0.0006485000000000003,
+        1.1110449000000002,
+        0.013417550000000006
+      ]
+    },
+    "T12": {
+      "parent": "L1",
+      "pivotM": [
+        -0.0006542499999999993,
+        1.1406749000000003,
+        0.005461500000000001
+      ]
+    },
+    "T11": {
+      "parent": "T12",
+      "pivotM": [
+        -0.0006721000000000003,
+        1.1704049,
+        -0.003000450000000001
+      ]
+    },
+    "T10": {
+      "parent": "T11",
+      "pivotM": [
+        -0.0006484500000000004,
+        1.1980899000000003,
+        -0.011262149999999992
+      ]
+    },
+    "T9": {
+      "parent": "T10",
+      "pivotM": [
+        -0.0006584500000000002,
+        1.2253048999999998,
+        -0.018391550000000003
+      ]
+    },
+    "T8": {
+      "parent": "T9",
+      "pivotM": [
+        -0.0006572500000000013,
+        1.2525249,
+        -0.0237176
+      ]
+    },
+    "T7": {
+      "parent": "T8",
+      "pivotM": [
+        -0.0006651500000000006,
+        1.2775449,
+        -0.028831950000000005
+      ]
+    },
+    "T6": {
+      "parent": "T7",
+      "pivotM": [
+        -0.00065095,
+        1.3035949,
+        -0.0315973
+      ]
+    },
+    "T5": {
+      "parent": "T6",
+      "pivotM": [
+        -0.0006456000000000008,
+        1.3302299,
+        -0.030570500000000004
+      ]
+    },
+    "T4": {
+      "parent": "T5",
+      "pivotM": [
+        -0.0006295999999999999,
+        1.3551598999999999,
+        -0.0277904
+      ]
+    },
+    "T3": {
+      "parent": "T4",
+      "pivotM": [
+        -0.0006689999999999996,
+        1.3775449000000002,
+        -0.02136345
+      ]
+    },
+    "T2": {
+      "parent": "T3",
+      "pivotM": [
+        -0.0006518499999999996,
+        1.3986599,
+        -0.013189700000000002
+      ]
+    },
+    "T1": {
+      "parent": "T2",
+      "pivotM": [
+        -0.0007641,
+        1.4188049,
+        -0.006154700000000005
+      ]
+    },
+    "C7": {
+      "parent": "T1",
+      "pivotM": [
+        -0.0006960999999999995,
+        1.4363149000000002,
+        -0.0013061999999999898
+      ]
+    },
+    "C6": {
+      "parent": "C7",
+      "pivotM": [
+        -0.0007355,
+        1.4524449000000001,
+        0.0019120499999999937
+      ]
+    },
+    "C5": {
+      "parent": "C6",
+      "pivotM": [
+        -0.0006653000000000003,
+        1.4684298999999998,
+        0.0037505999999999915
+      ]
+    },
+    "C4": {
+      "parent": "C5",
+      "pivotM": [
+        -0.0006614500000000003,
+        1.4844999,
+        0.002749349999999993
+      ]
+    },
+    "C3": {
+      "parent": "C4",
+      "pivotM": [
+        -0.0006548499999999997,
+        1.5004599,
+        0.0006764500000000027
+      ]
+    },
+    "C2": {
+      "parent": "C3",
+      "pivotM": [
+        -0.0008782000000000005,
+        1.5166749000000002,
+        -0.001762650000000008
+      ]
+    },
+    "C1": {
+      "parent": "C2",
+      "pivotM": [
+        0.0,
+        1.5334799000000001,
+        -0.012
+      ]
+    },
+    "head": {
+      "parent": "C1",
+      "pivotM": [
+        0.0,
+        1.5494799000000001,
+        -0.015
+      ]
+    },
+    "jaw": {
+      "parent": "head",
+      "pivotM": [
+        0.0,
+        1.5664799,
+        0.02
+      ]
+    },
+    "clavicle_L": {
+      "parent": "T1",
+      "pivotM": [
+        0.015,
+        1.3914799,
+        0.06
+      ]
+    },
+    "upperArm_L": {
+      "parent": "clavicle_L",
+      "pivotM": [
+        0.16261002017807738,
+        1.3864423502986332,
+        -0.003766857643726894
+      ]
+    },
+    "forearm_L": {
+      "parent": "upperArm_L",
+      "pivotM": [
+        0.211,
+        1.1104799,
+        -0.01
+      ]
+    },
+    "hand_L": {
+      "parent": "forearm_L",
+      "pivotM": [
+        0.249,
+        0.8774799000000001,
+        0.033
+      ]
+    },
+    "thigh_L": {
+      "parent": "pelvis",
+      "pivotM": [
+        0.08785549748195809,
+        0.881441104784677,
+        -0.0010715647130409138
+      ]
+    },
+    "shin_L": {
+      "parent": "thigh_L",
+      "pivotM": [
+        0.076,
+        0.4434799,
+        -0.001
+      ]
+    },
+    "foot_L": {
+      "parent": "shin_L",
+      "pivotM": [
+        0.07100000000000001,
+        0.06647990000000001,
+        -0.006
+      ]
+    },
+    "thumb_proximal_L": {
+      "parent": "hand_L",
+      "pivotM": [
+        0.3036070479674787,
+        0.8346094699187004,
+        0.06881511300813026
+      ]
+    },
+    "thumb_distal_L": {
+      "parent": "thumb_proximal_L",
+      "pivotM": [
+        0.3144358896103894,
+        0.8102640779220784,
+        0.08173502077922086
+      ]
+    },
+    "index_finger_proximal_L": {
+      "parent": "hand_L",
+      "pivotM": [
+        0.2849188019271945,
+        0.7912443652034283,
+        0.058909838865096334
+      ]
+    },
+    "index_finger_middle_L": {
+      "parent": "index_finger_proximal_L",
+      "pivotM": [
+        0.2974723007159898,
+        0.7582924572792372,
+        0.07551082219570412
+      ]
+    },
+    "index_finger_distal_L": {
+      "parent": "index_finger_middle_L",
+      "pivotM": [
+        0.30615240624999984,
+        0.7435597541666673,
+        0.09155038020833337
+      ]
+    },
+    "middle_finger_proximal_L": {
+      "parent": "hand_L",
+      "pivotM": [
+        0.2652869217391309,
+        0.7926063062801939,
+        0.05838302028985456
+      ]
+    },
+    "middle_finger_middle_L": {
+      "parent": "middle_finger_proximal_L",
+      "pivotM": [
+        0.2724038028052802,
+        0.7560511706270634,
+        0.08177854372937253
+      ]
+    },
+    "middle_finger_distal_L": {
+      "parent": "middle_finger_middle_L",
+      "pivotM": [
+        0.27534906926952213,
+        0.7340098949622164,
+        0.10002010327455935
+      ]
+    },
+    "ring_finger_proximal_L": {
+      "parent": "hand_L",
+      "pivotM": [
+        0.24743783641975375,
+        0.7971104169753073,
+        0.05862793981481531
+      ]
+    },
+    "ring_finger_middle_L": {
+      "parent": "ring_finger_proximal_L",
+      "pivotM": [
+        0.24990417607223475,
+        0.7621730546275396,
+        0.08030557336343065
+      ]
+    },
+    "ring_finger_distal_L": {
+      "parent": "ring_finger_middle_L",
+      "pivotM": [
+        0.24906243894389404,
+        0.7420117696369645,
+        0.09998136468646862
+      ]
+    },
+    "little_finger_proximal_L": {
+      "parent": "hand_L",
+      "pivotM": [
+        0.2302037159827213,
+        0.8045418686825062,
+        0.061606890928725705
+      ]
+    },
+    "little_finger_middle_L": {
+      "parent": "little_finger_proximal_L",
+      "pivotM": [
+        0.22535609810126603,
+        0.7752976294303796,
+        0.07773037341772145
+      ]
+    },
+    "little_finger_distal_L": {
+      "parent": "little_finger_middle_L",
+      "pivotM": [
+        0.22349809290540554,
+        0.7585505199324323,
+        0.09050266554054046
+      ]
+    },
+    "big_toe_proximal_L": {
+      "parent": "foot_L",
+      "pivotM": [
+        0.09817537811059814,
+        0.011747351945724432,
+        0.10802881029185943
+      ]
+    },
+    "big_toe_distal_L": {
+      "parent": "big_toe_proximal_L",
+      "pivotM": [
+        0.10989798834355825,
+        0.007642216073619736,
+        0.1351783539877302
+      ]
+    },
+    "second_toe_proximal_L": {
+      "parent": "foot_L",
+      "pivotM": [
+        0.11903170881057282,
+        0.010406707092511212,
+        0.10543193259911875
+      ]
+    },
+    "second_toe_middle_L": {
+      "parent": "second_toe_proximal_L",
+      "pivotM": [
+        0.13032678787878807,
+        0.005741160497835537,
+        0.12877548051948065
+      ]
+    },
+    "second_toe_distal_L": {
+      "parent": "second_toe_middle_L",
+      "pivotM": [
+        0.13469502544910178,
+        0.00553390658682639,
+        0.14335124101796434
+      ]
+    },
+    "third_toe_proximal_L": {
+      "parent": "foot_L",
+      "pivotM": [
+        0.12872326174812038,
+        0.010743951785714146,
+        0.09897587406015078
+      ]
+    },
+    "third_toe_middle_L": {
+      "parent": "third_toe_proximal_L",
+      "pivotM": [
+        0.14244009978308014,
+        0.005886198264641976,
+        0.12114858351409959
+      ]
+    },
+    "third_toe_distal_L": {
+      "parent": "third_toe_middle_L",
+      "pivotM": [
+        0.14889592979942737,
+        0.004269741833810926,
+        0.13428723352435498
+      ]
+    },
+    "fourth_toe_proximal_L": {
+      "parent": "foot_L",
+      "pivotM": [
+        0.13900965770609333,
+        0.009828678225806414,
+        0.08710552374552004
+      ]
+    },
+    "fourth_toe_middle_L": {
+      "parent": "fourth_toe_proximal_L",
+      "pivotM": [
+        0.1534950824411133,
+        0.004007585117772905,
+        0.10629018415417545
+      ]
+    },
+    "fourth_toe_distal_L": {
+      "parent": "fourth_toe_middle_L",
+      "pivotM": [
+        0.1584298550185876,
+        0.005021325650557671,
+        0.11728638847583645
+      ]
+    },
+    "little_toe_proximal_L": {
+      "parent": "foot_L",
+      "pivotM": [
+        0.14794775992255563,
+        0.006962231219747849,
+        0.07230232768634971
+      ]
+    },
+    "little_toe_middle_L": {
+      "parent": "little_toe_proximal_L",
+      "pivotM": [
+        0.1613944229607251,
+        0.002828960725075589,
+        0.09229499395770341
+      ]
+    },
+    "little_toe_distal_L": {
+      "parent": "little_toe_middle_L",
+      "pivotM": [
+        0.16491133187772924,
+        0.0028848831877729708,
+        0.0968551462882096
+      ]
+    },
+    "clavicle_R": {
+      "parent": "T1",
+      "pivotM": [
+        -0.015,
+        1.3914799,
+        0.06
+      ]
+    },
+    "upperArm_R": {
+      "parent": "clavicle_R",
+      "pivotM": [
+        -0.16286935404940078,
+        1.386300704134128,
+        -0.003830345457484327
+      ]
+    },
+    "forearm_R": {
+      "parent": "upperArm_R",
+      "pivotM": [
+        -0.211,
+        1.1104799,
+        -0.01
+      ]
+    },
+    "hand_R": {
+      "parent": "forearm_R",
+      "pivotM": [
+        -0.249,
+        0.8774799000000001,
+        0.033
+      ]
+    },
+    "thigh_R": {
+      "parent": "pelvis",
+      "pivotM": [
+        -0.08757096807801514,
+        0.8816627408510885,
+        -0.0010241523444133236
+      ]
+    },
+    "shin_R": {
+      "parent": "thigh_R",
+      "pivotM": [
+        -0.076,
+        0.4434799,
+        -0.001
+      ]
+    },
+    "foot_R": {
+      "parent": "shin_R",
+      "pivotM": [
+        -0.07100000000000001,
+        0.06647990000000001,
+        -0.006
+      ]
+    },
+    "thumb_proximal_R": {
+      "parent": "hand_R",
+      "pivotM": [
+        -0.3037146181818181,
+        0.8346369818181845,
+        0.06903787272727285
+      ]
+    },
+    "thumb_distal_R": {
+      "parent": "thumb_proximal_R",
+      "pivotM": [
+        -0.3147028401084013,
+        0.8098567970189687,
+        0.08116249457994598
+      ]
+    },
+    "index_finger_proximal_R": {
+      "parent": "hand_R",
+      "pivotM": [
+        -0.28597822357293795,
+        0.7917447477801264,
+        0.05903099048625808
+      ]
+    },
+    "index_finger_middle_R": {
+      "parent": "index_finger_proximal_R",
+      "pivotM": [
+        -0.2985884375,
+        0.7584494254629649,
+        0.07506152083333324
+      ]
+    },
+    "index_finger_distal_R": {
+      "parent": "index_finger_middle_R",
+      "pivotM": [
+        -0.3059255335195527,
+        0.7436875005586595,
+        0.09150479189944116
+      ]
+    },
+    "middle_finger_proximal_R": {
+      "parent": "hand_R",
+      "pivotM": [
+        -0.2656469150684919,
+        0.7930840118721457,
+        0.05872364292237461
+      ]
+    },
+    "middle_finger_middle_R": {
+      "parent": "middle_finger_proximal_R",
+      "pivotM": [
+        -0.27244022889610364,
+        0.7561288935064933,
+        0.08171798457792238
+      ]
+    },
+    "middle_finger_distal_R": {
+      "parent": "middle_finger_middle_R",
+      "pivotM": [
+        -0.2760849461538466,
+        0.7343777138461537,
+        0.09996911692307674
+      ]
+    },
+    "ring_finger_proximal_R": {
+      "parent": "hand_R",
+      "pivotM": [
+        -0.24747927074542886,
+        0.7978054140646994,
+        0.059617848101266024
+      ]
+    },
+    "ring_finger_middle_R": {
+      "parent": "ring_finger_proximal_R",
+      "pivotM": [
+        -0.24882135511982578,
+        0.7622828793028313,
+        0.08037385729847489
+      ]
+    },
+    "ring_finger_distal_R": {
+      "parent": "ring_finger_middle_R",
+      "pivotM": [
+        -0.250264274900398,
+        0.7418634577689239,
+        0.0997308565737051
+      ]
+    },
+    "little_finger_proximal_R": {
+      "parent": "hand_R",
+      "pivotM": [
+        -0.2300282256214149,
+        0.8051221896749516,
+        0.06250994263862322
+      ]
+    },
+    "little_finger_middle_R": {
+      "parent": "little_finger_proximal_R",
+      "pivotM": [
+        -0.22586267665615128,
+        0.7749321287066262,
+        0.07697164195583577
+      ]
+    },
+    "little_finger_distal_R": {
+      "parent": "little_finger_middle_R",
+      "pivotM": [
+        -0.22301983884297522,
+        0.7585743008264472,
+        0.09069988016528925
+      ]
+    },
+    "big_toe_proximal_R": {
+      "parent": "foot_R",
+      "pivotM": [
+        -0.09644770988783896,
+        0.012628510832349562,
+        0.10876457880755476
+      ]
+    },
+    "big_toe_distal_R": {
+      "parent": "big_toe_proximal_R",
+      "pivotM": [
+        -0.11199204120541197,
+        0.006742089421894334,
+        0.1338807004920048
+      ]
+    },
+    "second_toe_proximal_R": {
+      "parent": "foot_R",
+      "pivotM": [
+        -0.11643479235197361,
+        0.012419418667763232,
+        0.10592035649671025
+      ]
+    },
+    "second_toe_middle_R": {
+      "parent": "second_toe_proximal_R",
+      "pivotM": [
+        -0.1288521907894734,
+        0.006104841337719151,
+        0.12952353618421075
+      ]
+    },
+    "second_toe_distal_R": {
+      "parent": "second_toe_middle_R",
+      "pivotM": [
+        -0.13497896546546553,
+        0.005575114114114072,
+        0.14322687237237217
+      ]
+    },
+    "third_toe_proximal_R": {
+      "parent": "foot_R",
+      "pivotM": [
+        -0.1299455727117192,
+        0.009011070872540472,
+        0.09763704918733916
+      ]
+    },
+    "third_toe_middle_R": {
+      "parent": "third_toe_proximal_R",
+      "pivotM": [
+        -0.14275990926276005,
+        0.006171300756143509,
+        0.1210993809073729
+      ]
+    },
+    "third_toe_distal_R": {
+      "parent": "third_toe_middle_R",
+      "pivotM": [
+        -0.14923050161290333,
+        0.004490879354838796,
+        0.1340262870967744
+      ]
+    },
+    "fourth_toe_proximal_R": {
+      "parent": "foot_R",
+      "pivotM": [
+        -0.13768387958374634,
+        0.010199035976213978,
+        0.08817492021803747
+      ]
+    },
+    "fourth_toe_middle_R": {
+      "parent": "fourth_toe_proximal_R",
+      "pivotM": [
+        -0.15276446779964215,
+        0.0041404990161001505,
+        0.10661270214669043
+      ]
+    },
+    "fourth_toe_distal_R": {
+      "parent": "fourth_toe_middle_R",
+      "pivotM": [
+        -0.15821236277602516,
+        0.0049732539432176285,
+        0.11718245425867509
+      ]
+    },
+    "little_toe_proximal_R": {
+      "parent": "foot_R",
+      "pivotM": [
+        -0.14719114980732179,
+        0.006477830250481645,
+        0.07265246628131007
+      ]
+    },
+    "little_toe_middle_R": {
+      "parent": "little_toe_proximal_R",
+      "pivotM": [
+        -0.1603540637860084,
+        0.0030380816872428084,
+        0.09274637037037053
+      ]
+    },
+    "little_toe_distal_R": {
+      "parent": "little_toe_middle_R",
+      "pivotM": [
+        -0.16417237500000034,
+        0.003004576822916718,
+        0.09747946093749983
+      ]
+    }
+  },
+  "parts": [
+    {
+      "id": "FJ1254",
+      "name": "Left lower first secondary molar tooth",
+      "fma": "FMA55704",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 885,
+      "triangles": 1762,
+      "boundsMM": [
+        [
+          16.4209,
+          -154.078,
+          1439.11
+        ],
+        [
+          28.7551,
+          -138.972,
+          1458.81
+        ]
+      ],
+      "sha256": "6b6bba3d6ffd62f86388592bfabf5931f254b8cdbc89240abe51b3ddd37040fc"
+    },
+    {
+      "id": "FJ1255",
+      "name": "Left lower first secondary premolar tooth",
+      "fma": "FMA55693",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 592,
+      "triangles": 1176,
+      "boundsMM": [
+        [
+          12.5873,
+          -167.5,
+          1432.08
+        ],
+        [
+          20.4983,
+          -153.377,
+          1454.57
+        ]
+      ],
+      "sha256": "61906849a3ad1e65af108e24874bc55b5cf0a229a4c9025b6793e419bc87eb83"
+    },
+    {
+      "id": "FJ1256",
+      "name": "Left lower second secondary molar tooth",
+      "fma": "FMA55703",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 823,
+      "triangles": 1616,
+      "boundsMM": [
+        [
+          20.0593,
+          -142.841,
+          1444.47
+        ],
+        [
+          32.1582,
+          -126.34,
+          1463.17
+        ]
+      ],
+      "sha256": "17af0025998f8591896c004f0cfeb83afc92bf3acccbbaaac33e836b99e5ebc4"
+    },
+    {
+      "id": "FJ1257",
+      "name": "Left lower second secondary premolar tooth",
+      "fma": "FMA55692",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 566,
+      "triangles": 1122,
+      "boundsMM": [
+        [
+          15.5793,
+          -160.656,
+          1432.46
+        ],
+        [
+          23.6975,
+          -147.358,
+          1455.84
+        ]
+      ],
+      "sha256": "fbf5dd0ea281e5e2465197a46cdd2175cb330e9ec570be8d65d86d3ef6856672"
+    },
+    {
+      "id": "FJ1258",
+      "name": "Left lower central secondary incisor tooth",
+      "fma": "FMA57143",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 461,
+      "triangles": 918,
+      "boundsMM": [
+        [
+          -0.491445,
+          -178.49,
+          1428.08
+        ],
+        [
+          5.39112,
+          -160.269,
+          1453.55
+        ]
+      ],
+      "sha256": "bfe5e2bef9ad7c82cd15a0e993ddf76fea5b880cdd05019a14507a2921209329"
+    },
+    {
+      "id": "FJ1259",
+      "name": "Left lower lateral secondary incisor tooth",
+      "fma": "FMA57141",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 483,
+      "triangles": 960,
+      "boundsMM": [
+        [
+          3.5276,
+          -177.803,
+          1428.38
+        ],
+        [
+          11.3867,
+          -160.976,
+          1453.52
+        ]
+      ],
+      "sha256": "386caaaacdfefbaba05d1cdc5a7f59fb20b5703d393346949e1954d9ca7025e1"
+    },
+    {
+      "id": "FJ1260",
+      "name": "Left lower secondary canine tooth",
+      "fma": "FMA55687",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 592,
+      "triangles": 1180,
+      "boundsMM": [
+        [
+          7.68944,
+          -173.856,
+          1427.15
+        ],
+        [
+          16.3045,
+          -158.26,
+          1453.98
+        ]
+      ],
+      "sha256": "f4bf2c94a66e52eba0586eb19e2cc5aed7ef4ad883c81255427b543603da46ca"
+    },
+    {
+      "id": "FJ1261",
+      "name": "Left upper first secondary molar tooth",
+      "fma": "FMA55699",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 1084,
+      "triangles": 2156,
+      "boundsMM": [
+        [
+          18.3116,
+          -154.185,
+          1457.87
+        ],
+        [
+          29.8863,
+          -142.646,
+          1482.44
+        ]
+      ],
+      "sha256": "62a023fa29e7740b5eb6157ea84b3a998b310734174f483971a7b2bc0cc7d10c"
+    },
+    {
+      "id": "FJ1262",
+      "name": "Left upper first secondary premolar tooth",
+      "fma": "FMA55690",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 818,
+      "triangles": 1610,
+      "boundsMM": [
+        [
+          15.1614,
+          -167.514,
+          1454.72
+        ],
+        [
+          24.6329,
+          -159.49,
+          1483.17
+        ]
+      ],
+      "sha256": "9c78837171d3973511b3e806744aefbc88e8c238c9fe0b5cd5f1b7c5341329d8"
+    },
+    {
+      "id": "FJ1263",
+      "name": "Left upper second secondary molar tooth",
+      "fma": "FMA55700",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 949,
+      "triangles": 1848,
+      "boundsMM": [
+        [
+          17.6709,
+          -144.67,
+          1461.47
+        ],
+        [
+          29.5245,
+          -134.811,
+          1484.13
+        ]
+      ],
+      "sha256": "371ff1cc5f6ced4b100448ecd83771e3dba1f639f0ad116b527b8d68cd5f5312"
+    },
+    {
+      "id": "FJ1264",
+      "name": "Left upper second secondary premolar tooth",
+      "fma": "FMA55691",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 748,
+      "triangles": 1466,
+      "boundsMM": [
+        [
+          18.3284,
+          -161.168,
+          1455.85
+        ],
+        [
+          27.6263,
+          -153.592,
+          1481.79
+        ]
+      ],
+      "sha256": "40c17ed79ccb8f2a69e7341a75880c42cad413b59828336a288e3d86c35c5dd6"
+    },
+    {
+      "id": "FJ1265",
+      "name": "Left upper central secondary incisor tooth",
+      "fma": "FMA55682",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 646,
+      "triangles": 1288,
+      "boundsMM": [
+        [
+          -0.484291,
+          -183.349,
+          1452.36
+        ],
+        [
+          8.36691,
+          -170.47,
+          1478.79
+        ]
+      ],
+      "sha256": "150211725bd22e20f161b79aeba9fe590b4b6978adfff23eb4f749f38e807962"
+    },
+    {
+      "id": "FJ1266",
+      "name": "Left upper lateral secondary incisor tooth",
+      "fma": "FMA55683",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 691,
+      "triangles": 1378,
+      "boundsMM": [
+        [
+          5.98812,
+          -180.611,
+          1451.67
+        ],
+        [
+          15.5987,
+          -168.937,
+          1480.6
+        ]
+      ],
+      "sha256": "1040c1ea441d2316da98f4a244e30b9a37505b073e820f776fda463d88f42038"
+    },
+    {
+      "id": "FJ1267",
+      "name": "Left upper secondary canine tooth",
+      "fma": "FMA55799",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 698,
+      "triangles": 1392,
+      "boundsMM": [
+        [
+          12.2039,
+          -175.93,
+          1453.14
+        ],
+        [
+          21.4504,
+          -166.625,
+          1484.52
+        ]
+      ],
+      "sha256": "3c4f6bb95411a494f472c5938682bb36791d935107bd534437ee3b84c17744e5"
+    },
+    {
+      "id": "FJ1268",
+      "name": "Right lower first secondary molar tooth",
+      "fma": "FMA55705",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 889,
+      "triangles": 1762,
+      "boundsMM": [
+        [
+          -30.0544,
+          -154.076,
+          1439.11
+        ],
+        [
+          -17.7383,
+          -138.965,
+          1458.83
+        ]
+      ],
+      "sha256": "57a0c1b2c687bf4e614d584941d5607ff3eea845391296b7b398ee95d7709694"
+    },
+    {
+      "id": "FJ1269",
+      "name": "Right lower first secondary premolar tooth",
+      "fma": "FMA55694",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 592,
+      "triangles": 1180,
+      "boundsMM": [
+        [
+          -21.7807,
+          -167.523,
+          1432.07
+        ],
+        [
+          -13.8348,
+          -153.376,
+          1454.59
+        ]
+      ],
+      "sha256": "965e4db9ea49c29f68b92577dfbb0a793e6bbfae61c00585bc778f6a8e2c9802"
+    },
+    {
+      "id": "FJ1270",
+      "name": "Right lower second secondary molar tooth",
+      "fma": "FMA55706",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 818,
+      "triangles": 1620,
+      "boundsMM": [
+        [
+          -33.4475,
+          -142.863,
+          1444.49
+        ],
+        [
+          -21.3755,
+          -126.341,
+          1463.17
+        ]
+      ],
+      "sha256": "a509554f19ae838a37fe82e0283ca96509fafb290797f77ed76f9abec27ce8a9"
+    },
+    {
+      "id": "FJ1271",
+      "name": "Right lower second secondary premolar tooth",
+      "fma": "FMA55695",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 567,
+      "triangles": 1124,
+      "boundsMM": [
+        [
+          -25.0053,
+          -160.651,
+          1432.46
+        ],
+        [
+          -16.8912,
+          -147.326,
+          1455.82
+        ]
+      ],
+      "sha256": "28ebfe7b3f56e2e61e201e303df2df27de62980dba500fb1ea04be03a03bc673"
+    },
+    {
+      "id": "FJ1272",
+      "name": "Right lower central secondary incisor tooth",
+      "fma": "FMA57142",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 463,
+      "triangles": 920,
+      "boundsMM": [
+        [
+          -6.702,
+          -178.497,
+          1428.1
+        ],
+        [
+          -0.827842,
+          -160.261,
+          1453.56
+        ]
+      ],
+      "sha256": "7f2d300ffa2e066bcf49e769e598703c6673984c33a55bf5ebebd75089f64f1b"
+    },
+    {
+      "id": "FJ1273",
+      "name": "Right lower lateral secondary incisor tooth",
+      "fma": "FMA57140",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 486,
+      "triangles": 958,
+      "boundsMM": [
+        [
+          -12.6934,
+          -177.832,
+          1428.38
+        ],
+        [
+          -4.84447,
+          -160.97,
+          1453.52
+        ]
+      ],
+      "sha256": "d44fc54c89caf1049b61e6c0e1661327f6e0b3fc5c1baea04439ba5618a837d7"
+    },
+    {
+      "id": "FJ1274",
+      "name": "Right lower secondary canine tooth",
+      "fma": "FMA55686",
+      "kind": "tooth",
+      "joint": "jaw",
+      "vertices": 591,
+      "triangles": 1178,
+      "boundsMM": [
+        [
+          -17.6204,
+          -173.857,
+          1427.15
+        ],
+        [
+          -8.99553,
+          -158.257,
+          1453.98
+        ]
+      ],
+      "sha256": "483c693dcb695e2ea01ec905264aeb4b6a0f182c3fd35db5a15c79211cc450a1"
+    },
+    {
+      "id": "FJ1275",
+      "name": "Right upper second secondary molar tooth",
+      "fma": "FMA55697",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 961,
+      "triangles": 1850,
+      "boundsMM": [
+        [
+          -30.8611,
+          -144.638,
+          1461.47
+        ],
+        [
+          -18.951,
+          -134.837,
+          1484.14
+        ]
+      ],
+      "sha256": "a2f4def141fddfb40d05bbac3284c7a2bcef7357bd26596386b4e9f0a001c215"
+    },
+    {
+      "id": "FJ1276",
+      "name": "Right upper first secondary molar tooth",
+      "fma": "FMA55698",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 1099,
+      "triangles": 2156,
+      "boundsMM": [
+        [
+          -31.1896,
+          -154.164,
+          1457.87
+        ],
+        [
+          -19.6288,
+          -142.665,
+          1482.42
+        ]
+      ],
+      "sha256": "d30b1a6d57c64b6d66bfbaee85071a4b76bf3ef80d38f91bbebdf95e960bbf8d"
+    },
+    {
+      "id": "FJ1277",
+      "name": "Right upper first secondary premolar tooth",
+      "fma": "FMA55689",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 816,
+      "triangles": 1610,
+      "boundsMM": [
+        [
+          -25.9511,
+          -167.534,
+          1454.74
+        ],
+        [
+          -16.4381,
+          -159.497,
+          1483.18
+        ]
+      ],
+      "sha256": "fe6aa07dcd622bebf9c2a2ee041685adf790626fdba047cf7d5ba6816433135f"
+    },
+    {
+      "id": "FJ1278",
+      "name": "Right upper second secondary premolar tooth",
+      "fma": "FMA55688",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 748,
+      "triangles": 1466,
+      "boundsMM": [
+        [
+          -28.9407,
+          -161.163,
+          1455.84
+        ],
+        [
+          -19.6475,
+          -153.585,
+          1481.79
+        ]
+      ],
+      "sha256": "338da9cdb9a1472bd6c648376461319d2436c7fa415464414f7b5a8ff184bfbf"
+    },
+    {
+      "id": "FJ1279",
+      "name": "Right upper central secondary incisor tooth",
+      "fma": "FMA55681",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 647,
+      "triangles": 1288,
+      "boundsMM": [
+        [
+          -9.67948,
+          -183.332,
+          1452.37
+        ],
+        [
+          -0.808877,
+          -170.461,
+          1478.76
+        ]
+      ],
+      "sha256": "f3af0f99e3bd6ae73e8e8cc3bc99a7e1ef13d39ab5b7b51a36ab8145d91c3017"
+    },
+    {
+      "id": "FJ1280",
+      "name": "Right upper lateral secondary incisor tooth",
+      "fma": "FMA55680",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 686,
+      "triangles": 1368,
+      "boundsMM": [
+        [
+          -16.8755,
+          -180.25,
+          1451.67
+        ],
+        [
+          -7.301,
+          -168.934,
+          1480.59
+        ]
+      ],
+      "sha256": "2e6b185fcf5ef54d44bf95b6b2fbf7b555079c445526a0a15ad7d336d568f235"
+    },
+    {
+      "id": "FJ1281",
+      "name": "Right upper secondary canine tooth",
+      "fma": "FMA55798",
+      "kind": "tooth",
+      "joint": "head",
+      "vertices": 698,
+      "triangles": 1392,
+      "boundsMM": [
+        [
+          -22.7535,
+          -175.932,
+          1453.13
+        ],
+        [
+          -13.4958,
+          -166.613,
+          1484.51
+        ]
+      ],
+      "sha256": "1a57bb8e71b3a612ef031c05004dcf3d2717004c3259f67961bf968dfc50fe44"
+    },
+    {
+      "id": "FJ3152",
+      "name": "Right hip bone",
+      "fma": "FMA16586",
+      "kind": "bone",
+      "joint": "pelvis",
+      "vertices": 1282,
+      "triangles": 2374,
+      "boundsMM": [
+        [
+          -144.872,
+          -139.019,
+          752.153
+        ],
+        [
+          -2.7903,
+          -1.11878,
+          957.869
+        ]
+      ],
+      "sha256": "00d8a475c88eb095eae690abaf09afada3b40c2350e20596b7b9ed438df12fcb"
+    },
+    {
+      "id": "FJ3153",
+      "name": "Xiphoid process",
+      "fma": "FMA7488",
+      "kind": "bone",
+      "joint": "T5",
+      "vertices": 495,
+      "triangles": 922,
+      "boundsMM": [
+        [
+          -10.3378,
+          -213.353,
+          1164.02
+        ],
+        [
+          10.6039,
+          -198.509,
+          1184.5
+        ]
+      ],
+      "sha256": "a14b503062f37e2d255ba6acc0d2d03cb591183c87424d08fc735c2588a1322c"
+    },
+    {
+      "id": "FJ3154",
+      "name": "Tenth thoracic vertebra",
+      "fma": "FMA10037",
+      "kind": "bone",
+      "joint": "T10",
+      "vertices": 1584,
+      "triangles": 2790,
+      "boundsMM": [
+        [
+          -33.6568,
+          -84.0578,
+          1099.77
+        ],
+        [
+          32.2452,
+          -7.8225,
+          1157.13
+        ]
+      ],
+      "sha256": "e54e7d7667d4ca3b06c895681f3b0b3a3dfc3a822c84cef32bb593d39a734a0b"
+    },
+    {
+      "id": "FJ3155",
+      "name": "Eleventh thoracic vertebra",
+      "fma": "FMA10059",
+      "kind": "bone",
+      "joint": "T11",
+      "vertices": 1593,
+      "triangles": 2674,
+      "boundsMM": [
+        [
+          -26.761,
+          -92.5324,
+          1075.72
+        ],
+        [
+          25.5593,
+          -13.0089,
+          1129.27
+        ]
+      ],
+      "sha256": "8f0bde79d7d9b7a3951e139f3065a99f64e0d708a5906dd52ce64a5c3ac94889"
+    },
+    {
+      "id": "FJ3156",
+      "name": "Twelfth thoracic vertebra",
+      "fma": "FMA10081",
+      "kind": "bone",
+      "joint": "T12",
+      "vertices": 1593,
+      "triangles": 2772,
+      "boundsMM": [
+        [
+          -22.3864,
+          -101.385,
+          1049.96
+        ],
+        [
+          21.0548,
+          -22.5609,
+          1101.59
+        ]
+      ],
+      "sha256": "9cebb1cbab90e4c9a89613bb5e2a3f8a494cb1fed463582393ef788ecedc17d1"
+    },
+    {
+      "id": "FJ3157",
+      "name": "First lumbar vertebra",
+      "fma": "FMA13072",
+      "kind": "bone",
+      "joint": "L1",
+      "vertices": 1682,
+      "triangles": 2972,
+      "boundsMM": [
+        [
+          -35.7798,
+          -109.48,
+          1015.2
+        ],
+        [
+          34.4614,
+          -29.2224,
+          1071.98
+        ]
+      ],
+      "sha256": "050c6b5e0430ec913a9688319b7f2db26c96d54a4b05117e3a2d4600a3e0bb93"
+    },
+    {
+      "id": "FJ3158",
+      "name": "First thoracic vertebra",
+      "fma": "FMA9165",
+      "kind": "bone",
+      "joint": "T1",
+      "vertices": 1078,
+      "triangles": 1700,
+      "boundsMM": [
+        [
+          -37.383,
+          -86.8719,
+          1347.22
+        ],
+        [
+          35.9162,
+          -17.0867,
+          1376.9
+        ]
+      ],
+      "sha256": "f34077d619b91edf22712aa7b5471484ac320d7743568a1ce51ee7cd5c47e4b5"
+    },
+    {
+      "id": "FJ3159",
+      "name": "Second lumbar vertebra",
+      "fma": "FMA13073",
+      "kind": "bone",
+      "joint": "L2",
+      "vertices": 1875,
+      "triangles": 3214,
+      "boundsMM": [
+        [
+          -40.3509,
+          -114.72,
+          992.316
+        ],
+        [
+          39.0608,
+          -34.3488,
+          1039.76
+        ]
+      ],
+      "sha256": "cd43668c49f441caa674d2ae0f0c830389e404bd7fc8731e443e367ed75f5536"
+    },
+    {
+      "id": "FJ3160",
+      "name": "Second thoracic vertebra",
+      "fma": "FMA9187",
+      "kind": "bone",
+      "joint": "T2",
+      "vertices": 1161,
+      "triangles": 1938,
+      "boundsMM": [
+        [
+          -35.9221,
+          -82.6758,
+          1326.59
+        ],
+        [
+          34.5784,
+          -12.1205,
+          1360.36
+        ]
+      ],
+      "sha256": "f073643171dd777056cb7e05d09faa36c17ed15b9478694e97d6d674d74a6d81"
+    },
+    {
+      "id": "FJ3161",
+      "name": "Third cervical vertebra",
+      "fma": "FMA12521",
+      "kind": "bone",
+      "joint": "C3",
+      "vertices": 1323,
+      "triangles": 2030,
+      "boundsMM": [
+        [
+          -29.8428,
+          -87.8132,
+          1417.0
+        ],
+        [
+          28.5393,
+          -38.1331,
+          1445.74
+        ]
+      ],
+      "sha256": "250177b8a8902fe0de1ec30ec1b5c819eb0990eaa56dde16e376532e90b1a996"
+    },
+    {
+      "id": "FJ3162",
+      "name": "Third lumbar vertebra",
+      "fma": "FMA13074",
+      "kind": "bone",
+      "joint": "L3",
+      "vertices": 1849,
+      "triangles": 3272,
+      "boundsMM": [
+        [
+          -40.2029,
+          -115.353,
+          967.693
+        ],
+        [
+          38.841,
+          -29.514,
+          1009.73
+        ]
+      ],
+      "sha256": "b7c4cd93b0b6a17d941df8500cc600182a27f50042adf73c769d8347e1258943"
+    },
+    {
+      "id": "FJ3163",
+      "name": "Third thoracic vertebra",
+      "fma": "FMA9209",
+      "kind": "bone",
+      "joint": "T3",
+      "vertices": 1175,
+      "triangles": 2038,
+      "boundsMM": [
+        [
+          -32.9661,
+          -76.7363,
+          1302.23
+        ],
+        [
+          31.8409,
+          -1.36011,
+          1341.85
+        ]
+      ],
+      "sha256": "07154bd47487450ee094ffeccb8f3d92dba6a7c6601e4826c1e7d58b5c7acd22"
+    },
+    {
+      "id": "FJ3164",
+      "name": "Fourth cervical vertebra",
+      "fma": "FMA12522",
+      "kind": "bone",
+      "joint": "C4",
+      "vertices": 1469,
+      "triangles": 2410,
+      "boundsMM": [
+        [
+          -27.7534,
+          -89.1081,
+          1404.6
+        ],
+        [
+          26.3775,
+          -40.6936,
+          1432.14
+        ]
+      ],
+      "sha256": "757d6d8b998534522b1c4eb4a46afb78985b33ffea25a6fb595dac3af0b25924"
+    },
+    {
+      "id": "FJ3165",
+      "name": "Fourth lumbar vertebra",
+      "fma": "FMA13075",
+      "kind": "bone",
+      "joint": "L4",
+      "vertices": 1968,
+      "triangles": 3512,
+      "boundsMM": [
+        [
+          -42.7661,
+          -110.405,
+          938.664
+        ],
+        [
+          41.4154,
+          -26.1562,
+          983.402
+        ]
+      ],
+      "sha256": "7c1627d83f8af5e25bbe6becfb7bc9086b0eb595e892667f14dec809af3bf0c6"
+    },
+    {
+      "id": "FJ3166",
+      "name": "Fourth thoracic vertebra",
+      "fma": "FMA9248",
+      "kind": "bone",
+      "joint": "T4",
+      "vertices": 1210,
+      "triangles": 2066,
+      "boundsMM": [
+        [
+          -35.4617,
+          -69.6049,
+          1277.74
+        ],
+        [
+          34.282,
+          -0.197896,
+          1321.41
+        ]
+      ],
+      "sha256": "23fcfc3e97b1b18367ee141ef5a2e265044b1018cdd4341029b78d6eb05badee"
+    },
+    {
+      "id": "FJ3167",
+      "name": "Fifth cervical vertebra",
+      "fma": "FMA12523",
+      "kind": "bone",
+      "joint": "C5",
+      "vertices": 1539,
+      "triangles": 2196,
+      "boundsMM": [
+        [
+          -29.6978,
+          -90.7726,
+          1393.77
+        ],
+        [
+          28.3332,
+          -36.0825,
+          1417.99
+        ]
+      ],
+      "sha256": "4da25138de206eccf115870b0d0ed501f6f5b3f0cb5805ae467a93efec4e949b"
+    },
+    {
+      "id": "FJ3168",
+      "name": "Fifth lumbar vertebra",
+      "fma": "FMA13076",
+      "kind": "bone",
+      "joint": "L5",
+      "vertices": 2115,
+      "triangles": 3892,
+      "boundsMM": [
+        [
+          -51.0007,
+          -99.0765,
+          904.595
+        ],
+        [
+          49.5736,
+          -18.245,
+          954.833
+        ]
+      ],
+      "sha256": "b0d7ed14a39b4d43deab03e6d2276cef0d442ea407975f31ac8f999d6acb9f6a"
+    },
+    {
+      "id": "FJ3169",
+      "name": "Fifth thoracic vertebra",
+      "fma": "FMA9922",
+      "kind": "bone",
+      "joint": "T5",
+      "vertices": 1321,
+      "triangles": 2280,
+      "boundsMM": [
+        [
+          -36.1515,
+          -66.009,
+          1239.77
+        ],
+        [
+          34.8897,
+          0.0185499,
+          1297.27
+        ]
+      ],
+      "sha256": "6b2fa54b0dd7c41403f7b64a53264e23f48f41e8dea00a2993cacee5f3e6ec9b"
+    },
+    {
+      "id": "FJ3170",
+      "name": "Sixth cervical vertebra",
+      "fma": "FMA12524",
+      "kind": "bone",
+      "joint": "C6",
+      "vertices": 1498,
+      "triangles": 2374,
+      "boundsMM": [
+        [
+          -31.2652,
+          -91.671,
+          1381.59
+        ],
+        [
+          29.9477,
+          -29.1794,
+          1404.74
+        ]
+      ],
+      "sha256": "325aad855a336d6019d62cc760b24d9eb3459ac7550cab4cd148dbabe3a0e9c6"
+    },
+    {
+      "id": "FJ3171",
+      "name": "Sixth thoracic vertebra",
+      "fma": "FMA9945",
+      "kind": "bone",
+      "joint": "T6",
+      "vertices": 1353,
+      "triangles": 2248,
+      "boundsMM": [
+        [
+          -36.4227,
+          -65.2209,
+          1209.38
+        ],
+        [
+          35.0339,
+          -1.19243,
+          1269.08
+        ]
+      ],
+      "sha256": "4c4fe83547c2c85dc25dcf8ab69e5af9fabbe2c407178f1c055c1a790112419d"
+    },
+    {
+      "id": "FJ3172",
+      "name": "Seventh cervical vertebra",
+      "fma": "FMA12525",
+      "kind": "bone",
+      "joint": "C7",
+      "vertices": 1324,
+      "triangles": 1820,
+      "boundsMM": [
+        [
+          -33.2293,
+          -90.0319,
+          1364.71
+        ],
+        [
+          31.9316,
+          -21.2664,
+          1391.84
+        ]
+      ],
+      "sha256": "ed4c3e573ab589fa648ced47cbed22d9d9380a17f0a114da642f813663c0816d"
+    },
+    {
+      "id": "FJ3173",
+      "name": "Seventh thoracic vertebra",
+      "fma": "FMA9968",
+      "kind": "bone",
+      "joint": "T7",
+      "vertices": 1478,
+      "triangles": 2574,
+      "boundsMM": [
+        [
+          -37.2263,
+          -66.9792,
+          1179.3
+        ],
+        [
+          36.3206,
+          -0.671493,
+          1241.8
+        ]
+      ],
+      "sha256": "231ec79a0e99f172536ab413c163dc072f7c00e86f1ed89e5de1a44c4c57a779"
+    },
+    {
+      "id": "FJ3174",
+      "name": "Eighth thoracic vertebra",
+      "fma": "FMA9991",
+      "kind": "bone",
+      "joint": "T8",
+      "vertices": 1392,
+      "triangles": 2424,
+      "boundsMM": [
+        [
+          -33.6594,
+          -72.0276,
+          1153.75
+        ],
+        [
+          32.1527,
+          -0.931796,
+          1213.05
+        ]
+      ],
+      "sha256": "90c43472657c170eca1a01760b3a40afb7c0577e8e18ead389816243f8dab1cc"
+    },
+    {
+      "id": "FJ3175",
+      "name": "Ninth thoracic vertebra",
+      "fma": "FMA10014",
+      "kind": "bone",
+      "joint": "T9",
+      "vertices": 1443,
+      "triangles": 2586,
+      "boundsMM": [
+        [
+          -34.3948,
+          -77.6529,
+          1126.63
+        ],
+        [
+          32.998,
+          -6.15606,
+          1184.84
+        ]
+      ],
+      "sha256": "ecdb3e45ee8a4d435d2e56b4489e776ff9ab02ecfcea36b97139a190fa6f4b74"
+    },
+    {
+      "id": "FJ3176",
+      "name": "Atlas",
+      "fma": "FMA12519",
+      "kind": "bone",
+      "joint": "C1",
+      "vertices": 1433,
+      "triangles": 2094,
+      "boundsMM": [
+        [
+          -41.3646,
+          -87.6442,
+          1462.21
+        ],
+        [
+          40.2307,
+          -40.5958,
+          1481.43
+        ]
+      ],
+      "sha256": "1e7cc23c8295b92c6fd899fe23698747bf6ed6e3f5d6faf36f042b6200d81b6c"
+    },
+    {
+      "id": "FJ3177",
+      "name": "Axis",
+      "fma": "FMA12520",
+      "kind": "bone",
+      "joint": "C2",
+      "vertices": 1540,
+      "triangles": 2288,
+      "boundsMM": [
+        [
+          -25.9616,
+          -86.5391,
+          1433.17
+        ],
+        [
+          24.5742,
+          -36.6709,
+          1478.35
+        ]
+      ],
+      "sha256": "f7996e53c7b8ab44e38cb239dd3d37681c3ad409248213c4868946339fdeb9cb"
+    },
+    {
+      "id": "FJ3178",
+      "name": "Body of sternum",
+      "fma": "FMA7487",
+      "kind": "bone",
+      "joint": "T5",
+      "vertices": 3691,
+      "triangles": 4646,
+      "boundsMM": [
+        [
+          -23.6149,
+          -213.832,
+          1179.65
+        ],
+        [
+          23.9556,
+          -165.166,
+          1289.64
+        ]
+      ],
+      "sha256": "7ad309b437d13f6702b40cc33e263612c4fa106c61ea7ce7e11a281e09cf1d1e"
+    },
+    {
+      "id": "FJ3179",
+      "name": "Distal phalanx of left second toe",
+      "fma": "FMA32653",
+      "kind": "bone",
+      "joint": "second_toe_distal_L",
+      "vertices": 169,
+      "triangles": 240,
+      "boundsMM": [
+        [
+          132.153,
+          -234.017,
+          -70.2268
+        ],
+        [
+          143.397,
+          -220.864,
+          -63.0226
+        ]
+      ],
+      "sha256": "ee99a117f62caf264c34b8617483f26ea9f9ad5dc2d5be0ff98dbe1b7b184ce6"
+    },
+    {
+      "id": "FJ3180",
+      "name": "Distal phalanx of left third toe",
+      "fma": "FMA32655",
+      "kind": "bone",
+      "joint": "third_toe_distal_L",
+      "vertices": 188,
+      "triangles": 336,
+      "boundsMM": [
+        [
+          145.842,
+          -223.651,
+          -70.2613
+        ],
+        [
+          154.841,
+          -212.314,
+          -64.3681
+        ]
+      ],
+      "sha256": "e26693c87ee7623471d3298a9e2978349c81c760a009656d430b0c0c2a3b9923"
+    },
+    {
+      "id": "FJ3181",
+      "name": "Distal phalanx of left fourth toe",
+      "fma": "FMA32657",
+      "kind": "bone",
+      "joint": "fourth_toe_distal_L",
+      "vertices": 146,
+      "triangles": 226,
+      "boundsMM": [
+        [
+          155.212,
+          -206.553,
+          -70.3093
+        ],
+        [
+          164.075,
+          -195.431,
+          -63.4546
+        ]
+      ],
+      "sha256": "f8583fc244ebba1cd60f679c7cedace902cd7ef7f10e0ac296ec11a4fe9fca8f"
+    },
+    {
+      "id": "FJ3182",
+      "name": "Distal phalanx of left big toe",
+      "fma": "FMA32651",
+      "kind": "bone",
+      "joint": "big_toe_distal_L",
+      "vertices": 256,
+      "triangles": 378,
+      "boundsMM": [
+        [
+          102.504,
+          -235.919,
+          -70.0065
+        ],
+        [
+          125.056,
+          -210.725,
+          -59.0411
+        ]
+      ],
+      "sha256": "078d5a5a504ac381f8346418508b2124142b8524bc509bfe2db88f5bae4a2e15"
+    },
+    {
+      "id": "FJ3183",
+      "name": "Distal phalanx of left index finger",
+      "fma": "FMA23953",
+      "kind": "bone",
+      "joint": "index_finger_distal_L",
+      "vertices": 204,
+      "triangles": 328,
+      "boundsMM": [
+        [
+          301.261,
+          -186.711,
+          661.851
+        ],
+        [
+          311.254,
+          -169.614,
+          675.567
+        ]
+      ],
+      "sha256": "1f3fe98b78876fc3b0331005d926df5b4f24078e30d35e760c5915d884cbf889"
+    },
+    {
+      "id": "FJ3184",
+      "name": "Distal phalanx of left little finger",
+      "fma": "FMA23959",
+      "kind": "bone",
+      "joint": "little_finger_distal_L",
+      "vertices": 154,
+      "triangles": 198,
+      "boundsMM": [
+        [
+          218.894,
+          -182.284,
+          676.628
+        ],
+        [
+          227.155,
+          -168.42,
+          689.309
+        ]
+      ],
+      "sha256": "6e62cd66d68582aee20106697a7672e91dd93bef0c15f42fe29aac04e82fc706"
+    },
+    {
+      "id": "FJ3185",
+      "name": "Distal phalanx of left little toe",
+      "fma": "FMA32659",
+      "kind": "bone",
+      "joint": "little_toe_distal_L",
+      "vertices": 160,
+      "triangles": 220,
+      "boundsMM": [
+        [
+          161.261,
+          -186.545,
+          -70.4799
+        ],
+        [
+          169.358,
+          -176.16,
+          -65.129
+        ]
+      ],
+      "sha256": "18caaff0a65c8c3639d9e354674a3f8e46f2c6cabeb24e1c8052e2aa434baff6"
+    },
+    {
+      "id": "FJ3186",
+      "name": "Distal phalanx of left middle finger",
+      "fma": "FMA23955",
+      "kind": "bone",
+      "joint": "middle_finger_distal_L",
+      "vertices": 173,
+      "triangles": 266,
+      "boundsMM": [
+        [
+          271.361,
+          -195.089,
+          653.367
+        ],
+        [
+          280.854,
+          -178.084,
+          666.371
+        ]
+      ],
+      "sha256": "566c297476cebf1c7e3b7805948366bfb085a1cc7c41f5e727aaa6212e1cd499"
+    },
+    {
+      "id": "FJ3187",
+      "name": "Distal phalanx of left ring finger",
+      "fma": "FMA23957",
+      "kind": "bone",
+      "joint": "ring_finger_distal_L",
+      "vertices": 140,
+      "triangles": 196,
+      "boundsMM": [
+        [
+          245.3,
+          -194.36,
+          664.812
+        ],
+        [
+          253.646,
+          -178.756,
+          673.899
+        ]
+      ],
+      "sha256": "1e5700c0e02e7316cabd5bd890a0f635e48516ce7a953965034921685d791f91"
+    },
+    {
+      "id": "FJ3188",
+      "name": "Distal phalanx of left thumb",
+      "fma": "FMA23951",
+      "kind": "bone",
+      "joint": "thumb_distal_L",
+      "vertices": 189,
+      "triangles": 270,
+      "boundsMM": [
+        [
+          310.838,
+          -173.273,
+          719.243
+        ],
+        [
+          323.935,
+          -157.241,
+          742.231
+        ]
+      ],
+      "sha256": "3fb52944869244bd6913f43646abd838a31c099a3d18f633186b9d056d01df66"
+    },
+    {
+      "id": "FJ3189",
+      "name": "Distal phalanx of right second toe",
+      "fma": "FMA32652",
+      "kind": "bone",
+      "joint": "second_toe_distal_R",
+      "vertices": 170,
+      "triangles": 200,
+      "boundsMM": [
+        [
+          -143.346,
+          -234.096,
+          -70.2885
+        ],
+        [
+          -132.348,
+          -221.012,
+          -63.0534
+        ]
+      ],
+      "sha256": "09a498f2776cbac83d83139fbe0a7bb3b09eeadaf4a4812087f43cc75d5afcc3"
+    },
+    {
+      "id": "FJ3190",
+      "name": "Distal phalanx of right third toe",
+      "fma": "FMA32654",
+      "kind": "bone",
+      "joint": "third_toe_distal_R",
+      "vertices": 162,
+      "triangles": 260,
+      "boundsMM": [
+        [
+          -154.825,
+          -223.666,
+          -70.1976
+        ],
+        [
+          -145.891,
+          -212.259,
+          -64.3866
+        ]
+      ],
+      "sha256": "329f869e0b660ca42df523b586e71a22d9e1035e5bd608ec25a2f181c5c80612"
+    },
+    {
+      "id": "FJ3191",
+      "name": "Distal phalanx of right fourth toe",
+      "fma": "FMA32656",
+      "kind": "bone",
+      "joint": "fourth_toe_distal_R",
+      "vertices": 144,
+      "triangles": 244,
+      "boundsMM": [
+        [
+          -164.127,
+          -206.535,
+          -70.3923
+        ],
+        [
+          -155.335,
+          -195.368,
+          -63.396
+        ]
+      ],
+      "sha256": "1ccfd43854c779078cf1f498aca4b3272a5c031b63cc7df85573e551a1a09bb0"
+    },
+    {
+      "id": "FJ3192",
+      "name": "Distal phalanx of right big toe",
+      "fma": "FMA32650",
+      "kind": "bone",
+      "joint": "big_toe_distal_R",
+      "vertices": 289,
+      "triangles": 440,
+      "boundsMM": [
+        [
+          -125.119,
+          -236.044,
+          -69.8979
+        ],
+        [
+          -102.398,
+          -210.782,
+          -59.0054
+        ]
+      ],
+      "sha256": "f50e48844b2c47fd5826d294c727a9b6e2abdd05eb32e96e877c17e289c09241"
+    },
+    {
+      "id": "FJ3193",
+      "name": "Distal phalanx of right index finger",
+      "fma": "FMA24460",
+      "kind": "bone",
+      "joint": "index_finger_distal_R",
+      "vertices": 188,
+      "triangles": 210,
+      "boundsMM": [
+        [
+          -311.368,
+          -186.73,
+          661.846
+        ],
+        [
+          -301.425,
+          -169.647,
+          675.689
+        ]
+      ],
+      "sha256": "62de82c07b0a015b34d0cfd3bd08458feb8cd4d96df80abd047088e07758f151"
+    },
+    {
+      "id": "FJ3194",
+      "name": "Distal phalanx of right little finger",
+      "fma": "FMA24463",
+      "kind": "bone",
+      "joint": "little_finger_distal_R",
+      "vertices": 140,
+      "triangles": 188,
+      "boundsMM": [
+        [
+          -227.203,
+          -181.873,
+          676.749
+        ],
+        [
+          -218.895,
+          -168.171,
+          689.277
+        ]
+      ],
+      "sha256": "79900fdead8e0110f152612320dcde582b4b34f18251ba3586ac0c7a29c1c84c"
+    },
+    {
+      "id": "FJ3195",
+      "name": "Distal phalanx of right little toe",
+      "fma": "FMA32658",
+      "kind": "bone",
+      "joint": "little_toe_distal_R",
+      "vertices": 178,
+      "triangles": 210,
+      "boundsMM": [
+        [
+          -169.327,
+          -186.579,
+          -70.3538
+        ],
+        [
+          -161.169,
+          -176.2,
+          -65.1419
+        ]
+      ],
+      "sha256": "82603177beb84d70ad0862e44826265829de324e3f6214911dddca3f9ac12978"
+    },
+    {
+      "id": "FJ3196",
+      "name": "Distal phalanx of right middle finger",
+      "fma": "FMA24461",
+      "kind": "bone",
+      "joint": "middle_finger_distal_R",
+      "vertices": 143,
+      "triangles": 174,
+      "boundsMM": [
+        [
+          -280.912,
+          -195.428,
+          653.067
+        ],
+        [
+          -271.365,
+          -178.205,
+          666.531
+        ]
+      ],
+      "sha256": "163ccc6127cecc4a550920839702dbdb981b8ba15905c44900b325eba125e30d"
+    },
+    {
+      "id": "FJ3197",
+      "name": "Distal phalanx of right ring finger",
+      "fma": "FMA24462",
+      "kind": "bone",
+      "joint": "ring_finger_distal_R",
+      "vertices": 114,
+      "triangles": 112,
+      "boundsMM": [
+        [
+          -253.614,
+          -194.38,
+          664.869
+        ],
+        [
+          -245.281,
+          -178.717,
+          674.008
+        ]
+      ],
+      "sha256": "1614b9bda5da8464453b2a4736e650740ee4bd5ac89d588f440d6f977b354ab7"
+    },
+    {
+      "id": "FJ3198",
+      "name": "Distal phalanx of right thumb",
+      "fma": "FMA24459",
+      "kind": "bone",
+      "joint": "thumb_distal_R",
+      "vertices": 187,
+      "triangles": 240,
+      "boundsMM": [
+        [
+          -323.914,
+          -173.358,
+          719.139
+        ],
+        [
+          -310.263,
+          -157.135,
+          742.166
+        ]
+      ],
+      "sha256": "ebbb2cf2df40d9990140ccd6775e1741b5aee39944d3005ceb2527b3dfa2efda"
+    },
+    {
+      "id": "FJ3199",
+      "name": "Ethmoid",
+      "fma": "FMA52740",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 12484,
+      "triangles": 22276,
+      "boundsMM": [
+        [
+          -21.5099,
+          -167.2,
+          1497.28
+        ],
+        [
+          20.2014,
+          -119.816,
+          1532.34
+        ]
+      ],
+      "sha256": "695b3068a1baa854723d94aa8351469d0b47f3fff076aec8bfb67234a3f74913"
+    },
+    {
+      "id": "FJ3200",
+      "name": "Frontal bone",
+      "fma": "FMA52734",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 8472,
+      "triangles": 14510,
+      "boundsMM": [
+        [
+          -63.3025,
+          -177.385,
+          1520.89
+        ],
+        [
+          61.9921,
+          -106.639,
+          1629.94
+        ]
+      ],
+      "sha256": "c1b6006a7512f12a5ced0a16bfd51d937599d48855aedb31b8329c22c6c4cbbf"
+    },
+    {
+      "id": "FJ3201",
+      "name": "Hyoid bone",
+      "fma": "FMA52749",
+      "kind": "bone",
+      "joint": "C3",
+      "vertices": 687,
+      "triangles": 1196,
+      "boundsMM": [
+        [
+          -19.5242,
+          -129.0,
+          1422.37
+        ],
+        [
+          18.2825,
+          -94.4187,
+          1440.86
+        ]
+      ],
+      "sha256": "c7ca539db01e4d17276037663f07981153e450175583d584ff078a4fdc1af34d"
+    },
+    {
+      "id": "FJ3202",
+      "name": "Intervertebral disk of axis",
+      "fma": "FMA25058",
+      "kind": "disc",
+      "joint": "C2",
+      "vertices": 1941,
+      "triangles": 3712,
+      "boundsMM": [
+        [
+          -13.4404,
+          -87.2534,
+          1441.45
+        ],
+        [
+          11.684,
+          -69.2213,
+          1450.94
+        ]
+      ],
+      "sha256": "b47b56620417adec189786df039d18afff6ac73bfc2683f90ed300b55b0bfa41"
+    },
+    {
+      "id": "FJ3203",
+      "name": "Intervertebral disk of fourth thoracic vertebra",
+      "fma": "FMA13501",
+      "kind": "disc",
+      "joint": "T4",
+      "vertices": 1164,
+      "triangles": 1560,
+      "boundsMM": [
+        [
+          -15.4939,
+          -66.7359,
+          1278.03
+        ],
+        [
+          14.2347,
+          -37.6833,
+          1291.33
+        ]
+      ],
+      "sha256": "1841fb954495da77ef575e3991504b1364f6dee0a76e4c5c937bd5281fe9f5c9"
+    },
+    {
+      "id": "FJ3204",
+      "name": "Intervertebral disk of fifth thoracic vertebra",
+      "fma": "FMA13502",
+      "kind": "disc",
+      "joint": "T5",
+      "vertices": 1470,
+      "triangles": 1836,
+      "boundsMM": [
+        [
+          -15.9234,
+          -65.3025,
+          1254.5
+        ],
+        [
+          14.6322,
+          -33.5565,
+          1265.0
+        ]
+      ],
+      "sha256": "be0e7bdc19c531b33dc9e52a59bac7530daaa64a95f284e3676036328ad615d9"
+    },
+    {
+      "id": "FJ3205",
+      "name": "Intervertebral disk of sixth thoracic vertebra",
+      "fma": "FMA13503",
+      "kind": "disc",
+      "joint": "T6",
+      "vertices": 2106,
+      "triangles": 2564,
+      "boundsMM": [
+        [
+          -17.6541,
+          -66.1989,
+          1227.09
+        ],
+        [
+          16.3522,
+          -30.6065,
+          1239.14
+        ]
+      ],
+      "sha256": "5af0a5de7e7c77584ce9ae354d25321b6e51081b337cd9d5a083a8502ea77ee2"
+    },
+    {
+      "id": "FJ3206",
+      "name": "Intervertebral disk of seventh thoracic vertebra",
+      "fma": "FMA13504",
+      "kind": "disc",
+      "joint": "T7",
+      "vertices": 2105,
+      "triangles": 2630,
+      "boundsMM": [
+        [
+          -17.619,
+          -69.4926,
+          1200.95
+        ],
+        [
+          16.2887,
+          -32.8435,
+          1213.18
+        ]
+      ],
+      "sha256": "31c602ed93999c8d7271c443ada39064826f55d326153a9aa771bf7108b01f86"
+    },
+    {
+      "id": "FJ3207",
+      "name": "Intervertebral disk of eighth thoracic vertebra",
+      "fma": "FMA13505",
+      "kind": "disc",
+      "joint": "T8",
+      "vertices": 2919,
+      "triangles": 2894,
+      "boundsMM": [
+        [
+          -18.4752,
+          -74.1825,
+          1174.72
+        ],
+        [
+          17.1607,
+          -38.3823,
+          1189.37
+        ]
+      ],
+      "sha256": "b11cf69170b7aca900b76efb03fb0f4d73bbc92f1545e764b927465a6062ae2e"
+    },
+    {
+      "id": "FJ3208",
+      "name": "Intervertebral disk of ninth thoracic vertebra",
+      "fma": "FMA13506",
+      "kind": "disc",
+      "joint": "T9",
+      "vertices": 2876,
+      "triangles": 2940,
+      "boundsMM": [
+        [
+          -19.5791,
+          -79.6317,
+          1147.11
+        ],
+        [
+          18.2622,
+          -43.5852,
+          1162.54
+        ]
+      ],
+      "sha256": "ab3c36a9ef413b3bdd92918375047deb9102d1173160ed147d5073f5606af4ec"
+    },
+    {
+      "id": "FJ3209",
+      "name": "Intervertebral disk of tenth thoracic vertebra",
+      "fma": "FMA13507",
+      "kind": "disc",
+      "joint": "T10",
+      "vertices": 2963,
+      "triangles": 3102,
+      "boundsMM": [
+        [
+          -19.9665,
+          -87.7942,
+          1119.91
+        ],
+        [
+          18.6696,
+          -49.6815,
+          1135.31
+        ]
+      ],
+      "sha256": "c7ef703a1e45e6261f240bdcf0eef9b588a1ef1107ade0c9b1e32be07f4bab9e"
+    },
+    {
+      "id": "FJ3210",
+      "name": "Intervertebral disk of eleventh thoracic vertebra",
+      "fma": "FMA13508",
+      "kind": "disc",
+      "joint": "T11",
+      "vertices": 3353,
+      "triangles": 3336,
+      "boundsMM": [
+        [
+          -20.7728,
+          -97.0122,
+          1091.61
+        ],
+        [
+          19.4286,
+          -56.9869,
+          1108.24
+        ]
+      ],
+      "sha256": "83927cbd1acd22d66c7f3376659ed3a92e812c7be6036572843e3e60fdb53c63"
+    },
+    {
+      "id": "FJ3211",
+      "name": "Intervertebral disk",
+      "fma": "FMA10446",
+      "kind": "disc",
+      "joint": "T12",
+      "vertices": 4131,
+      "triangles": 3476,
+      "boundsMM": [
+        [
+          -21.7746,
+          -105.126,
+          1061.5
+        ],
+        [
+          20.4661,
+          -65.797,
+          1078.89
+        ]
+      ],
+      "sha256": "c556ab34cf6ae42ba7ac81a07ebf75ee74222dd8c81a8142c89b5f9e49fc717e"
+    },
+    {
+      "id": "FJ3212",
+      "name": "Intervertebral disk of first lumbar vertebra",
+      "fma": "FMA16033",
+      "kind": "disc",
+      "joint": "L1",
+      "vertices": 3874,
+      "triangles": 3498,
+      "boundsMM": [
+        [
+          -21.8952,
+          -112.303,
+          1032.56
+        ],
+        [
+          20.5982,
+          -74.5321,
+          1048.57
+        ]
+      ],
+      "sha256": "88f3c5ab7ba0e67425c50f1eaaade5aec7024334b1564a85e6b8b90855a45e62"
+    },
+    {
+      "id": "FJ3213",
+      "name": "Intervertebral disk of third cervical vertebra",
+      "fma": "FMA13896",
+      "kind": "disc",
+      "joint": "C3",
+      "vertices": 608,
+      "triangles": 770,
+      "boundsMM": [
+        [
+          -11.9711,
+          -88.691,
+          1426.89
+        ],
+        [
+          10.6614,
+          -72.6619,
+          1433.07
+        ]
+      ],
+      "sha256": "7229412fbc43cda625f8695df3b9109ae5b2cff7eac3b3db1541c4327fd99d9c"
+    },
+    {
+      "id": "FJ3214",
+      "name": "Intervertebral disk of second lumbar vertebra",
+      "fma": "FMA16034",
+      "kind": "disc",
+      "joint": "L2",
+      "vertices": 3518,
+      "triangles": 3406,
+      "boundsMM": [
+        [
+          -22.9699,
+          -115.991,
+          1001.12
+        ],
+        [
+          21.649,
+          -78.1293,
+          1012.57
+        ]
+      ],
+      "sha256": "e5ca99ced7a9eb0c206a532259103a25c0317a38dffc92733a535c257d82cdc5"
+    },
+    {
+      "id": "FJ3215",
+      "name": "Intervertebral disk of third lumbar vertebra",
+      "fma": "FMA16035",
+      "kind": "disc",
+      "joint": "L3",
+      "vertices": 4151,
+      "triangles": 3454,
+      "boundsMM": [
+        [
+          -23.0097,
+          -112.853,
+          963.294
+        ],
+        [
+          21.7167,
+          -74.5784,
+          980.707
+        ]
+      ],
+      "sha256": "46198d42d4a8b77374961aacf034dc4b07947baa0421ef47e3c7106d4e40382e"
+    },
+    {
+      "id": "FJ3216",
+      "name": "Intervertebral disk of fourth lumbar vertebra",
+      "fma": "FMA16036",
+      "kind": "disc",
+      "joint": "L4",
+      "vertices": 3650,
+      "triangles": 3512,
+      "boundsMM": [
+        [
+          -25.2531,
+          -102.767,
+          930.628
+        ],
+        [
+          23.8987,
+          -64.255,
+          953.593
+        ]
+      ],
+      "sha256": "fe55d0446fe59c3daa27d183402319f4418d1059d263769a1070e6ebdedf0ded"
+    },
+    {
+      "id": "FJ3217",
+      "name": "Intervertebral disk of fifth lumbar vertebra",
+      "fma": "FMA16037",
+      "kind": "disc",
+      "joint": "L5",
+      "vertices": 2582,
+      "triangles": 3498,
+      "boundsMM": [
+        [
+          -24.355,
+          -91.0785,
+          894.826
+        ],
+        [
+          22.9925,
+          -53.946,
+          923.771
+        ]
+      ],
+      "sha256": "2f8ef6b425ae7746033054c340b6044a027b719fcd6c3454feca70d1a52e3719"
+    },
+    {
+      "id": "FJ3218",
+      "name": "Intervertebral disk of fourth cervical vertebra",
+      "fma": "FMA13897",
+      "kind": "disc",
+      "joint": "C4",
+      "vertices": 676,
+      "triangles": 926,
+      "boundsMM": [
+        [
+          -13.3902,
+          -91.2835,
+          1408.71
+        ],
+        [
+          12.0673,
+          -74.2152,
+          1419.33
+        ]
+      ],
+      "sha256": "83c9248fe2f3972843bd7d761bef349eb92dd4ac346610fbdd121a0b33e4b4d8"
+    },
+    {
+      "id": "FJ3219",
+      "name": "Intervertebral disk of fifth cervical vertebra",
+      "fma": "FMA13898",
+      "kind": "disc",
+      "joint": "C5",
+      "vertices": 685,
+      "triangles": 956,
+      "boundsMM": [
+        [
+          -14.8096,
+          -91.9798,
+          1392.57
+        ],
+        [
+          13.479,
+          -75.5214,
+          1403.33
+        ]
+      ],
+      "sha256": "697ea2a630bc6794e7464bc288a501be80dfe9e917723f69236148207e6383c1"
+    },
+    {
+      "id": "FJ3220",
+      "name": "Intervertebral disk of sixth cervical vertebra",
+      "fma": "FMA13899",
+      "kind": "disc",
+      "joint": "C6",
+      "vertices": 888,
+      "triangles": 892,
+      "boundsMM": [
+        [
+          -14.826,
+          -90.3012,
+          1377.18
+        ],
+        [
+          13.355,
+          -73.5229,
+          1386.75
+        ]
+      ],
+      "sha256": "4c6630747b383d8fa17a6d120643bf6d5381f6e21b8b466f4c8c873c7ff8f1cc"
+    },
+    {
+      "id": "FJ3221",
+      "name": "Intervertebral disk of seventh cervical vertebra",
+      "fma": "FMA13900",
+      "kind": "disc",
+      "joint": "C7",
+      "vertices": 949,
+      "triangles": 1092,
+      "boundsMM": [
+        [
+          -16.3312,
+          -87.6123,
+          1360.0
+        ],
+        [
+          14.939,
+          -69.7753,
+          1371.67
+        ]
+      ],
+      "sha256": "96f2600fa9662f28cc958a692fd69d0814a7eb24c8ff915f8d3271a6297819b7"
+    },
+    {
+      "id": "FJ3222",
+      "name": "Intervertebral disk of first thoracic vertebra",
+      "fma": "FMA10458",
+      "kind": "disc",
+      "joint": "T1",
+      "vertices": 1049,
+      "triangles": 1232,
+      "boundsMM": [
+        [
+          -17.064,
+          -83.7819,
+          1341.9
+        ],
+        [
+          15.5358,
+          -63.9087,
+          1354.75
+        ]
+      ],
+      "sha256": "de1a7225e22e2546594c48914b46c7eabed0ebe487b8a65cd96eeac75b4e4354"
+    },
+    {
+      "id": "FJ3223",
+      "name": "Intervertebral disk of second thoracic vertebra",
+      "fma": "FMA13495",
+      "kind": "disc",
+      "joint": "T2",
+      "vertices": 1237,
+      "triangles": 1374,
+      "boundsMM": [
+        [
+          -16.6084,
+          -78.2662,
+          1320.74
+        ],
+        [
+          15.3047,
+          -55.3544,
+          1335.62
+        ]
+      ],
+      "sha256": "043fd443d03a8550f1a84734c732b474d87bcb2e70bbcd9c2be3a3b9c44f4a8c"
+    },
+    {
+      "id": "FJ3224",
+      "name": "Intervertebral disk of third thoracic vertebra",
+      "fma": "FMA13500",
+      "kind": "disc",
+      "joint": "T3",
+      "vertices": 1495,
+      "triangles": 1474,
+      "boundsMM": [
+        [
+          -15.5442,
+          -71.5834,
+          1299.73
+        ],
+        [
+          14.2062,
+          -45.6897,
+          1314.4
+        ]
+      ],
+      "sha256": "0c4fef83e5630450cc89a1bbc23485cf7523ab39fd944516f52cb743700bb046"
+    },
+    {
+      "id": "FJ3225",
+      "name": "Left tenth rib",
+      "fma": "FMA8472",
+      "kind": "bone",
+      "joint": "T10",
+      "vertices": 3419,
+      "triangles": 6826,
+      "boundsMM": [
+        [
+          15.5623,
+          -117.715,
+          1022.96
+        ],
+        [
+          122.349,
+          -11.3545,
+          1158.99
+        ]
+      ],
+      "sha256": "a4474515be81af5e910c3a61da4adfbba646f06def095e9d84da79c9125e07e0"
+    },
+    {
+      "id": "FJ3226",
+      "name": "Left eleventh rib",
+      "fma": "FMA8532",
+      "kind": "bone",
+      "joint": "T11",
+      "vertices": 2435,
+      "triangles": 4866,
+      "boundsMM": [
+        [
+          16.279,
+          -96.0117,
+          1008.06
+        ],
+        [
+          110.054,
+          -17.9614,
+          1121.74
+        ]
+      ],
+      "sha256": "cddd6daee1d3b37dc84396c248ad0453bdfb209393830ff59f89c23c6ac25d7f"
+    },
+    {
+      "id": "FJ3227",
+      "name": "Left twelfth rib",
+      "fma": "FMA8534",
+      "kind": "bone",
+      "joint": "T12",
+      "vertices": 1411,
+      "triangles": 2818,
+      "boundsMM": [
+        [
+          16.8903,
+          -66.0698,
+          1011.33
+        ],
+        [
+          85.2211,
+          -28.0149,
+          1089.16
+        ]
+      ],
+      "sha256": "eb3a33c153323c7d37498e46a8c899357e0ea8834b094f47fb7d39f60af22b07"
+    },
+    {
+      "id": "FJ3228",
+      "name": "Left first rib",
+      "fma": "FMA7987",
+      "kind": "bone",
+      "joint": "T1",
+      "vertices": 1641,
+      "triangles": 3276,
+      "boundsMM": [
+        [
+          13.8004,
+          -130.42,
+          1310.07
+        ],
+        [
+          68.4546,
+          -64.417,
+          1370.48
+        ]
+      ],
+      "sha256": "06fcc4eb9401d9b51aa74da542472f2e802972e195884139b6120de081b100e3"
+    },
+    {
+      "id": "FJ3229",
+      "name": "Left second rib",
+      "fma": "FMA8012",
+      "kind": "bone",
+      "joint": "T2",
+      "vertices": 2862,
+      "triangles": 5594,
+      "boundsMM": [
+        [
+          14.7349,
+          -167.127,
+          1273.51
+        ],
+        [
+          95.661,
+          -50.6468,
+          1359.03
+        ]
+      ],
+      "sha256": "7395bf5d26a1566fcde38d41760d524f35984b6ed079d1f9c191820ad12c3dc8"
+    },
+    {
+      "id": "FJ3230",
+      "name": "Left third rib",
+      "fma": "FMA8039",
+      "kind": "bone",
+      "joint": "T3",
+      "vertices": 3637,
+      "triangles": 7254,
+      "boundsMM": [
+        [
+          12.7243,
+          -179.257,
+          1243.84
+        ],
+        [
+          107.633,
+          -36.8579,
+          1335.98
+        ]
+      ],
+      "sha256": "21aec4af885d5c16c930fd2cbc4477c93d9532340ded44af6dbd987afb5cd983"
+    },
+    {
+      "id": "FJ3231",
+      "name": "Left fourth rib",
+      "fma": "FMA8148",
+      "kind": "bone",
+      "joint": "T4",
+      "vertices": 4445,
+      "triangles": 8850,
+      "boundsMM": [
+        [
+          12.9057,
+          -192.195,
+          1211.1
+        ],
+        [
+          116.281,
+          -23.1919,
+          1315.35
+        ]
+      ],
+      "sha256": "a62be970d4b6d1d7b9cb976709809572ee9187f2eae102ef1e15e1312cc65af2"
+    },
+    {
+      "id": "FJ3232",
+      "name": "Left fifth rib",
+      "fma": "FMA8093",
+      "kind": "bone",
+      "joint": "T5",
+      "vertices": 4912,
+      "triangles": 9710,
+      "boundsMM": [
+        [
+          14.0045,
+          -197.688,
+          1172.17
+        ],
+        [
+          125.768,
+          -12.7227,
+          1291.32
+        ]
+      ],
+      "sha256": "79109c7b5b37b22875c0cd2289e0f1a9f4beb9110c1ea0a0eb412134a3dadf45"
+    },
+    {
+      "id": "FJ3233",
+      "name": "Left sixth rib",
+      "fma": "FMA8202",
+      "kind": "bone",
+      "joint": "T6",
+      "vertices": 5172,
+      "triangles": 10264,
+      "boundsMM": [
+        [
+          12.7754,
+          -193.495,
+          1137.9
+        ],
+        [
+          133.054,
+          -3.6444,
+          1266.83
+        ]
+      ],
+      "sha256": "18ddcbf7b7dd6305e1f81e31d043eae9d91aec59494cc6521e790227557da38f"
+    },
+    {
+      "id": "FJ3234",
+      "name": "Left seventh rib",
+      "fma": "FMA8256",
+      "kind": "bone",
+      "joint": "T7",
+      "vertices": 5054,
+      "triangles": 10032,
+      "boundsMM": [
+        [
+          12.3825,
+          -180.208,
+          1105.19
+        ],
+        [
+          135.778,
+          -4.49795,
+          1240.25
+        ]
+      ],
+      "sha256": "b4d0f8501401734d893a595a1177d5820d3e240d9a4354f75629ecd2fe567bdf"
+    },
+    {
+      "id": "FJ3235",
+      "name": "Left eighth rib",
+      "fma": "FMA8310",
+      "kind": "bone",
+      "joint": "T8",
+      "vertices": 4211,
+      "triangles": 8336,
+      "boundsMM": [
+        [
+          12.3704,
+          -162.675,
+          1074.65
+        ],
+        [
+          131.638,
+          -4.56957,
+          1211.32
+        ]
+      ],
+      "sha256": "d8a98f365513bce1e8ec39c03c08caa7336834dcd8fee4ec27e5653a8a430cf8"
+    },
+    {
+      "id": "FJ3236",
+      "name": "Left ninth rib",
+      "fma": "FMA8391",
+      "kind": "bone",
+      "joint": "T9",
+      "vertices": 3805,
+      "triangles": 7576,
+      "boundsMM": [
+        [
+          14.5582,
+          -135.602,
+          1050.09
+        ],
+        [
+          127.783,
+          -7.52766,
+          1185.36
+        ]
+      ],
+      "sha256": "928099a31843ca35aeb23a6b3178a15d14141dae09f8aea35f44de09aa6501d2"
+    },
+    {
+      "id": "FJ3237",
+      "name": "Left clavicle",
+      "fma": "FMA13323",
+      "kind": "bone",
+      "joint": "clavicle_L",
+      "vertices": 602,
+      "triangles": 1176,
+      "boundsMM": [
+        [
+          8.37873,
+          -147.078,
+          1308.53
+        ],
+        [
+          143.942,
+          -54.3875,
+          1355.18
+        ]
+      ],
+      "sha256": "a9559c1f35bcbc65a48924a30528144946e1eb7b342e67e969e7f2a3db0f327d"
+    },
+    {
+      "id": "FJ3239",
+      "name": "Left first costal cartilage",
+      "fma": "FMA8005",
+      "kind": "cartilage",
+      "joint": "T1",
+      "vertices": 418,
+      "triangles": 642,
+      "boundsMM": [
+        [
+          19.4952,
+          -150.812,
+          1296.87
+        ],
+        [
+          56.1953,
+          -122.324,
+          1320.25
+        ]
+      ],
+      "sha256": "b357978932fc61613563bde78ce9b6fdfde1e2b716ccc163058e73e1b72c6b67"
+    },
+    {
+      "id": "FJ3240",
+      "name": "Left first metacarpal bone",
+      "fma": "FMA24465",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 304,
+      "triangles": 578,
+      "boundsMM": [
+        [
+          272.353,
+          -153.782,
+          760.295
+        ],
+        [
+          309.625,
+          -123.406,
+          797.407
+        ]
+      ],
+      "sha256": "2e9acad98e2333455002168c2019874474061afed06aa567a89fc02847aa4d2e"
+    },
+    {
+      "id": "FJ3241",
+      "name": "Left first metatarsal bone",
+      "fma": "FMA24508",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 614,
+      "triangles": 1172,
+      "boundsMM": [
+        [
+          74.837,
+          -192.241,
+          -65.3757
+        ],
+        [
+          104.378,
+          -129.971,
+          -22.1406
+        ]
+      ],
+      "sha256": "4d4def837e2afdec9c1fb9f5af65c29baf8af3cb861641ea582c144a80377ab1"
+    },
+    {
+      "id": "FJ3242",
+      "name": "Left second costal cartilage",
+      "fma": "FMA8031",
+      "kind": "cartilage",
+      "joint": "T2",
+      "vertices": 330,
+      "triangles": 588,
+      "boundsMM": [
+        [
+          10.2025,
+          -178.245,
+          1270.17
+        ],
+        [
+          48.0573,
+          -157.748,
+          1288.01
+        ]
+      ],
+      "sha256": "acc7800eb8b64b8563d5eb54e9e734f8e8f24aa70d2fbf4205ed56763a1ca62e"
+    },
+    {
+      "id": "FJ3243",
+      "name": "Left second metacarpal bone",
+      "fma": "FMA24467",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 420,
+      "triangles": 774,
+      "boundsMM": [
+        [
+          261.841,
+          -142.433,
+          719.042
+        ],
+        [
+          292.613,
+          -117.117,
+          786.869
+        ]
+      ],
+      "sha256": "5376c7c97b59ccc087ebe94e0a6425ead9b4caca200aed8cca4676efe7a6bbdf"
+    },
+    {
+      "id": "FJ3244",
+      "name": "Left second metatarsal bone",
+      "fma": "FMA24510",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 487,
+      "triangles": 774,
+      "boundsMM": [
+        [
+          90.5894,
+          -187.371,
+          -66.1637
+        ],
+        [
+          121.348,
+          -122.489,
+          -18.3069
+        ]
+      ],
+      "sha256": "88d28aabf75d183a4d8645b5d1b33380d77edce8c3dba9e3243a4b8f98938062"
+    },
+    {
+      "id": "FJ3245",
+      "name": "Left third costal cartilage",
+      "fma": "FMA8058",
+      "kind": "cartilage",
+      "joint": "T3",
+      "vertices": 328,
+      "triangles": 604,
+      "boundsMM": [
+        [
+          13.0945,
+          -190.074,
+          1242.4
+        ],
+        [
+          50.7226,
+          -171.438,
+          1259.99
+        ]
+      ],
+      "sha256": "a14c6103376e25fc031f36b8a46be6dfa7c509dfa6bfe31e2cc8fc944a8ae2c5"
+    },
+    {
+      "id": "FJ3246",
+      "name": "Left third metacarpal bone",
+      "fma": "FMA24469",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 392,
+      "triangles": 708,
+      "boundsMM": [
+        [
+          252.36,
+          -142.813,
+          720.649
+        ],
+        [
+          272.252,
+          -112.41,
+          785.025
+        ]
+      ],
+      "sha256": "472794f9761d3fa5f5374793ec26669be00ced37bcc735782dbaf63d85ae549c"
+    },
+    {
+      "id": "FJ3247",
+      "name": "Left third metatarsal bone",
+      "fma": "FMA24512",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 429,
+      "triangles": 742,
+      "boundsMM": [
+        [
+          98.3199,
+          -180.795,
+          -66.5048
+        ],
+        [
+          133.61,
+          -118.141,
+          -23.6681
+        ]
+      ],
+      "sha256": "38d552d13cab8d4ee20aed8fc10cdf98fcd7496579f8f3368b49cf17156faaeb"
+    },
+    {
+      "id": "FJ3248",
+      "name": "Left fourth costal cartilage",
+      "fma": "FMA8167",
+      "kind": "cartilage",
+      "joint": "T4",
+      "vertices": 371,
+      "triangles": 658,
+      "boundsMM": [
+        [
+          14.3017,
+          -198.577,
+          1211.08
+        ],
+        [
+          59.7768,
+          -184.326,
+          1235.57
+        ]
+      ],
+      "sha256": "d137fd3545111c47bfd770a6b4d499bb8ea1a84c77213418e6a6a6ed21b5ec53"
+    },
+    {
+      "id": "FJ3249",
+      "name": "Left fourth metacarpal bone",
+      "fma": "FMA24471",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 316,
+      "triangles": 528,
+      "boundsMM": [
+        [
+          241.356,
+          -141.911,
+          725.253
+        ],
+        [
+          253.774,
+          -115.898,
+          785.218
+        ]
+      ],
+      "sha256": "3a31f862f8790cb738e13d4499cbbb7e3959ebd34dcb36847c330d50272f5a71"
+    },
+    {
+      "id": "FJ3250",
+      "name": "Left fourth metatarsal bone",
+      "fma": "FMA24514",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 437,
+      "triangles": 772,
+      "boundsMM": [
+        [
+          101.773,
+          -169.425,
+          -67.3905
+        ],
+        [
+          142.638,
+          -106.966,
+          -32.0211
+        ]
+      ],
+      "sha256": "ee341842eb0a4613e5778ce8803a1f8ce4e2757202d07b0decaa41bfd2eb406f"
+    },
+    {
+      "id": "FJ3251",
+      "name": "Left fifth costal cartilage",
+      "fma": "FMA8112",
+      "kind": "cartilage",
+      "joint": "T5",
+      "vertices": 594,
+      "triangles": 1086,
+      "boundsMM": [
+        [
+          17.7153,
+          -209.038,
+          1171.61
+        ],
+        [
+          82.0336,
+          -189.325,
+          1215.24
+        ]
+      ],
+      "sha256": "d4abee3bd3ed7a384c15deeafb257110fba9d3304d2df5f066239def4bea63c6"
+    },
+    {
+      "id": "FJ3252",
+      "name": "Left fifth metacarpal bone",
+      "fma": "FMA24473",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 282,
+      "triangles": 500,
+      "boundsMM": [
+        [
+          225.27,
+          -144.42,
+          732.031
+        ],
+        [
+          245.394,
+          -120.224,
+          786.759
+        ]
+      ],
+      "sha256": "f8988e7a204ab0983546f1a35da6905e0e6c46c036dbb821a427ba055a62dd22"
+    },
+    {
+      "id": "FJ3253",
+      "name": "Left fifth metatarsal bone",
+      "fma": "FMA24516",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 447,
+      "triangles": 864,
+      "boundsMM": [
+        [
+          106.437,
+          -155.086,
+          -69.814
+        ],
+        [
+          152.375,
+          -89.2924,
+          -39.7727
+        ]
+      ],
+      "sha256": "888853ba3541bad4089df26f8b99d578b5d1c3b6b65167ce92709ee1deace8a2"
+    },
+    {
+      "id": "FJ3254",
+      "name": "Left sixth costal cartilage",
+      "fma": "FMA8221",
+      "kind": "cartilage",
+      "joint": "T6",
+      "vertices": 815,
+      "triangles": 1498,
+      "boundsMM": [
+        [
+          13.8622,
+          -212.161,
+          1137.58
+        ],
+        [
+          93.0014,
+          -185.172,
+          1197.28
+        ]
+      ],
+      "sha256": "3a362ca585fe9c186ca0ce3a83b1db9834c13586b4ac2cbe39b7d2e8a515ab4b"
+    },
+    {
+      "id": "FJ3255",
+      "name": "Left seventh costal cartilage",
+      "fma": "FMA8275",
+      "kind": "cartilage",
+      "joint": "T7",
+      "vertices": 1367,
+      "triangles": 2314,
+      "boundsMM": [
+        [
+          3.32896,
+          -213.216,
+          1102.58
+        ],
+        [
+          108.457,
+          -170.904,
+          1186.41
+        ]
+      ],
+      "sha256": "8899bcc08d2e42d0a51e363c66a88a1a6844c8c361df0d1d7c70326da1c2b133"
+    },
+    {
+      "id": "FJ3256",
+      "name": "Left calcaneus",
+      "fma": "FMA24498",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 719,
+      "triangles": 1288,
+      "boundsMM": [
+        [
+          45.01,
+          -94.1418,
+          -68.4172
+        ],
+        [
+          100.768,
+          -24.2068,
+          -19.0712
+        ]
+      ],
+      "sha256": "a0c180d356dd7c86a1e6286070bf200fff94b3f6b50a1157e2db111c19e866a7"
+    },
+    {
+      "id": "FJ3257",
+      "name": "Left capitate",
+      "fma": "FMA24447",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 237,
+      "triangles": 402,
+      "boundsMM": [
+        [
+          248.61,
+          -127.351,
+          782.164
+        ],
+        [
+          264.288,
+          -110.573,
+          804.588
+        ]
+      ],
+      "sha256": "e5093870cfa51c828d3481d9be5d68dc86c04770c5ef1b73b70210568a81cd46"
+    },
+    {
+      "id": "FJ3258",
+      "name": "Left cuboid bone",
+      "fma": "FMA24529",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 494,
+      "triangles": 886,
+      "boundsMM": [
+        [
+          81.965,
+          -116.685,
+          -51.5223
+        ],
+        [
+          115.134,
+          -83.163,
+          -21.853
+        ]
+      ],
+      "sha256": "9622434ddb2fca15c92cd45f63678bd6b8e025b708b1cb6970e2a54e3471b708"
+    },
+    {
+      "id": "FJ3259",
+      "name": "Left femur",
+      "fma": "FMA24475",
+      "kind": "bone",
+      "joint": "thigh_L",
+      "vertices": 1623,
+      "triangles": 3204,
+      "boundsMM": [
+        [
+          31.9662,
+          -112.276,
+          368.056
+        ],
+        [
+          150.237,
+          -49.4822,
+          834.239
+        ]
+      ],
+      "sha256": "103d637aa4c949b20dc9306b1cc0da64625cfddcf8df82719eda73d35ad00183"
+    },
+    {
+      "id": "FJ3260",
+      "name": "Left fibula",
+      "fma": "FMA24481",
+      "kind": "bone",
+      "joint": "shin_L",
+      "vertices": 577,
+      "triangles": 1124,
+      "boundsMM": [
+        [
+          84.529,
+          -78.119,
+          -25.1906
+        ],
+        [
+          120.108,
+          -48.534,
+          359.131
+        ]
+      ],
+      "sha256": "2f29bdb59023acfd8cb20cbbef459efd3bd155529be2460486d997b329c9368c"
+    },
+    {
+      "id": "FJ3261",
+      "name": "Left hamate",
+      "fma": "FMA24449",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 280,
+      "triangles": 452,
+      "boundsMM": [
+        [
+          236.597,
+          -133.982,
+          781.256
+        ],
+        [
+          251.57,
+          -111.322,
+          800.631
+        ]
+      ],
+      "sha256": "1dc44ef2bd7cd760f8b96df1780439a0e7b5c34036ed3822fbfd69dae4a3bcb1"
+    },
+    {
+      "id": "FJ3262",
+      "name": "Left humerus",
+      "fma": "FMA23131",
+      "kind": "bone",
+      "joint": "upperArm_L",
+      "vertices": 2073,
+      "triangles": 3844,
+      "boundsMM": [
+        [
+          140.073,
+          -100.229,
+          1029.21
+        ],
+        [
+          240.76,
+          -51.0559,
+          1336.52
+        ]
+      ],
+      "sha256": "531b1494af8a64b4ba651544fc2f61af71150c0f88f1210b266f2f758ae0880c"
+    },
+    {
+      "id": "FJ3263",
+      "name": "Left inferior nasal concha",
+      "fma": "FMA54738",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 482,
+      "triangles": 738,
+      "boundsMM": [
+        [
+          4.59121,
+          -169.48,
+          1482.66
+        ],
+        [
+          15.9399,
+          -133.951,
+          1498.05
+        ]
+      ],
+      "sha256": "eba01cebd67ce1a8eda1694c090fb1120216adcc6478c81babbc6053f03e605f"
+    },
+    {
+      "id": "FJ3264",
+      "name": "Left intermediate cuneiform bone",
+      "fma": "FMA24524",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 305,
+      "triangles": 466,
+      "boundsMM": [
+        [
+          82.0136,
+          -130.33,
+          -34.4288
+        ],
+        [
+          101.955,
+          -109.632,
+          -11.3104
+        ]
+      ],
+      "sha256": "c47a9d4cb7f1babac7c47ff7c6079980d432fcb5c80d4ac6aa073e2f5f55f806"
+    },
+    {
+      "id": "FJ3265",
+      "name": "Left lacrimal bone",
+      "fma": "FMA53646",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 366,
+      "triangles": 640,
+      "boundsMM": [
+        [
+          7.31944,
+          -164.732,
+          1497.87
+        ],
+        [
+          17.9311,
+          -150.764,
+          1526.88
+        ]
+      ],
+      "sha256": "63a323409de37a396f5843d913582883ee010fb99b30bfb9c0829e19f1a9e306"
+    },
+    {
+      "id": "FJ3266",
+      "name": "Sesamoid bone of left foot",
+      "fma": "FMA45098",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 78,
+      "triangles": 100,
+      "boundsMM": [
+        [
+          87.4948,
+          -184.752,
+          -67.9974
+        ],
+        [
+          94.2792,
+          -175.536,
+          -61.5728
+        ]
+      ],
+      "sha256": "d50d5ac6c6ed963809f466ca194c91bdac59df0f58a35a9dabeb6bb48ef174dc"
+    },
+    {
+      "id": "FJ3267",
+      "name": "Left lateral cuneiform bone",
+      "fma": "FMA24526",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 405,
+      "triangles": 680,
+      "boundsMM": [
+        [
+          87.226,
+          -125.146,
+          -40.6271
+        ],
+        [
+          112.885,
+          -100.898,
+          -14.8154
+        ]
+      ],
+      "sha256": "57262d53b1de495c6689aeb130b5bdf548aa798bc58e9a63e8d9b687190a9097"
+    },
+    {
+      "id": "FJ3268",
+      "name": "Left lunate",
+      "fma": "FMA24438",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 187,
+      "triangles": 314,
+      "boundsMM": [
+        [
+          236.339,
+          -127.131,
+          797.222
+        ],
+        [
+          252.883,
+          -110.628,
+          809.888
+        ]
+      ],
+      "sha256": "9290624ca408a188a86f7ad5e3019f863badeb20817e748d7e3314e404646f60"
+    },
+    {
+      "id": "FJ3269",
+      "name": "Left maxilla",
+      "fma": "FMA53650",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 3577,
+      "triangles": 5198,
+      "boundsMM": [
+        [
+          -3.06793,
+          -182.88,
+          1463.99
+        ],
+        [
+          45.7952,
+          -126.814,
+          1533.29
+        ]
+      ],
+      "sha256": "4b2fc7ca9807f2ff698356bd6db32d4eb784fd399c0aa14b032bb8c01ce34626"
+    },
+    {
+      "id": "FJ3270",
+      "name": "Sesamoid bone of left foot",
+      "fma": "FMA45098",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 96,
+      "triangles": 144,
+      "boundsMM": [
+        [
+          94.6944,
+          -183.496,
+          -69.2931
+        ],
+        [
+          103.166,
+          -170.643,
+          -61.925
+        ]
+      ],
+      "sha256": "234fa633aee7825717eacfb0e98c4f31155fa2d622b96b6f4dd37fb821747837"
+    },
+    {
+      "id": "FJ3271",
+      "name": "Left medial cuneiform bone",
+      "fma": "FMA24522",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 582,
+      "triangles": 996,
+      "boundsMM": [
+        [
+          66.0426,
+          -140.519,
+          -45.1444
+        ],
+        [
+          94.1094,
+          -112.061,
+          -14.1921
+        ]
+      ],
+      "sha256": "cd966dfb9c9d340fe9e16adf4339f3519669c8bb6e1aa1f0ca20474ee223db92"
+    },
+    {
+      "id": "FJ3272",
+      "name": "Left nasal bone",
+      "fma": "FMA53648",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 263,
+      "triangles": 438,
+      "boundsMM": [
+        [
+          -2.52242,
+          -189.467,
+          1501.85
+        ],
+        [
+          7.19993,
+          -169.29,
+          1533.49
+        ]
+      ],
+      "sha256": "3d2d6e0108168bea26afe6ecbc67ac071ac9d36554c779537d458a91beab6798"
+    },
+    {
+      "id": "FJ3273",
+      "name": "Left palatine bone",
+      "fma": "FMA53656",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 1164,
+      "triangles": 1938,
+      "boundsMM": [
+        [
+          -1.54324,
+          -149.962,
+          1470.16
+        ],
+        [
+          27.4584,
+          -103.322,
+          1513.4
+        ]
+      ],
+      "sha256": "6cc647347d365728a110aecdeee0b04c7e2942e222f11943584114e5153739a4"
+    },
+    {
+      "id": "FJ3274",
+      "name": "Left parietal bone",
+      "fma": "FMA52789",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 8367,
+      "triangles": 13210,
+      "boundsMM": [
+        [
+          -7.86774,
+          -131.686,
+          1517.8
+        ],
+        [
+          74.8565,
+          14.9522,
+          1636.27
+        ]
+      ],
+      "sha256": "3ea548705f605b2aaa3f958fb38f338a41ceda2dd265ac1facf387a14d48b869"
+    },
+    {
+      "id": "FJ3275",
+      "name": "Left patella",
+      "fma": "FMA24487",
+      "kind": "bone",
+      "joint": "thigh_L",
+      "vertices": 180,
+      "triangles": 310,
+      "boundsMM": [
+        [
+          60.5925,
+          -122.751,
+          361.497
+        ],
+        [
+          102.224,
+          -100.901,
+          400.763
+        ]
+      ],
+      "sha256": "fe0a91f542fc67684ae5342a0060acac3e7f8034e327ed1ee73cb3796dfb7806"
+    },
+    {
+      "id": "FJ3276",
+      "name": "Left pisiform",
+      "fma": "FMA24442",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 116,
+      "triangles": 210,
+      "boundsMM": [
+        [
+          231.838,
+          -137.589,
+          789.725
+        ],
+        [
+          240.03,
+          -127.031,
+          801.277
+        ]
+      ],
+      "sha256": "1e680aa00db47f30263a9d96a89dd7fa5f1b639f0454e59211c7db6e1441bec0"
+    },
+    {
+      "id": "FJ3277",
+      "name": "Left radius",
+      "fma": "FMA23465",
+      "kind": "bone",
+      "joint": "forearm_L",
+      "vertices": 368,
+      "triangles": 632,
+      "boundsMM": [
+        [
+          219.836,
+          -127.252,
+          806.163
+        ],
+        [
+          279.143,
+          -61.4693,
+          1035.01
+        ]
+      ],
+      "sha256": "953d12e4add2557ea32b762f84ce14a386de9e31b01851dead5fe3613efdd946"
+    },
+    {
+      "id": "FJ3278",
+      "name": "Left scaphoid",
+      "fma": "FMA24436",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 176,
+      "triangles": 312,
+      "boundsMM": [
+        [
+          249.452,
+          -126.444,
+          796.22
+        ],
+        [
+          272.977,
+          -111.527,
+          811.682
+        ]
+      ],
+      "sha256": "85dbd9512ae865eb4830fd8ed0b6a6b7179fbc27dd929f30e8d728e792e4e8bb"
+    },
+    {
+      "id": "FJ3279",
+      "name": "Left scapula",
+      "fma": "FMA13396",
+      "kind": "bone",
+      "joint": "clavicle_L",
+      "vertices": 14068,
+      "triangles": 28106,
+      "boundsMM": [
+        [
+          57.0614,
+          -102.845,
+          1183.95
+        ],
+        [
+          166.464,
+          5.0764,
+          1349.86
+        ]
+      ],
+      "sha256": "b283897f55658f79e4836696759d81c00abe28297f4503c28f75ee9a8a9beb79"
+    },
+    {
+      "id": "FJ3280",
+      "name": "Left talus",
+      "fma": "FMA24483",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 776,
+      "triangles": 1356,
+      "boundsMM": [
+        [
+          49.6354,
+          -105.677,
+          -31.3056
+        ],
+        [
+          90.1784,
+          -48.814,
+          3.09811
+        ]
+      ],
+      "sha256": "5bcb46b17a6a643adf640059649a1ab53a246a832cc833827a44232f8980f70f"
+    },
+    {
+      "id": "FJ3281",
+      "name": "Left temporal bone",
+      "fma": "FMA52739",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 3013,
+      "triangles": 4936,
+      "boundsMM": [
+        [
+          11.6242,
+          -133.567,
+          1475.48
+        ],
+        [
+          72.5853,
+          -35.0704,
+          1551.46
+        ]
+      ],
+      "sha256": "3340dc4438cfff074a847aab6c61ff260e67f5f2a28782d78b467036551b5228"
+    },
+    {
+      "id": "FJ3282",
+      "name": "Left tibia",
+      "fma": "FMA24478",
+      "kind": "bone",
+      "joint": "shin_L",
+      "vertices": 880,
+      "triangles": 1692,
+      "boundsMM": [
+        [
+          35.0342,
+          -114.515,
+          -6.09533
+        ],
+        [
+          109.455,
+          -51.9821,
+          373.862
+        ]
+      ],
+      "sha256": "75e0119fc1098a30c2b966776ac7da5b745bff99152d61c9948d6a7bc1aca671"
+    },
+    {
+      "id": "FJ3283",
+      "name": "Left trapezium",
+      "fma": "FMA24444",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 226,
+      "triangles": 356,
+      "boundsMM": [
+        [
+          264.781,
+          -134.554,
+          785.747
+        ],
+        [
+          281.795,
+          -117.71,
+          805.793
+        ]
+      ],
+      "sha256": "ed2802e23014d8f62769f3a32ca57a53fa514f3f87c20606c4d2d5ea722d035d"
+    },
+    {
+      "id": "FJ3284",
+      "name": "Left trapezoid",
+      "fma": "FMA24445",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 279,
+      "triangles": 398,
+      "boundsMM": [
+        [
+          262.253,
+          -128.45,
+          782.722
+        ],
+        [
+          273.289,
+          -113.645,
+          795.27
+        ]
+      ],
+      "sha256": "8ddc328588797ef90b1f23826fbb14118ed8f592ba137c6967bd1dede1dfe2ca"
+    },
+    {
+      "id": "FJ3285",
+      "name": "Left triquetral",
+      "fma": "FMA24440",
+      "kind": "bone",
+      "joint": "hand_L",
+      "vertices": 180,
+      "triangles": 304,
+      "boundsMM": [
+        [
+          231.821,
+          -129.807,
+          788.949
+        ],
+        [
+          242.731,
+          -114.425,
+          802.52
+        ]
+      ],
+      "sha256": "0f301cc5ff14acde90fb9a3cefb01e849a8a48bb5ef122728e1c9ce295a3efcd"
+    },
+    {
+      "id": "FJ3286",
+      "name": "Left ulna",
+      "fma": "FMA23468",
+      "kind": "bone",
+      "joint": "forearm_L",
+      "vertices": 496,
+      "triangles": 824,
+      "boundsMM": [
+        [
+          196.892,
+          -123.279,
+          805.016
+        ],
+        [
+          247.12,
+          -44.5523,
+          1052.47
+        ]
+      ],
+      "sha256": "53c8bf73fc78c6c780722a33c2101892a550704648956e897add4e141ff3536c"
+    },
+    {
+      "id": "FJ3287",
+      "name": "Left zygomatic bone",
+      "fma": "FMA52893",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 929,
+      "triangles": 1434,
+      "boundsMM": [
+        [
+          31.8933,
+          -161.432,
+          1480.62
+        ],
+        [
+          63.2444,
+          -121.743,
+          1536.74
+        ]
+      ],
+      "sha256": "f980079df389bd6022ee8c62ee6a86fd7295a7de4df04c6c86161d05fec9404c"
+    },
+    {
+      "id": "FJ3288",
+      "name": "Left hip bone",
+      "fma": "FMA16587",
+      "kind": "bone",
+      "joint": "pelvis",
+      "vertices": 1257,
+      "triangles": 2332,
+      "boundsMM": [
+        [
+          2.75031,
+          -139.095,
+          751.951
+        ],
+        [
+          144.754,
+          -1.31494,
+          958.09
+        ]
+      ],
+      "sha256": "27a4c06745034cacda0118bbec67506d41849282c6bee7d103a69c723ddcecc8"
+    },
+    {
+      "id": "FJ3289",
+      "name": "Mandible",
+      "fma": "FMA52748",
+      "kind": "bone",
+      "joint": "jaw",
+      "vertices": 2845,
+      "triangles": 5576,
+      "boundsMM": [
+        [
+          -53.8459,
+          -173.832,
+          1421.63
+        ],
+        [
+          52.5541,
+          -89.8537,
+          1506.1
+        ]
+      ],
+      "sha256": "9719365b56b7d2fd93d7aa443e97b284dfc6163d81075ea70c6b175d84fbaf55"
+    },
+    {
+      "id": "FJ3290",
+      "name": "Manubrium",
+      "fma": "FMA7486",
+      "kind": "bone",
+      "joint": "T5",
+      "vertices": 1446,
+      "triangles": 2546,
+      "boundsMM": [
+        [
+          -27.4497,
+          -178.588,
+          1280.27
+        ],
+        [
+          27.4497,
+          -130.801,
+          1325.25
+        ]
+      ],
+      "sha256": "fd9f0dcab9fdae1597cde487da73ef343c419b1e4370bb629467fe1c4634885d"
+    },
+    {
+      "id": "FJ3291",
+      "name": "Middle phalanx of left ring finger",
+      "fma": "FMA23942",
+      "kind": "bone",
+      "joint": "ring_finger_middle_L",
+      "vertices": 216,
+      "triangles": 340,
+      "boundsMM": [
+        [
+          242.782,
+          -180.547,
+          669.821
+        ],
+        [
+          254.532,
+          -156.794,
+          693.684
+        ]
+      ],
+      "sha256": "af72b83d7a904f0ffc49c6867b34e9005bab3ec6ed1e5254ec637c18a44fdc5d"
+    },
+    {
+      "id": "FJ3292",
+      "name": "Middle phalanx of right ring finger",
+      "fma": "FMA24457",
+      "kind": "bone",
+      "joint": "ring_finger_middle_R",
+      "vertices": 219,
+      "triangles": 316,
+      "boundsMM": [
+        [
+          -254.293,
+          -180.567,
+          669.704
+        ],
+        [
+          -242.763,
+          -156.536,
+          693.604
+        ]
+      ],
+      "sha256": "64058b055c83706e2e77bd0d7bb20b517529a8d3d9b54eb95bd8a0b99829a3c8"
+    },
+    {
+      "id": "FJ3293",
+      "name": "Middle phalanx of left second toe",
+      "fma": "FMA32643",
+      "kind": "bone",
+      "joint": "second_toe_middle_L",
+      "vertices": 197,
+      "triangles": 324,
+      "boundsMM": [
+        [
+          125.127,
+          -224.629,
+          -67.9536
+        ],
+        [
+          139.212,
+          -207.529,
+          -59.3413
+        ]
+      ],
+      "sha256": "26ac7f3c209580f1fb2bddd84b8e73ac96104f0e3c16944f043dcdacad8bd824"
+    },
+    {
+      "id": "FJ3294",
+      "name": "Middle phalanx of left third toe",
+      "fma": "FMA32645",
+      "kind": "bone",
+      "joint": "third_toe_middle_L",
+      "vertices": 185,
+      "triangles": 294,
+      "boundsMM": [
+        [
+          138.915,
+          -215.852,
+          -68.9836
+        ],
+        [
+          151.811,
+          -198.911,
+          -61.1089
+        ]
+      ],
+      "sha256": "fa620df1a692433f1c20f4166a0d897eca8204f3c71ed4fca75a63f24970a661"
+    },
+    {
+      "id": "FJ3295",
+      "name": "Middle phalanx of left fourth toe",
+      "fma": "FMA32647",
+      "kind": "bone",
+      "joint": "fourth_toe_middle_L",
+      "vertices": 183,
+      "triangles": 284,
+      "boundsMM": [
+        [
+          149.044,
+          -198.779,
+          -69.7919
+        ],
+        [
+          161.39,
+          -185.433,
+          -61.9695
+        ]
+      ],
+      "sha256": "553a80eea3b7de0e04f182ffa384d92f1f3dbccaee9412eafd18bba793d18097"
+    },
+    {
+      "id": "FJ3296",
+      "name": "Middle phalanx of left index finger",
+      "fma": "FMA23938",
+      "kind": "bone",
+      "joint": "index_finger_middle_L",
+      "vertices": 188,
+      "triangles": 306,
+      "boundsMM": [
+        [
+          294.389,
+          -172.057,
+          670.975
+        ],
+        [
+          309.001,
+          -151.256,
+          691.453
+        ]
+      ],
+      "sha256": "c69429d1355f21845bd87066f7f0b0394a29b9eff353ec46f67a90f24c169c60"
+    },
+    {
+      "id": "FJ3297",
+      "name": "Middle phalanx of left little finger",
+      "fma": "FMA23944",
+      "kind": "bone",
+      "joint": "little_finger_middle_L",
+      "vertices": 192,
+      "triangles": 254,
+      "boundsMM": [
+        [
+          218.921,
+          -171.479,
+          687.466
+        ],
+        [
+          230.299,
+          -154.912,
+          707.061
+        ]
+      ],
+      "sha256": "05b373402e564b8f73f2b34a3dc9ddca99aea83055d1e5187e2a00a27974722c"
+    },
+    {
+      "id": "FJ3298",
+      "name": "Middle phalanx of left little toe",
+      "fma": "FMA230988",
+      "kind": "bone",
+      "joint": "little_toe_middle_L",
+      "vertices": 143,
+      "triangles": 226,
+      "boundsMM": [
+        [
+          158.1,
+          -178.954,
+          -70.0543
+        ],
+        [
+          166.674,
+          -171.552,
+          -63.7796
+        ]
+      ],
+      "sha256": "7f026d887e4bfb606a18872eef79edb36cd4fadea2a0f2a286a6ed474bd45fd5"
+    },
+    {
+      "id": "FJ3299",
+      "name": "Middle phalanx of left middle finger",
+      "fma": "FMA23940",
+      "kind": "bone",
+      "joint": "middle_finger_middle_L",
+      "vertices": 229,
+      "triangles": 384,
+      "boundsMM": [
+        [
+          266.517,
+          -180.876,
+          662.409
+        ],
+        [
+          280.205,
+          -157.858,
+          687.767
+        ]
+      ],
+      "sha256": "5f5feccc55cd4a9b182e7832986dcd71946c2fb69b60e470d5d16db2f0576357"
+    },
+    {
+      "id": "FJ3300",
+      "name": "Middle phalanx of right second toe",
+      "fma": "FMA32642",
+      "kind": "bone",
+      "joint": "second_toe_middle_R",
+      "vertices": 192,
+      "triangles": 264,
+      "boundsMM": [
+        [
+          -139.355,
+          -224.688,
+          -68.0103
+        ],
+        [
+          -125.237,
+          -207.648,
+          -59.4039
+        ]
+      ],
+      "sha256": "461b404830114d801ddb80ec63c5c02e60ed8acabd156a7545b92d061a386ebe"
+    },
+    {
+      "id": "FJ3301",
+      "name": "Middle phalanx of right third toe",
+      "fma": "FMA32644",
+      "kind": "bone",
+      "joint": "third_toe_middle_R",
+      "vertices": 190,
+      "triangles": 292,
+      "boundsMM": [
+        [
+          -151.726,
+          -215.745,
+          -68.8311
+        ],
+        [
+          -138.889,
+          -198.867,
+          -60.9144
+        ]
+      ],
+      "sha256": "8415d62f01f8c8321b2bc05743b6aba6bede09030c4c43fb6c62ef8d30c0c31d"
+    },
+    {
+      "id": "FJ3302",
+      "name": "Middle phalanx of right fourth toe",
+      "fma": "FMA32646",
+      "kind": "bone",
+      "joint": "fourth_toe_middle_R",
+      "vertices": 220,
+      "triangles": 350,
+      "boundsMM": [
+        [
+          -161.342,
+          -198.806,
+          -69.8888
+        ],
+        [
+          -149.071,
+          -185.435,
+          -61.9355
+        ]
+      ],
+      "sha256": "5ddeb59d6f36b4fcb99882df49f52817865adf180e8548c6dd74cb2c098c3b74"
+    },
+    {
+      "id": "FJ3303",
+      "name": "Middle phalanx of right index finger",
+      "fma": "FMA24455",
+      "kind": "bone",
+      "joint": "index_finger_middle_R",
+      "vertices": 190,
+      "triangles": 264,
+      "boundsMM": [
+        [
+          -309.0,
+          -172.083,
+          671.006
+        ],
+        [
+          -294.4,
+          -151.309,
+          691.476
+        ]
+      ],
+      "sha256": "15754e7bd49a2b0f6692744e843cfa6b691a08f1de5e66a214afada14f34bbdd"
+    },
+    {
+      "id": "FJ3304",
+      "name": "Middle phalanx of right little finger",
+      "fma": "FMA24458",
+      "kind": "bone",
+      "joint": "little_finger_middle_R",
+      "vertices": 169,
+      "triangles": 208,
+      "boundsMM": [
+        [
+          -230.545,
+          -171.439,
+          687.57
+        ],
+        [
+          -218.935,
+          -154.823,
+          707.155
+        ]
+      ],
+      "sha256": "6783739186cd6135d7474011cf0172832c8c505ae41be029562a37918b783f4e"
+    },
+    {
+      "id": "FJ3305",
+      "name": "Middle phalanx of right little toe",
+      "fma": "FMA230986",
+      "kind": "bone",
+      "joint": "little_toe_middle_R",
+      "vertices": 102,
+      "triangles": 136,
+      "boundsMM": [
+        [
+          -166.69,
+          -178.818,
+          -70.0904
+        ],
+        [
+          -158.08,
+          -171.45,
+          -63.7391
+        ]
+      ],
+      "sha256": "750e0d8f32eae9eacbfe79925bc7dc816d85b34c2a0a3434f769eed07412d71e"
+    },
+    {
+      "id": "FJ3306",
+      "name": "Middle phalanx of right middle finger",
+      "fma": "FMA24456",
+      "kind": "bone",
+      "joint": "middle_finger_middle_R",
+      "vertices": 227,
+      "triangles": 342,
+      "boundsMM": [
+        [
+          -280.202,
+          -180.934,
+          662.457
+        ],
+        [
+          -266.588,
+          -157.799,
+          687.807
+        ]
+      ],
+      "sha256": "2390004c122206a327f6ff2b843615b53c4176ab497b7e4013a7fd8a73491d41"
+    },
+    {
+      "id": "FJ3307",
+      "name": "Navicular bone of left foot",
+      "fma": "FMA24501",
+      "kind": "bone",
+      "joint": "foot_L",
+      "vertices": 459,
+      "triangles": 744,
+      "boundsMM": [
+        [
+          57.9296,
+          -121.097,
+          -30.9742
+        ],
+        [
+          96.6438,
+          -94.276,
+          -6.29711
+        ]
+      ],
+      "sha256": "6c530e2f65e2441be6dc744d08ed6434bda1c30b9390ffaa297d4a2d7fd24547"
+    },
+    {
+      "id": "FJ3308",
+      "name": "Navicular bone of right foot",
+      "fma": "FMA24500",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 455,
+      "triangles": 716,
+      "boundsMM": [
+        [
+          -96.754,
+          -120.993,
+          -30.7763
+        ],
+        [
+          -58.1896,
+          -94.329,
+          -6.1558
+        ]
+      ],
+      "sha256": "9b544dea80ebc5d16ba04b8e79cc605d45e21de72ba69b87bd2609c9ff9964fd"
+    },
+    {
+      "id": "FJ3309",
+      "name": "Occipital bone",
+      "fma": "FMA52735",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 6995,
+      "triangles": 12450,
+      "boundsMM": [
+        [
+          -61.9612,
+          -100.959,
+          1477.77
+        ],
+        [
+          60.7053,
+          18.001,
+          1584.51
+        ]
+      ],
+      "sha256": "cb22e220bdaa561cc823995fd60687ffedd28b27bc153bd8e6e08d08b9f1787d"
+    },
+    {
+      "id": "FJ3310",
+      "name": "Proximal phalanx of right big toe",
+      "fma": "FMA43253",
+      "kind": "bone",
+      "joint": "big_toe_proximal_R",
+      "vertices": 281,
+      "triangles": 486,
+      "boundsMM": [
+        [
+          -117.196,
+          -219.289,
+          -68.6391
+        ],
+        [
+          -86.6596,
+          -186.07,
+          -51.4087
+        ]
+      ],
+      "sha256": "c51c39a9bc6de7a64d3975034acd0b8b5b13be8721ccbfb9e050b7e3a9db20dc"
+    },
+    {
+      "id": "FJ3311",
+      "name": "Proximal phalanx of left third toe",
+      "fma": "FMA32637",
+      "kind": "bone",
+      "joint": "third_toe_proximal_L",
+      "vertices": 248,
+      "triangles": 408,
+      "boundsMM": [
+        [
+          125.132,
+          -202.834,
+          -67.6983
+        ],
+        [
+          145.808,
+          -174.617,
+          -55.9134
+        ]
+      ],
+      "sha256": "a84e5ff08977765f272e37f92f9a84809a970917229331834de52086e14d93e7"
+    },
+    {
+      "id": "FJ3312",
+      "name": "Proximal phalanx of left fourth toe",
+      "fma": "FMA32639",
+      "kind": "bone",
+      "joint": "fourth_toe_proximal_L",
+      "vertices": 255,
+      "triangles": 438,
+      "boundsMM": [
+        [
+          134.309,
+          -188.425,
+          -69.7053
+        ],
+        [
+          155.9,
+          -164.428,
+          -56.5251
+        ]
+      ],
+      "sha256": "cd16b13d39c3c3053d0987a3d999890538f353be9a69fe1a0145bab39508f5c7"
+    },
+    {
+      "id": "FJ3313",
+      "name": "Proximal phalanx of left index finger",
+      "fma": "FMA71915",
+      "kind": "bone",
+      "joint": "index_finger_proximal_L",
+      "vertices": 222,
+      "triangles": 392,
+      "boundsMM": [
+        [
+          280.814,
+          -157.057,
+          685.721
+        ],
+        [
+          302.81,
+          -134.089,
+          723.356
+        ]
+      ],
+      "sha256": "5027f1ded788224ae23371f34be232be7ed9d9051d7347e78a4622b78fbfd84b"
+    },
+    {
+      "id": "FJ3314",
+      "name": "Proximal phalanx of left little finger",
+      "fma": "FMA66791",
+      "kind": "bone",
+      "joint": "little_finger_proximal_L",
+      "vertices": 164,
+      "triangles": 274,
+      "boundsMM": [
+        [
+          222.227,
+          -159.461,
+          703.385
+        ],
+        [
+          236.294,
+          -138.668,
+          735.79
+        ]
+      ],
+      "sha256": "91148e3346fc7c27380be4e8b3aa45734de1f4f35c9df6270cb74d229ca75445"
+    },
+    {
+      "id": "FJ3315",
+      "name": "Proximal phalanx of left little toe",
+      "fma": "FMA32641",
+      "kind": "bone",
+      "joint": "little_toe_proximal_L",
+      "vertices": 231,
+      "triangles": 396,
+      "boundsMM": [
+        [
+          142.938,
+          -174.019,
+          -69.8092
+        ],
+        [
+          164.79,
+          -148.775,
+          -59.9871
+        ]
+      ],
+      "sha256": "2acf3f2351a9690603cb82d9f202a77801edc125707d7b1f58bb2c918f1d7daa"
+    },
+    {
+      "id": "FJ3316",
+      "name": "Proximal phalanx of left middle finger",
+      "fma": "FMA71908",
+      "kind": "bone",
+      "joint": "middle_finger_proximal_L",
+      "vertices": 264,
+      "triangles": 460,
+      "boundsMM": [
+        [
+          259.201,
+          -164.096,
+          684.299
+        ],
+        [
+          277.38,
+          -135.192,
+          724.966
+        ]
+      ],
+      "sha256": "9c1869539bed73001aedbe029fd3c5e9144a13274e638b0e5857636dbbb4d4bd"
+    },
+    {
+      "id": "FJ3317",
+      "name": "Proximal phalanx of left ring finger",
+      "fma": "FMA71916",
+      "kind": "bone",
+      "joint": "ring_finger_proximal_L",
+      "vertices": 205,
+      "triangles": 376,
+      "boundsMM": [
+        [
+          240.492,
+          -161.93,
+          690.052
+        ],
+        [
+          253.886,
+          -135.709,
+          728.958
+        ]
+      ],
+      "sha256": "aeb95eb359271b3edb7d7e33fb70788f7c85a76775bdf6e98063edb4999a0b66"
+    },
+    {
+      "id": "FJ3318",
+      "name": "Proximal phalanx of left thumb",
+      "fma": "FMA65470",
+      "kind": "bone",
+      "joint": "thumb_proximal_L",
+      "vertices": 202,
+      "triangles": 346,
+      "boundsMM": [
+        [
+          298.694,
+          -164.753,
+          735.529
+        ],
+        [
+          318.619,
+          -142.629,
+          767.168
+        ]
+      ],
+      "sha256": "6d31da1efe221311dc7f22a958255cea315d7df8cef5437ea2d0710a724dac98"
+    },
+    {
+      "id": "FJ3319",
+      "name": "Proximal phalanx of right second toe",
+      "fma": "FMA32634",
+      "kind": "bone",
+      "joint": "second_toe_proximal_R",
+      "vertices": 236,
+      "triangles": 414,
+      "boundsMM": [
+        [
+          -133.565,
+          -211.68,
+          -66.8736
+        ],
+        [
+          -111.346,
+          -183.555,
+          -54.5464
+        ]
+      ],
+      "sha256": "5231e3422a3d687be9bc2b20bfcf5b416ec133675ecc9c3c3220bdad4bdaa649"
+    },
+    {
+      "id": "FJ3320",
+      "name": "Proximal phalanx of right third toe",
+      "fma": "FMA32636",
+      "kind": "bone",
+      "joint": "third_toe_proximal_R",
+      "vertices": 276,
+      "triangles": 422,
+      "boundsMM": [
+        [
+          -145.902,
+          -202.841,
+          -67.645
+        ],
+        [
+          -125.076,
+          -174.436,
+          -56.2044
+        ]
+      ],
+      "sha256": "81d2ad02704389e43185b6f9f12d3898eea6d58d080fecbc8d95dd06098c4f09"
+    },
+    {
+      "id": "FJ3321",
+      "name": "Proximal phalanx of right fourth toe",
+      "fma": "FMA32638",
+      "kind": "bone",
+      "joint": "fourth_toe_proximal_R",
+      "vertices": 254,
+      "triangles": 438,
+      "boundsMM": [
+        [
+          -155.93,
+          -188.428,
+          -69.741
+        ],
+        [
+          -134.339,
+          -164.379,
+          -56.4986
+        ]
+      ],
+      "sha256": "0fb13429d5c9c77bbbe7afe986ac0ae665506eb21bad2379e40818fb9d2ebf68"
+    },
+    {
+      "id": "FJ3322",
+      "name": "Proximal phalanx of right index finger",
+      "fma": "FMA24451",
+      "kind": "bone",
+      "joint": "index_finger_proximal_R",
+      "vertices": 226,
+      "triangles": 386,
+      "boundsMM": [
+        [
+          -302.765,
+          -156.758,
+          685.819
+        ],
+        [
+          -280.952,
+          -134.093,
+          723.197
+        ]
+      ],
+      "sha256": "b39e05498bbcd894405ccc30e6cd40cde8e163f74d26058a2075b9cb2e33080a"
+    },
+    {
+      "id": "FJ3323",
+      "name": "Proximal phalanx of right little finger",
+      "fma": "FMA24454",
+      "kind": "bone",
+      "joint": "little_finger_proximal_R",
+      "vertices": 187,
+      "triangles": 314,
+      "boundsMM": [
+        [
+          -236.329,
+          -159.523,
+          703.356
+        ],
+        [
+          -222.152,
+          -138.721,
+          735.956
+        ]
+      ],
+      "sha256": "24709a39b161c57062b2d921c8ad5efa7c0df31b7fc512ab99a9ec4ae9f0a2be"
+    },
+    {
+      "id": "FJ3324",
+      "name": "Proximal phalanx of right little toe",
+      "fma": "FMA32640",
+      "kind": "bone",
+      "joint": "little_toe_proximal_R",
+      "vertices": 238,
+      "triangles": 406,
+      "boundsMM": [
+        [
+          -164.837,
+          -174.084,
+          -69.8932
+        ],
+        [
+          -142.885,
+          -148.711,
+          -60.0473
+        ]
+      ],
+      "sha256": "95d10f3341ec1ce25ebe3a85e1320e7f819d2a13f61dfa8c9b020b592487e7cc"
+    },
+    {
+      "id": "FJ3325",
+      "name": "Proximal phalanx of right middle finger",
+      "fma": "FMA24452",
+      "kind": "bone",
+      "joint": "middle_finger_proximal_R",
+      "vertices": 271,
+      "triangles": 458,
+      "boundsMM": [
+        [
+          -277.414,
+          -164.201,
+          684.281
+        ],
+        [
+          -259.208,
+          -135.112,
+          724.861
+        ]
+      ],
+      "sha256": "ea22ee8af884157235e7c163cb5606203cb5397f06ff7f5ee9af36ad336050a6"
+    },
+    {
+      "id": "FJ3326",
+      "name": "Proximal phalanx of right ring finger",
+      "fma": "FMA24453",
+      "kind": "bone",
+      "joint": "ring_finger_proximal_R",
+      "vertices": 209,
+      "triangles": 376,
+      "boundsMM": [
+        [
+          -253.824,
+          -161.977,
+          689.968
+        ],
+        [
+          -240.591,
+          -135.658,
+          728.932
+        ]
+      ],
+      "sha256": "c242d4c99a97f555d681741d9c1d60dcc2c338ca35a46bf18ca51b3b1f310829"
+    },
+    {
+      "id": "FJ3327",
+      "name": "Proximal phalanx of right thumb",
+      "fma": "FMA24450",
+      "kind": "bone",
+      "joint": "thumb_proximal_R",
+      "vertices": 197,
+      "triangles": 318,
+      "boundsMM": [
+        [
+          -318.809,
+          -164.883,
+          735.607
+        ],
+        [
+          -298.649,
+          -142.653,
+          767.198
+        ]
+      ],
+      "sha256": "1e0ec95aea3ec2ae4050cbdf4cbf576603d8900d5dc1646250d1c62b65fe6ad6"
+    },
+    {
+      "id": "FJ3328",
+      "name": "Proximal phalanx of left second toe",
+      "fma": "FMA32635",
+      "kind": "bone",
+      "joint": "second_toe_proximal_L",
+      "vertices": 233,
+      "triangles": 380,
+      "boundsMM": [
+        [
+          111.449,
+          -211.624,
+          -66.8401
+        ],
+        [
+          133.493,
+          -183.485,
+          -54.4701
+        ]
+      ],
+      "sha256": "398c36bd83674e7fc242eeb0948061a933e880def331f6c29e239ddcb8f59189"
+    },
+    {
+      "id": "FJ3329",
+      "name": "Proximal phalanx of left big toe",
+      "fma": "FMA43254",
+      "kind": "bone",
+      "joint": "big_toe_proximal_L",
+      "vertices": 318,
+      "triangles": 516,
+      "boundsMM": [
+        [
+          86.7033,
+          -219.271,
+          -68.4152
+        ],
+        [
+          117.082,
+          -186.036,
+          -51.5522
+        ]
+      ],
+      "sha256": "3c93663f05b71fef6cebd1f7be3ec65e3e854e19c731d7e447e37b53117bf084"
+    },
+    {
+      "id": "FJ3330",
+      "name": "Right tenth rib",
+      "fma": "FMA8445",
+      "kind": "bone",
+      "joint": "T10",
+      "vertices": 3415,
+      "triangles": 6820,
+      "boundsMM": [
+        [
+          -123.648,
+          -117.687,
+          1022.98
+        ],
+        [
+          -16.8729,
+          -11.3593,
+          1158.98
+        ]
+      ],
+      "sha256": "872bd03fae32deb848b3b7d017f4ca13126178202af0bcc50b4037ed450b0506"
+    },
+    {
+      "id": "FJ3331",
+      "name": "Right eleventh rib",
+      "fma": "FMA8531",
+      "kind": "bone",
+      "joint": "T11",
+      "vertices": 2437,
+      "triangles": 4866,
+      "boundsMM": [
+        [
+          -111.353,
+          -96.0183,
+          1008.08
+        ],
+        [
+          -17.5963,
+          -17.962,
+          1121.73
+        ]
+      ],
+      "sha256": "1a5c95ff93289cfff1f4a9384e181dc61cc4ec92c4f96943994354803d68ac0d"
+    },
+    {
+      "id": "FJ3332",
+      "name": "Right twelfth rib",
+      "fma": "FMA8533",
+      "kind": "bone",
+      "joint": "T12",
+      "vertices": 1412,
+      "triangles": 2818,
+      "boundsMM": [
+        [
+          -86.5332,
+          -66.0973,
+          1011.34
+        ],
+        [
+          -18.2125,
+          -27.9922,
+          1089.17
+        ]
+      ],
+      "sha256": "e21989baa411409bea7a0640c27b434d0b766dc14cf1e43460a6790d6060311e"
+    },
+    {
+      "id": "FJ3333",
+      "name": "Right first costal cartilage",
+      "fma": "FMA7875",
+      "kind": "cartilage",
+      "joint": "T1",
+      "vertices": 436,
+      "triangles": 676,
+      "boundsMM": [
+        [
+          -56.1874,
+          -150.757,
+          1296.91
+        ],
+        [
+          -19.5121,
+          -122.171,
+          1320.22
+        ]
+      ],
+      "sha256": "18972b01ced6955025d570c0ae833b07a682350f8374f39b6757a8d7503272bc"
+    },
+    {
+      "id": "FJ3334",
+      "name": "Right first rib",
+      "fma": "FMA7857",
+      "kind": "bone",
+      "joint": "T1",
+      "vertices": 1642,
+      "triangles": 3276,
+      "boundsMM": [
+        [
+          -69.7641,
+          -130.424,
+          1310.07
+        ],
+        [
+          -15.1109,
+          -64.4146,
+          1370.48
+        ]
+      ],
+      "sha256": "b3254e2f14c2a1fc1d50f0bf6c7e9e129660f25041bf718b25d65207d0449546"
+    },
+    {
+      "id": "FJ3335",
+      "name": "Right second costal cartilage",
+      "fma": "FMA7886",
+      "kind": "cartilage",
+      "joint": "T2",
+      "vertices": 383,
+      "triangles": 658,
+      "boundsMM": [
+        [
+          -48.187,
+          -178.261,
+          1270.12
+        ],
+        [
+          -10.2446,
+          -157.745,
+          1288.02
+        ]
+      ],
+      "sha256": "41fe6eb9b897489ac1698a07149f47b7090ce5bf919219a961d9ae41acf4aeb6"
+    },
+    {
+      "id": "FJ3336",
+      "name": "Right second rib",
+      "fma": "FMA7882",
+      "kind": "bone",
+      "joint": "T2",
+      "vertices": 2861,
+      "triangles": 5594,
+      "boundsMM": [
+        [
+          -96.9721,
+          -167.157,
+          1273.55
+        ],
+        [
+          -16.0495,
+          -50.6529,
+          1359.03
+        ]
+      ],
+      "sha256": "cfa4f94f9073bb985b6e6148e731c9c3d02dea45357f7e39224fcb306a320b16"
+    },
+    {
+      "id": "FJ3337",
+      "name": "Right third costal cartilage",
+      "fma": "FMA7913",
+      "kind": "cartilage",
+      "joint": "T3",
+      "vertices": 386,
+      "triangles": 652,
+      "boundsMM": [
+        [
+          -50.7242,
+          -190.108,
+          1242.38
+        ],
+        [
+          -13.051,
+          -171.421,
+          1259.98
+        ]
+      ],
+      "sha256": "2f0f4b47e8134c80171e0b1497026df7a05d0572d1fcaa98bb2e9b15f9bd8242"
+    },
+    {
+      "id": "FJ3338",
+      "name": "Right third rib",
+      "fma": "FMA7909",
+      "kind": "bone",
+      "joint": "T3",
+      "vertices": 3634,
+      "triangles": 7254,
+      "boundsMM": [
+        [
+          -108.947,
+          -179.268,
+          1243.82
+        ],
+        [
+          -14.024,
+          -36.829,
+          1335.97
+        ]
+      ],
+      "sha256": "307c6b2ea36344564e890da33a1e0de509c9cf2f5e4006980353b19cd7474a01"
+    },
+    {
+      "id": "FJ3339",
+      "name": "Right fourth costal cartilage",
+      "fma": "FMA7976",
+      "kind": "cartilage",
+      "joint": "T4",
+      "vertices": 391,
+      "triangles": 694,
+      "boundsMM": [
+        [
+          -59.9068,
+          -198.587,
+          1211.1
+        ],
+        [
+          -14.3111,
+          -184.204,
+          1235.56
+        ]
+      ],
+      "sha256": "fff2648458921eda01a5af3c01352b6cf28133326b0d425a48e72388d9d630dd"
+    },
+    {
+      "id": "FJ3340",
+      "name": "Right fourth rib",
+      "fma": "FMA7957",
+      "kind": "bone",
+      "joint": "T4",
+      "vertices": 4435,
+      "triangles": 8832,
+      "boundsMM": [
+        [
+          -117.593,
+          -192.192,
+          1211.1
+        ],
+        [
+          -15.0119,
+          -23.1945,
+          1315.35
+        ]
+      ],
+      "sha256": "5c56efeebfecbf2f113ae297309cf9641a324f7833375edfcc571528a4f36c71"
+    },
+    {
+      "id": "FJ3341",
+      "name": "Right fifth costal cartilage",
+      "fma": "FMA8070",
+      "kind": "cartilage",
+      "joint": "T5",
+      "vertices": 652,
+      "triangles": 1168,
+      "boundsMM": [
+        [
+          -82.1658,
+          -209.036,
+          1171.61
+        ],
+        [
+          -17.6996,
+          -189.316,
+          1215.25
+        ]
+      ],
+      "sha256": "d03b42afbefd6eb88d60f8427871b4bf6794a11de4c0413d7c85e0fab6b2e2ac"
+    },
+    {
+      "id": "FJ3342",
+      "name": "Right fifth rib",
+      "fma": "FMA8066",
+      "kind": "bone",
+      "joint": "T5",
+      "vertices": 4910,
+      "triangles": 9710,
+      "boundsMM": [
+        [
+          -127.079,
+          -197.651,
+          1172.16
+        ],
+        [
+          -15.3142,
+          -12.7276,
+          1291.32
+        ]
+      ],
+      "sha256": "90561ea398eefa882c9bb8ba7353900eeeb4b82ea63e126481f5eed2e03eb421"
+    },
+    {
+      "id": "FJ3343",
+      "name": "Right sixth costal cartilage",
+      "fma": "FMA8194",
+      "kind": "cartilage",
+      "joint": "T6",
+      "vertices": 971,
+      "triangles": 1546,
+      "boundsMM": [
+        [
+          -93.6974,
+          -212.187,
+          1137.56
+        ],
+        [
+          -13.8655,
+          -184.749,
+          1197.25
+        ]
+      ],
+      "sha256": "1899c1c68d67ee20ddb8c5c56ae4123e86f2381560778e459ba9be960091fe25"
+    },
+    {
+      "id": "FJ3344",
+      "name": "Right sixth rib",
+      "fma": "FMA8175",
+      "kind": "bone",
+      "joint": "T6",
+      "vertices": 5168,
+      "triangles": 10246,
+      "boundsMM": [
+        [
+          -134.349,
+          -193.505,
+          1137.91
+        ],
+        [
+          -14.8373,
+          -3.64141,
+          1265.7
+        ]
+      ],
+      "sha256": "7837a7af4e1d0d88f5641d586b46eec12f187777a2a1a68091b8ac712fe9fd52"
+    },
+    {
+      "id": "FJ3345",
+      "name": "Right seventh costal cartilage",
+      "fma": "FMA8248",
+      "kind": "cartilage",
+      "joint": "T7",
+      "vertices": 1538,
+      "triangles": 2450,
+      "boundsMM": [
+        [
+          -109.909,
+          -213.208,
+          1102.56
+        ],
+        [
+          49.5653,
+          -170.775,
+          1186.45
+        ]
+      ],
+      "sha256": "0050053b3b1ccd535dbcc6069ce63273fc7c8acf4861d79f8bc60822ca71da4d"
+    },
+    {
+      "id": "FJ3346",
+      "name": "Right seventh rib",
+      "fma": "FMA8229",
+      "kind": "bone",
+      "joint": "T7",
+      "vertices": 5058,
+      "triangles": 10032,
+      "boundsMM": [
+        [
+          -137.085,
+          -180.203,
+          1105.19
+        ],
+        [
+          -13.6897,
+          -4.48691,
+          1240.27
+        ]
+      ],
+      "sha256": "3c1ce1c3cd41eff22f3afeb17f5fb99c19ab258410933e4a3eec66d51dc8bdc1"
+    },
+    {
+      "id": "FJ3347",
+      "name": "Right eighth rib",
+      "fma": "FMA8283",
+      "kind": "bone",
+      "joint": "T8",
+      "vertices": 4199,
+      "triangles": 8336,
+      "boundsMM": [
+        [
+          -132.968,
+          -162.678,
+          1074.66
+        ],
+        [
+          -13.6765,
+          -4.56449,
+          1211.33
+        ]
+      ],
+      "sha256": "25a1f06af1cd2c5fb2d199c4752d0574ff13f78f7ee3cf4bf8d7284fbcf9363d"
+    },
+    {
+      "id": "FJ3348",
+      "name": "Right ninth rib",
+      "fma": "FMA8364",
+      "kind": "bone",
+      "joint": "T9",
+      "vertices": 3808,
+      "triangles": 7576,
+      "boundsMM": [
+        [
+          -129.098,
+          -135.632,
+          1050.09
+        ],
+        [
+          -15.8646,
+          -7.52907,
+          1185.37
+        ]
+      ],
+      "sha256": "2a06dd17b40f68da73cbd79ab7b8a3b08a072bdd56c6db556b989fbbabe03e96"
+    },
+    {
+      "id": "FJ3349",
+      "name": "Right radius",
+      "fma": "FMA23464",
+      "kind": "bone",
+      "joint": "forearm_R",
+      "vertices": 388,
+      "triangles": 672,
+      "boundsMM": [
+        [
+          -279.535,
+          -126.908,
+          805.835
+        ],
+        [
+          -219.833,
+          -61.1026,
+          1035.05
+        ]
+      ],
+      "sha256": "d3458b34bb7a3160dab00283885bb2371ce1500ac33e9d0a0ea0dad2e1e2b65b"
+    },
+    {
+      "id": "FJ3350",
+      "name": "Right first metacarpal bone",
+      "fma": "FMA24464",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 307,
+      "triangles": 566,
+      "boundsMM": [
+        [
+          -309.577,
+          -153.861,
+          760.281
+        ],
+        [
+          -272.236,
+          -123.627,
+          797.238
+        ]
+      ],
+      "sha256": "4962551f1c846eaba22c7eda7aafc1467a2cc6b533c7f87c6f48f8555087d080"
+    },
+    {
+      "id": "FJ3351",
+      "name": "Right first metatarsal bone",
+      "fma": "FMA24507",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 602,
+      "triangles": 1122,
+      "boundsMM": [
+        [
+          -104.365,
+          -192.182,
+          -65.3292
+        ],
+        [
+          -74.8137,
+          -129.944,
+          -22.1202
+        ]
+      ],
+      "sha256": "09e28d10b82466dbb48636fd78bba411849079a17a3e3e764d03eb3aaa2988b0"
+    },
+    {
+      "id": "FJ3352",
+      "name": "Right second metacarpal bone",
+      "fma": "FMA24466",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 418,
+      "triangles": 748,
+      "boundsMM": [
+        [
+          -292.687,
+          -142.787,
+          718.871
+        ],
+        [
+          -261.82,
+          -117.057,
+          786.869
+        ]
+      ],
+      "sha256": "f4aa91d776740ec27dca5ce611d232290618b93428c7ea7fbd4db9529e1bdf7d"
+    },
+    {
+      "id": "FJ3353",
+      "name": "Right second metatarsal bone",
+      "fma": "FMA24509",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 515,
+      "triangles": 752,
+      "boundsMM": [
+        [
+          -121.273,
+          -187.406,
+          -66.3178
+        ],
+        [
+          -90.6566,
+          -122.448,
+          -18.3247
+        ]
+      ],
+      "sha256": "533241ae747e3189ad0a9f1025b6e0ca435953204f6607a03aedf2288d5b0002"
+    },
+    {
+      "id": "FJ3354",
+      "name": "Right third metacarpal bone",
+      "fma": "FMA24468",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 404,
+      "triangles": 702,
+      "boundsMM": [
+        [
+          -272.346,
+          -142.733,
+          720.84
+        ],
+        [
+          -252.486,
+          -112.326,
+          785.262
+        ]
+      ],
+      "sha256": "df31a45f08bf2c32b5bc5d2642650d455b25d507c31b925812fd69440b9c6688"
+    },
+    {
+      "id": "FJ3355",
+      "name": "Right third metatarsal bone",
+      "fma": "FMA24511",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 423,
+      "triangles": 700,
+      "boundsMM": [
+        [
+          -133.596,
+          -180.857,
+          -66.3774
+        ],
+        [
+          -98.3222,
+          -118.361,
+          -23.6725
+        ]
+      ],
+      "sha256": "f396f0373c00c6717fe8e80b17dbe286d5cd7e0792d9e2ed63868f84d8dfb8bd"
+    },
+    {
+      "id": "FJ3356",
+      "name": "Right fourth metacarpal bone",
+      "fma": "FMA24470",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 340,
+      "triangles": 536,
+      "boundsMM": [
+        [
+          -253.741,
+          -141.971,
+          725.279
+        ],
+        [
+          -241.426,
+          -115.917,
+          785.158
+        ]
+      ],
+      "sha256": "a70fc50b37a88d783fb402913ef085f91b5631f153b96d3272e4b6cbac122c9d"
+    },
+    {
+      "id": "FJ3357",
+      "name": "Right fourth metatarsal bone",
+      "fma": "FMA24513",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 397,
+      "triangles": 674,
+      "boundsMM": [
+        [
+          -142.67,
+          -169.684,
+          -67.3439
+        ],
+        [
+          -101.867,
+          -106.976,
+          -31.9585
+        ]
+      ],
+      "sha256": "a6c267a9f394049b6f6254e7013d45dc46171a9fa0e771a0b87f8484876d0eb0"
+    },
+    {
+      "id": "FJ3358",
+      "name": "Right fifth metacarpal bone",
+      "fma": "FMA24472",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 279,
+      "triangles": 506,
+      "boundsMM": [
+        [
+          -245.314,
+          -144.52,
+          732.016
+        ],
+        [
+          -225.202,
+          -120.076,
+          786.919
+        ]
+      ],
+      "sha256": "08c3ba537dd3930b92e6acdb6cce88d97e7f65afdbff80148295c45705e6ef0d"
+    },
+    {
+      "id": "FJ3359",
+      "name": "Right fifth metatarsal bone",
+      "fma": "FMA24515",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 436,
+      "triangles": 794,
+      "boundsMM": [
+        [
+          -152.331,
+          -155.078,
+          -69.8196
+        ],
+        [
+          -106.458,
+          -89.3821,
+          -39.8794
+        ]
+      ],
+      "sha256": "92cc9757f7af23db447229aa915ebbf8469bc6a0dd6e79040260fc5cf30ef5a3"
+    },
+    {
+      "id": "FJ3360",
+      "name": "Right calcaneus",
+      "fma": "FMA24497",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 739,
+      "triangles": 1262,
+      "boundsMM": [
+        [
+          -100.781,
+          -94.1485,
+          -68.4907
+        ],
+        [
+          -44.8758,
+          -24.0051,
+          -19.1547
+        ]
+      ],
+      "sha256": "907ad52a08977b560a5f4e1cbfa76b558a40cf7812e8f86d3eb268344691e43d"
+    },
+    {
+      "id": "FJ3361",
+      "name": "Right capitate",
+      "fma": "FMA24446",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 256,
+      "triangles": 428,
+      "boundsMM": [
+        [
+          -264.482,
+          -127.492,
+          782.191
+        ],
+        [
+          -248.401,
+          -110.534,
+          804.597
+        ]
+      ],
+      "sha256": "7e1138150e1b490383de620f0635fe7f8bc2d00d408ff8f308c0fbd07903fa3d"
+    },
+    {
+      "id": "FJ3362",
+      "name": "Right clavicle",
+      "fma": "FMA13322",
+      "kind": "bone",
+      "joint": "clavicle_R",
+      "vertices": 583,
+      "triangles": 1146,
+      "boundsMM": [
+        [
+          -145.277,
+          -146.948,
+          1308.62
+        ],
+        [
+          -9.66165,
+          -54.4125,
+          1355.44
+        ]
+      ],
+      "sha256": "2193009a90b96600c3fc2263e42b4b9c138204403e74a938acb240893463c0ea"
+    },
+    {
+      "id": "FJ3364",
+      "name": "Right cuboid bone",
+      "fma": "FMA24528",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 543,
+      "triangles": 932,
+      "boundsMM": [
+        [
+          -115.085,
+          -116.768,
+          -51.1216
+        ],
+        [
+          -82.3665,
+          -83.7327,
+          -22.0883
+        ]
+      ],
+      "sha256": "e1cf0f5c94e416afa98429a347a41eb83e929286c9bad512c98e6193b344d76b"
+    },
+    {
+      "id": "FJ3365",
+      "name": "Right femur",
+      "fma": "FMA24474",
+      "kind": "bone",
+      "joint": "thigh_R",
+      "vertices": 1574,
+      "triangles": 3102,
+      "boundsMM": [
+        [
+          -150.134,
+          -112.192,
+          368.15
+        ],
+        [
+          -31.8943,
+          -49.5302,
+          834.252
+        ]
+      ],
+      "sha256": "fdb4ca8433fbc2c528e2b5e6ed68d659f787febd46401a564920f947f9f76356"
+    },
+    {
+      "id": "FJ3366",
+      "name": "Right fibula",
+      "fma": "FMA24480",
+      "kind": "bone",
+      "joint": "shin_R",
+      "vertices": 593,
+      "triangles": 1142,
+      "boundsMM": [
+        [
+          -120.165,
+          -78.1688,
+          -25.2799
+        ],
+        [
+          -84.3445,
+          -48.4874,
+          359.15
+        ]
+      ],
+      "sha256": "83beeabb5376ad6ac6dcd3c94da33c64e01117f3f248e09b593bf7b1328c5294"
+    },
+    {
+      "id": "FJ3367",
+      "name": "Right hamate",
+      "fma": "FMA24448",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 335,
+      "triangles": 522,
+      "boundsMM": [
+        [
+          -251.928,
+          -133.931,
+          781.293
+        ],
+        [
+          -236.6,
+          -111.406,
+          800.653
+        ]
+      ],
+      "sha256": "c97c99aa9f06724f6abdec33c0c555b2a7618cf215c00cb91b84673ef816ef74"
+    },
+    {
+      "id": "FJ3368",
+      "name": "Right humerus",
+      "fma": "FMA23130",
+      "kind": "bone",
+      "joint": "upperArm_R",
+      "vertices": 2233,
+      "triangles": 3784,
+      "boundsMM": [
+        [
+          -240.841,
+          -100.219,
+          1029.2
+        ],
+        [
+          -140.09,
+          -51.0391,
+          1336.54
+        ]
+      ],
+      "sha256": "7cb62a309c0b5adf510513e1e3c32bcee0c1e8a91446e5ed729f16c195288e32"
+    },
+    {
+      "id": "FJ3369",
+      "name": "Right inferior nasal concha",
+      "fma": "FMA54737",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 572,
+      "triangles": 714,
+      "boundsMM": [
+        [
+          -16.5321,
+          -166.327,
+          1478.52
+        ],
+        [
+          -6.68817,
+          -129.961,
+          1498.48
+        ]
+      ],
+      "sha256": "523538d3ba0fdfa8424e17448358a300c77b3b2025aaf56f7c0fde66fe702758"
+    },
+    {
+      "id": "FJ3370",
+      "name": "Right intermediate cuneiform bone",
+      "fma": "FMA24523",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 288,
+      "triangles": 450,
+      "boundsMM": [
+        [
+          -102.007,
+          -130.534,
+          -34.4366
+        ],
+        [
+          -81.8595,
+          -109.585,
+          -11.3854
+        ]
+      ],
+      "sha256": "908719783b038cab31792beed0d45e36f45a8d32c9efeaca9a17d482392cf2c2"
+    },
+    {
+      "id": "FJ3371",
+      "name": "Right lacrimal bone",
+      "fma": "FMA53645",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 401,
+      "triangles": 702,
+      "boundsMM": [
+        [
+          -18.0419,
+          -165.51,
+          1501.88
+        ],
+        [
+          -7.48647,
+          -150.947,
+          1527.35
+        ]
+      ],
+      "sha256": "35ad9b8362703d264d263b9ef3e748b7fa057102254793168a326f710191ab27"
+    },
+    {
+      "id": "FJ3372",
+      "name": "Sesamoid bone of right foot",
+      "fma": "FMA45097",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 73,
+      "triangles": 80,
+      "boundsMM": [
+        [
+          -94.1604,
+          -184.779,
+          -67.7893
+        ],
+        [
+          -87.0611,
+          -175.493,
+          -61.5882
+        ]
+      ],
+      "sha256": "7e26554089ac5384b11f389b9b2b470f68be84497110f0d28b7903a7e1723c19"
+    },
+    {
+      "id": "FJ3373",
+      "name": "Right lateral cuneiform bone",
+      "fma": "FMA24525",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 395,
+      "triangles": 626,
+      "boundsMM": [
+        [
+          -112.875,
+          -125.232,
+          -40.5644
+        ],
+        [
+          -87.1983,
+          -100.838,
+          -14.8562
+        ]
+      ],
+      "sha256": "8556490856b9f2d9a49f3f2d2e9ff1345962627781901447ee410a24a315c6f3"
+    },
+    {
+      "id": "FJ3374",
+      "name": "Right lunate",
+      "fma": "FMA24437",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 196,
+      "triangles": 332,
+      "boundsMM": [
+        [
+          -252.724,
+          -126.924,
+          797.461
+        ],
+        [
+          -236.202,
+          -110.635,
+          809.82
+        ]
+      ],
+      "sha256": "67c12942e26e3e529b74db046411a52ad59b14b7a045dde33cf3a654c9194fc2"
+    },
+    {
+      "id": "FJ3375",
+      "name": "Right maxilla",
+      "fma": "FMA53649",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 3513,
+      "triangles": 5324,
+      "boundsMM": [
+        [
+          -47.6107,
+          -184.029,
+          1463.99
+        ],
+        [
+          -0.251054,
+          -129.374,
+          1533.35
+        ]
+      ],
+      "sha256": "57c6fc64a4de7ee70888609dae3e61304e6fafb0cbd103b40133e8f2dcb47f9c"
+    },
+    {
+      "id": "FJ3376",
+      "name": "Sesamoid bone of right foot",
+      "fma": "FMA45097",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 104,
+      "triangles": 158,
+      "boundsMM": [
+        [
+          -103.008,
+          -183.56,
+          -69.2641
+        ],
+        [
+          -94.7786,
+          -170.738,
+          -61.7233
+        ]
+      ],
+      "sha256": "1f2b6678ca9af9a1d7348334cd672b371a2e650aa72d8a7711190f227d296e31"
+    },
+    {
+      "id": "FJ3377",
+      "name": "Right medial cuneiform bone",
+      "fma": "FMA24521",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 615,
+      "triangles": 952,
+      "boundsMM": [
+        [
+          -94.1276,
+          -140.507,
+          -45.2732
+        ],
+        [
+          -66.0044,
+          -111.982,
+          -14.2296
+        ]
+      ],
+      "sha256": "66134f5f7465d484db48783a649cf26123e8f4defa4f97183f0fc8e14b44799a"
+    },
+    {
+      "id": "FJ3378",
+      "name": "Right nasal bone",
+      "fma": "FMA53647",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 265,
+      "triangles": 416,
+      "boundsMM": [
+        [
+          -9.14871,
+          -190.833,
+          1501.17
+        ],
+        [
+          -0.741411,
+          -169.585,
+          1533.19
+        ]
+      ],
+      "sha256": "0f520a998385d99a6690ae1210ef772ff42668290f7cb9f680663d9ba859dd1c"
+    },
+    {
+      "id": "FJ3379",
+      "name": "Right palatine bone",
+      "fma": "FMA53655",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 1132,
+      "triangles": 1736,
+      "boundsMM": [
+        [
+          -28.8104,
+          -149.907,
+          1470.45
+        ],
+        [
+          0.147221,
+          -103.313,
+          1513.34
+        ]
+      ],
+      "sha256": "1afc5cf78d1e04ba48644f19c2cf160cc2aaaf214c6a0b3701cd75ba5f27689e"
+    },
+    {
+      "id": "FJ3380",
+      "name": "Right parietal bone",
+      "fma": "FMA52788",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 8028,
+      "triangles": 13002,
+      "boundsMM": [
+        [
+          -76.1885,
+          -127.886,
+          1517.88
+        ],
+        [
+          5.00244,
+          14.8314,
+          1636.27
+        ]
+      ],
+      "sha256": "9d80649d038eb8882735f8606791f0ccd20da7ad2bc2523889b13a568c46f23b"
+    },
+    {
+      "id": "FJ3381",
+      "name": "Right patella",
+      "fma": "FMA24486",
+      "kind": "bone",
+      "joint": "thigh_R",
+      "vertices": 178,
+      "triangles": 306,
+      "boundsMM": [
+        [
+          -102.288,
+          -122.727,
+          361.486
+        ],
+        [
+          -60.6208,
+          -100.992,
+          400.796
+        ]
+      ],
+      "sha256": "e07c666107a37756b5ab9d521c54e17a3b6e465304f72468af311fd869b0af95"
+    },
+    {
+      "id": "FJ3382",
+      "name": "Right pisiform",
+      "fma": "FMA24441",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 110,
+      "triangles": 190,
+      "boundsMM": [
+        [
+          -240.22,
+          -137.658,
+          789.675
+        ],
+        [
+          -231.956,
+          -127.249,
+          801.325
+        ]
+      ],
+      "sha256": "5be66695e3fbbc4d11b4ffd5d499796f8d690413c232802c046fdf4959f150f2"
+    },
+    {
+      "id": "FJ3383",
+      "name": "Right scaphoid",
+      "fma": "FMA24435",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 195,
+      "triangles": 322,
+      "boundsMM": [
+        [
+          -273.06,
+          -126.663,
+          796.354
+        ],
+        [
+          -249.332,
+          -111.574,
+          811.79
+        ]
+      ],
+      "sha256": "dc1ed5307ada2d3fc6f1e6cd91ab439c34383cf7ad943515ba652e2fa18bd383"
+    },
+    {
+      "id": "FJ3384",
+      "name": "Right scapula",
+      "fma": "FMA13395",
+      "kind": "bone",
+      "joint": "clavicle_R",
+      "vertices": 13118,
+      "triangles": 26172,
+      "boundsMM": [
+        [
+          -166.464,
+          -102.856,
+          1183.96
+        ],
+        [
+          -57.0538,
+          5.08275,
+          1349.86
+        ]
+      ],
+      "sha256": "08014176403e58447e7f86b4fabb54a73748e098ffb33daf7a0b804c49ec1ffc"
+    },
+    {
+      "id": "FJ3385",
+      "name": "Right talus",
+      "fma": "FMA24482",
+      "kind": "bone",
+      "joint": "foot_R",
+      "vertices": 812,
+      "triangles": 1380,
+      "boundsMM": [
+        [
+          -90.1136,
+          -105.569,
+          -31.1561
+        ],
+        [
+          -49.6273,
+          -48.754,
+          3.11093
+        ]
+      ],
+      "sha256": "e6abb00bcb2dabd8057d59e2d643e232d719bcf5c6a45d3ed31486ec2d4089c0"
+    },
+    {
+      "id": "FJ3386",
+      "name": "Right temporal bone",
+      "fma": "FMA52738",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 3102,
+      "triangles": 4928,
+      "boundsMM": [
+        [
+          -73.9894,
+          -133.736,
+          1475.57
+        ],
+        [
+          -12.6951,
+          -35.0126,
+          1551.53
+        ]
+      ],
+      "sha256": "6afc99cc5def21a5241cf2dd73a8df98df02039a0643a10b710472b00faff168"
+    },
+    {
+      "id": "FJ3387",
+      "name": "Right tibia",
+      "fma": "FMA24477",
+      "kind": "bone",
+      "joint": "shin_R",
+      "vertices": 857,
+      "triangles": 1664,
+      "boundsMM": [
+        [
+          -109.353,
+          -114.835,
+          -6.03716
+        ],
+        [
+          -35.216,
+          -52.0729,
+          373.92
+        ]
+      ],
+      "sha256": "4f206c177346e599d4d832d4fafc4b2994d2390b4eeefa9a0bc1009685cf2f86"
+    },
+    {
+      "id": "FJ3388",
+      "name": "Right trapezium",
+      "fma": "FMA24443",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 277,
+      "triangles": 434,
+      "boundsMM": [
+        [
+          -281.722,
+          -134.576,
+          785.805
+        ],
+        [
+          -264.938,
+          -117.73,
+          805.733
+        ]
+      ],
+      "sha256": "d3d640e0624f9f0a6215f37b01ba6ad673de2244b476f59f18503393116b915b"
+    },
+    {
+      "id": "FJ3389",
+      "name": "Right trapezoid",
+      "fma": "FMA23725",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 271,
+      "triangles": 360,
+      "boundsMM": [
+        [
+          -273.261,
+          -128.388,
+          782.865
+        ],
+        [
+          -262.14,
+          -113.527,
+          795.311
+        ]
+      ],
+      "sha256": "299278c28081f8fe3a6e1b0b95ef4eab4d6b6a1c481bba08cb8f210d2baaf616"
+    },
+    {
+      "id": "FJ3390",
+      "name": "Right triquetral",
+      "fma": "FMA24439",
+      "kind": "bone",
+      "joint": "hand_R",
+      "vertices": 139,
+      "triangles": 170,
+      "boundsMM": [
+        [
+          -242.766,
+          -129.736,
+          788.769
+        ],
+        [
+          -232.157,
+          -114.631,
+          802.59
+        ]
+      ],
+      "sha256": "1b2527c0c80f44afe54d35a7951c577ff8ffc271fe4ebcc0e4716e53475cf52c"
+    },
+    {
+      "id": "FJ3391",
+      "name": "Right ulna",
+      "fma": "FMA23467",
+      "kind": "bone",
+      "joint": "forearm_R",
+      "vertices": 500,
+      "triangles": 834,
+      "boundsMM": [
+        [
+          -247.179,
+          -123.494,
+          805.173
+        ],
+        [
+          -196.881,
+          -44.7992,
+          1052.45
+        ]
+      ],
+      "sha256": "9bb74a6d35da93b4fc7a7ebb21b228290348d318bbf8772c74a196d84c8e439d"
+    },
+    {
+      "id": "FJ3392",
+      "name": "Right zygomatic bone",
+      "fma": "FMA52892",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 934,
+      "triangles": 1556,
+      "boundsMM": [
+        [
+          -64.5779,
+          -161.453,
+          1480.64
+        ],
+        [
+          -33.2346,
+          -121.774,
+          1536.64
+        ]
+      ],
+      "sha256": "f57ad5a328448831906197c664eb6f867a5129686118ec13ad2fe266397af263"
+    },
+    {
+      "id": "FJ3393",
+      "name": "Sacrum",
+      "fma": "FMA16202",
+      "kind": "bone",
+      "joint": "pelvis",
+      "vertices": 5293,
+      "triangles": 9922,
+      "boundsMM": [
+        [
+          -59.5912,
+          -81.3964,
+          782.837
+        ],
+        [
+          58.2029,
+          7.25375,
+          927.2
+        ]
+      ],
+      "sha256": "5390914955b434b01c0328929479926c45ef65b7cf251ba71b200d7c3322a47d"
+    },
+    {
+      "id": "FJ3394",
+      "name": "Sphenoid bone",
+      "fma": "FMA52736",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 4957,
+      "triangles": 8154,
+      "boundsMM": [
+        [
+          -56.3198,
+          -145.019,
+          1478.91
+        ],
+        [
+          55.0329,
+          -90.4127,
+          1548.46
+        ]
+      ],
+      "sha256": "a26bc20212d6be9d94f59b9dd73f52fe243084542008041abe559e8eb1fe70aa"
+    },
+    {
+      "id": "FJ3395",
+      "name": "Vomer",
+      "fma": "FMA9710",
+      "kind": "bone",
+      "joint": "head",
+      "vertices": 3660,
+      "triangles": 7218,
+      "boundsMM": [
+        [
+          -6.11122,
+          -165.807,
+          1474.59
+        ],
+        [
+          4.81104,
+          -110.747,
+          1518.11
+        ]
+      ],
+      "sha256": "eb7803276cf5a8b22cad6f06110d22167f175c6b6fc36c8d29ba64a6ba30740d"
+    }
+  ]
+}

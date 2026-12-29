@@ -358,3 +358,13 @@ skin.inspect 是只读操作。检查当前姿态的绑定皮肤主体，不包�
 - degenerateFaces、boundaryEdges、nonManifoldEdges、inconsistentEdges 分别统计退化面、边界边、超过两面共享的边和两侧绕向不一致的边。退化面不参与边统计。跨骨边全局计一次，在两侧分区各计一次。
 
 运行 `python3 examples/quality.py build/bfs-cli demo28`，输出目录需尚未创建。示例用同一跑步动作的第 4 帧（从 0 开始）对比三种设置，并生成 36 档角色、动作、图集、逐帧 scan.json 和三份分区报告。
+
+## 人体骨骼图谱
+
+详见 [数据许可和坐标](anatomy/README.md)。bfs-cli 同目录需要配套 skeleton.glb。以下请求从静止姿态独立计算，无须 create，不改变会话 revision。每帧使用新 requestId。
+
+- anatomy.inspect 返回米制世界包围盒 bounds、顶点及面数、joints 的父节点、世界支点 pivot、世界四元数 worldRotation 和 parts 的解剖信息。root 选控制节点及其后代，默认 pelvis。part 按 FJ 编号进一步筛选网格。
+- rotations 按控制节点名指定局部旋转，三元数组为 Qt fromEulerAngles 的 X、Y、Z 角度，各在 ±180° 内。四元数组为单位四元数 [x,y,z,w]。未指定的节点沿用静止局部姿态。
+- anatomy.render 接受相同选择与姿态。file 必填，输出未占用的 PNG 文件。highlight 为选区内 FJ 编号。width、height 默认 720、1440，各限 32 到 2048。yaw 和 pitch 默认为零，分别限 ±180° 和 ±90°。每帧根据选区自动取景。
+
+在空输出目录中运行 bfs-cli < examples/anatomy.jsonl 或 python3 examples/elbow.py | bfs-cli（路径按安装位置调整）。后者输出 36 帧左肘屈伸。

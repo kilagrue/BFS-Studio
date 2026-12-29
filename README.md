@@ -1,4 +1,6 @@
-# BFS 0.28
+# BFS 0.29
+[人体骨骼图谱、来源和许可](anatomy/README.md) · [GLB 模型](anatomy/skeleton.glb) · [动作示例](examples/elbow.py)
+
 [网格采样、平滑与折角探针](API.md#网格采样与折角探针)
 [局部雕刻与镜像](API.md#局部雕刻与镜像)
 [多肌束与跨关节驱动](API.md#多肌束与跨关节驱动)

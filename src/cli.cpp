@@ -1,3 +1,4 @@
+#include "anatomy.h"
 #include "binding.h"
 #include "compile.h"
 #include "curvature.h"
@@ -12,6 +13,7 @@
 #include "surface.h"
 #include <QBuffer>
 #include <QColor>
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QImageReader>
 #include <QJsonArray>
@@ -24,20 +26,17 @@
 #include <cmath>
 #include <iostream>
 using namespace bfs;
-const QStringList operations = {"capabilities",  "validate",
-                                "create",        "inspect",
-                                "apply",         "save",
-                                "load",          "export",
-                                "render",        "skeleton.create",
-                                "pose.set",      "pose.reset",
-                                "pose.get",      "pose.matrix",
-                                "probe.read",    "diagnose",
-                                "mesh.set",      "skin.inspect",
-                                "ik.solve",      "rig.solve",
-                                "motion.create", "motion.sample",
-                                "motion.atlas",  "motion.bake",
-                                "face.set",      "hands.set",
-                                "feet.plant",    "feet.read"};
+const QStringList operations = {
+    "anatomy.inspect", "anatomy.render", "capabilities",
+    "validate",        "create",         "inspect",
+    "apply",           "save",           "load",
+    "export",          "render",         "skeleton.create",
+    "pose.set",        "pose.reset",     "pose.get",
+    "pose.matrix",     "probe.read",     "diagnose",
+    "mesh.set",        "skin.inspect",   "ik.solve",
+    "rig.solve",       "motion.create",  "motion.sample",
+    "motion.atlas",    "motion.bake",    "face.set",
+    "hands.set",       "feet.plant",     "feet.read"};
 
 O describe(const Compiled &c) {
   Body body;
@@ -270,6 +269,9 @@ class Session {
       fail("VERSION", "/apiVersion", "Expected 1");
     if (!operations.contains(op))
       fail("OP", "/op", "Unknown operation");
+    if (op == "anatomy.inspect" || op == "anatomy.render")
+      return anatomy(
+          req, op == "anatomy.render" ? filename(req["file"], "render") : S{});
     QStringList keys = {"requestId", "op", "apiVersion"};
     if (op == "validate" || op == "create")
       keys << "model";
@@ -825,7 +827,8 @@ public:
     return reply;
   }
 };
-int main() {
+int main(int argc, char **argv) {
+  QCoreApplication app(argc, argv);
   Session session;
   std::string line;
   while (std::getline(std::cin, line)) {

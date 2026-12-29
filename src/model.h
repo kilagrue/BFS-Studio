@@ -18,6 +18,7 @@ struct Bone {
   Vec offset;
   QString textureFile;
   int textureOpacity = 100;
+  int muscleGain = -1, musclePeak = 50, muscleTone = 0;
   QQuaternion local() const {
     return (QQuaternion::fromEulerAngles(0, twist, bend) * pose).normalized();
   }
@@ -37,6 +38,8 @@ struct Face {
 struct Body {
   struct Muscle {
     float activation = 0, centerScale = 1;
+    float peakScale = 1;
+    bool limited = false;
   };
   std::vector<Muscle> muscles;
   std::vector<QQuaternion> rotations;

@@ -182,32 +182,44 @@ void Body::build(const Project &doc) {
   muscles.resize(count);
   constexpr int stride = sides + 1, perBone = rings * sides * 3;
   for (int i = 0; i < count; i++) {
-    if (children[i] != 1)
-      continue;
-    const auto &child = doc.bones[next[i]];
-    const auto &id = doc.bones[i].boneId;
-    float gain = 0;
-    for (const auto &side : {QString("_L"), QString("_R")}) {
-      if (id == "upperArm" + side && child.boneId == "forearm" + side)
-        gain = .16f;
-      if (id == "thigh" + side && child.boneId == "shin" + side)
-        gain = .11f;
+    const auto &bone = doc.bones[i];
+    float gain = std::max(0, bone.muscleGain) * .01f;
+    float swing = 0;
+    if (children[i] == 1) {
+      const auto &child = doc.bones[next[i]];
+      if (bone.muscleGain < 0) {
+        for (const auto &side : {QString("_L"), QString("_R")}) {
+          if (bone.boneId == "upperArm" + side &&
+              child.boneId == "forearm" + side)
+            gain = .16f;
+          if (bone.boneId == "thigh" + side && child.boneId == "shin" + side)
+            gain = .11f;
+        }
+      }
+      swing = std::clamp(1.f - (child.pose.normalized() * Vec(1, 0, 0)).x(),
+                         0.f, 1.f);
     }
     if (!gain)
       continue;
-    // Swing of the child's longitudinal axis ignores pure local twist.
-    float activation = std::clamp(
-        1.f - (child.pose.normalized() * Vec(1, 0, 0)).x(), 0.f, 1.f);
+    float activation = std::lerp(bone.muscleTone * .01f, 1.f, swing);
     if (activation < 1e-6f)
       continue;
     auto &muscle = muscles[i];
     muscle.activation = activation;
+    muscle.limited = true;
     int middle = ends[i] - 4 * stride;
     constexpr float shape[] = {-.7f, .05f, 1.f, .05f, -.7f};
+    // Translate the belly profile by at most one ring without moving the seams.
+    float shift = (bone.musclePeak - 50) / 12.f;
+    float profile[5];
+    for (int k = 0; k < 5; k++)
+      profile[k] =
+          std::lerp(shape[k], shape[std::clamp(k + (shift > 0 ? -1 : 1), 0, 4)],
+                    std::abs(shift));
     auto deform = [&](float scale, bool bind) {
       for (int k = 0; k < 5; k++) {
         int center = middle + (k - 2) * stride;
-        float factor = scale * (1 + gain * activation * shape[k]);
+        float factor = scale * (1 + gain * activation * profile[k]);
         for (int j = 1; j <= sides; j++) {
           auto v = rest[center + j] - rest[center];
           points[center + j] = rest[center] + v * factor;
@@ -243,7 +255,10 @@ void Body::build(const Project &doc) {
         hi = mid;
     }
     if (deform(hi, false) > 0) {
-      muscle.centerScale = hi * (1 + gain * activation);
+      muscle.limited = false;
+      muscle.centerScale = hi * (1 + gain * activation * profile[2]);
+      muscle.peakScale = hi * (1 + gain * activation *
+                                       *std::max_element(profile, profile + 5));
       rest = points;
     }
   }

@@ -57,9 +57,18 @@ O describe(const Compiled &c) {
   A tissue;
   struct Stats {
     double bind = 0, posed = 0, minimum = 1e30;
+    double shortest = 1, longest = 1;
     int bad = 0;
   };
   std::vector<Stats> stats(c.order.size());
+  for (const auto &e : body.edges) {
+    if (e.length <= 0)
+      continue;
+    double ratio = (body.points[e.i] - body.points[e.j]).length() / e.length;
+    auto &st = stats[body.owner[e.j]];
+    st.shortest = std::min(st.shortest, ratio);
+    st.longest = std::max(st.longest, ratio);
+  }
   for (auto &t : body.cells) {
     auto [a, b, d, e] = t.ids;
     auto &p = body.points;
@@ -82,6 +91,10 @@ O describe(const Compiled &c) {
     tissue.append(O{{"bone", c.order[i]},
                     {"activation", muscle.activation},
                     {"centerScale", muscle.centerScale},
+                    {"peakScale", muscle.peakScale},
+                    {"muscleLimited", muscle.limited},
+                    {"compression", 1 - st.shortest},
+                    {"stretch", st.longest - 1},
                     {"volumeRatio", st.bind ? st.posed / st.bind : 0.},
                     {"minCellRatio", st.minimum},
                     {"invalidCells", st.bad}});

@@ -86,6 +86,7 @@ const Surface &SkinBinding::pose(Project project, const Body &body) {
            "Correct inverted flesh before posing skin");
   }
   for (auto &b : project.bones) {
+    b.muscleTone = 0;
     b.pose = {};
     b.offset = {};
   }

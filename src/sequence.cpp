@@ -273,6 +273,8 @@ RigSolution Motion::sequence(double frame) const {
     for (size_t j = 0; j < project.bones.size(); j++) {
       auto &b = project.bones[j];
       b.pose = QQuaternion::slerp(old.bones[j].pose, b.pose, w).normalized();
+      b.muscleTone = qRound(
+          std::lerp(float(old.bones[j].muscleTone), float(b.muscleTone), w));
       b.offset = (1 - w) * old.bones[j].offset + w * b.offset;
     }
     double elapsed = std::max(0., frame - starts[index]);

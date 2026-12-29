@@ -71,6 +71,7 @@ Compiled compileModel(O model) {
         S ref = meat ? "bone" : "flesh";
         if (meat) {
           auto required = o;
+          required.remove("muscle");
           required.remove("profile");
           required.remove("pins");
           required.remove("contour");
@@ -147,6 +148,14 @@ Compiled compileModel(O model) {
       }
       added.boneId = id;
       added.fleshId = fid;
+      if (f.contains("muscle")) {
+        S mp = fp + "/muscle";
+        auto m = f["muscle"].toObject();
+        fields(m, mp, {"gain", "peak", "tone"});
+        added.muscleGain = number(m["gain"], mp + "/gain", 0, 35);
+        added.musclePeak = number(m["peak"], mp + "/peak", 38, 62);
+        added.muscleTone = number(m["tone"], mp + "/tone", 0, 100);
+      }
       added.skinId = s["id"].toString();
       if (s.contains("texture")) {
         S tp = paths[added.skinId] + "/texture";
@@ -232,6 +241,10 @@ O migrate(Project p) {
         {"radius", b.radius / 10.},
         {"stiffness", b.stiffness},
         {"damping", b.damping}};
+    if (b.muscleGain >= 0)
+      f["muscle"] = O{{"gain", b.muscleGain},
+                      {"peak", b.musclePeak},
+                      {"tone", b.muscleTone}};
     if (b.contour[0][0]) {
       A rings;
       for (auto pair : b.contour)
@@ -284,12 +297,14 @@ O patch(O model, A edits) {
         if (layer == "bones")
           allowed << "pose" << "offset";
         if (layer == "flesh")
-          allowed << "profile" << "pins" << "contour";
+          allowed << "muscle" << "profile" << "pins" << "contour";
         if (layer == "skins")
           allowed << "texture";
         fields(props, path + "/set", allowed, false);
         for (auto key : props.keys())
-          if (layer == "skins" && key == "texture" && props[key].isNull())
+          if (((layer == "skins" && key == "texture") ||
+               (layer == "flesh" && key == "muscle")) &&
+              props[key].isNull())
             item.remove(key);
           else
             item[key] = props[key];

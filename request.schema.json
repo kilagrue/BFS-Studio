@@ -123,6 +123,9 @@
               },
               "contour": {
                 "$ref": "#/$defs/contour"
+              },
+              "muscle": {
+                "$ref": "#/$defs/muscle"
               }
             },
             "required": [
@@ -777,6 +780,13 @@
           "required": [
             "mode"
           ]
+        },
+        "muscleTone": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/channel"
+          }
         }
       },
       "additionalProperties": false
@@ -1043,6 +1053,32 @@
         }
       },
       "additionalProperties": false
+    },
+    "muscle": {
+      "type": "object",
+      "required": [
+        "gain",
+        "peak",
+        "tone"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 35
+        },
+        "peak": {
+          "type": "integer",
+          "minimum": 38,
+          "maximum": 62
+        },
+        "tone": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
     }
   },
   "oneOf": [
@@ -1265,6 +1301,16 @@
                     "anyOf": [
                       {
                         "$ref": "#/$defs/texture"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "muscle": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/muscle"
                       },
                       {
                         "type": "null"

@@ -237,3 +237,24 @@ clip.hands 支持常量、函数和 [相位,值] 关键帧，采样规则同表�
 shape.footWidth 为可选整数百分比 80 至 120，启用带足弓的九截面脚形。feet.read 读取相对水平地面 floor 的接触信息。feet.plant 一次性沿世界 Y 轴平移根骨，把最低脚底对齐到该高度，返回 shiftY 并清除动作。请在创建动作前调用。它不会逐帧锁脚或调整膝关节。
 
 每侧返回后跟 heel、足弓 arch、前掌 forefoot 和最低点 lowest 的世界坐标。clearance 是最低点的有符号离地高度，绝对值小于 0.001 时 contact 为真，penetration 为穿地深度。测量基于肉体网格，平滑后的可见表面可能略有偏差。
+
+## 局部肌肉
+
+运行 `python3 examples/muscle.py build/bfs-cli flex-demo` 可生成固定骨架的上臂收缩特写、透明图集和逐帧探针。目录需尚未创建。特写会裁切躯干，edgeCells 提示属于预期结果。
+
+在新建人型后，可以用以下请求配置左上臂并创建循环动作。
+
+```json
+{"apiVersion":1,"requestId":"arm","op":"apply","expectedRevision":1,"changes":[{"id":"upperArm_L_volume","set":{"muscle":{"gain":32,"peak":50,"tone":0}}}]}
+{"apiVersion":1,"requestId":"flex","op":"motion.create","expectedRevision":2,"clip":{"frames":32,"fps":24,"loop":true,"layers":[],"constraints":[],"muscleTone":{"upperArm_L":{"wave":"cos","base":50,"amplitude":-50,"cycles":1,"phase":0}}}}
+```
+
+apply 指向肉体 ID，muscleTone 以骨骼 ID 为键。muscle 三项均为整数，作为整体设置。传 null 恢复该部位的默认规则。保存用 BFS4，旧版 BFS 1 无法保存这些字段。
+
+- gain 为隆起幅度（0–35%），0 禁用。实际倍率受体积补偿影响。
+- peak 为峰值位置（38–62，50 居中）。数值越大越靠近骨末端，相邻截面之间插值。
+- tone 为基础激活百分比（0–100）。恰有一个子骨时，激活度从基础值随子骨摆动增加至 1。末端和分叉部位只使用基础值。原有 stiffness、damping 仍控制动力学响应。
+
+普通动作的 muscleTone 支持常数、正弦、余弦及三次贝塞尔曲线。只可控制已配置 muscle 的骨段，采样值限制在 0–100 后取整。序列过渡混合张力，overlay 只覆盖旋转。烘焙帧返回 muscleTone，循环接缝返回 maxToneDelta。
+
+tissue 中 peakScale 表示五个内部截面中的最大半径倍率，muscleLimited 表示体积补偿失败并保留原网格。compression 与 stretch 分别是该段参与约束的网格边相对绑定长度的最大缩短和伸长比例，0.2 表示 20%。这些读数包含关节弯曲的影响。它们不代表真实组织应力，也不能检测所有表面自交。

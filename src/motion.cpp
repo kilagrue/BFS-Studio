@@ -131,6 +131,9 @@ Motion::Motion(O model, O definition) : base(model), clip(definition) {
     return;
   }
   O required = clip;
+  if (clip.contains("muscleTone") &&
+      required.take("muscleTone").toObject().empty())
+    fail("MUSCLE", "/clip/muscleTone", "Expected nonempty bone channels");
   if (clip.contains("gait") && !required.take("gait").isObject())
     fail("GAIT", "/clip/gait", "Expected object");
   if (clip.contains("hands") && required.take("hands").toObject().empty())
@@ -196,6 +199,15 @@ RigSolution Motion::atPhase(double u, double cycles) const {
       b.pose = QQuaternion::slerp(b.pose, add ? b.pose * q : q, w).normalized();
     }
   }
+  auto tones = clip.value("muscleTone").toObject();
+  for (auto id : tones.keys()) {
+    S path = "/clip/muscleTone/" + id;
+    int index = compiled.order.indexOf(id);
+    if (index < 0 || bones[index].muscleGain < 0)
+      fail("MUSCLE", path, "Configure flesh.muscle first");
+    bones[index].muscleTone =
+        qRound(std::clamp(channel(tones[id], path, u), 0., 100.));
+  }
   auto model = migrate(compiled.project);
   if (clip.contains("expression"))
     model["face"] = controls(clip["expression"].toObject(),
@@ -246,6 +258,12 @@ O Motion::bake() const {
     O frame{{"time", double(i) / fps},
             {"offset", xyz(c.project.bones.front().offset)},
             {"rotations", rotations}};
+    O tones;
+    for (auto &b : c.project.bones)
+      if (b.muscleGain >= 0)
+        tones[b.boneId] = b.muscleTone;
+    if (!tones.empty())
+      frame["muscleTone"] = tones;
     if (!c.project.face.isUndefined())
       frame["face"] = c.project.face;
     if (!c.project.hands.isUndefined())
@@ -328,6 +346,13 @@ O Motion::bake() const {
                    {"rootDistance", (startPose.bones.front().offset -
                                      endPose.bones.front().offset)
                                         .length()}};
+    int toneDelta = -1;
+    for (size_t i = 0; i < startPose.bones.size(); i++)
+      if (startPose.bones[i].muscleGain >= 0)
+        toneDelta = std::max(toneDelta, std::abs(startPose.bones[i].muscleTone -
+                                                 endPose.bones[i].muscleTone));
+    if (toneDelta >= 0)
+      diagnostics["maxToneDelta"] = toneDelta;
     if (!startPose.hands.isUndefined()) {
       int delta = 0;
       for (auto k : handChannels())

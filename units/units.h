@@ -65,7 +65,7 @@ struct Model {
   O grow(const O &req, O &report) const;
   O deform(const O &controls, Motion *state = nullptr, double dt = 0,
            double omega = 0, double damping = 0,
-           const O &activation = {}) const;
+           const O &activation = {}, double contactToleranceMM = 0) const;
   O step(Motion &state, const O &request) const;
 };
 } // namespace bfs::units

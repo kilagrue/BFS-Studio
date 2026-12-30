@@ -61,7 +61,9 @@ O Model::driveChain(const O &req, Motion &state) const {
                               "rigidCollision",
                               "fleshFeedback",
                               "passiveContact",
-                              "localContact"};
+                              "localContact",
+                              "tendons",
+                              "contactToleranceMM"};
   for (auto key : req.keys())
     if (!fields.contains(key))
       reject(key, "unexpected field");
@@ -98,8 +100,8 @@ O Model::driveChain(const O &req, Motion &state) const {
       reject(key, "expected hinge or solid-mode ball");
   }
   int n = coords.size();
-  if (n < 1 || n > 12)
-    reject("joints", "expected 1 to 12 coordinates");
+  if (n < 1 || n > 16)
+    reject("joints", "expected 1 to 16 coordinates");
   if (state.time > 0 && (state.driven != mode || int(state.rates.size()) != n))
     reject("joints", "resetMotion before changing drives");
   auto below = [&](S body, S root) {
@@ -285,6 +287,43 @@ O Model::driveChain(const O &req, Motion &state) const {
       if (!(M[i][i] > 0))
         reject(js[i].id, "no moving inertia");
   };
+  // Reduced tendon actuator: signed moment arms are the gradient of
+  // excursion w.r.t. the joint coordinates. No geometry or extra mass.
+  struct Tendon {
+    S id;
+    double pull, stiffness, slack;
+    Row arms;
+  };
+  std::vector<Tendon> tendons;
+  if (req.contains("tendons") && !req.value("tendons").isObject())
+    reject("tendons", "expected actuator map");
+  O paths = req.value("tendons").toObject();
+  for (auto id : paths.keys()) {
+    O path = paths.value(id).toObject();
+    O arms = path.value("momentArmsMM").toObject();
+    if (id.isEmpty() || path.size() != 3 + int(path.contains("slackMM")) || arms.isEmpty())
+      reject(id, "expected pullMM, stiffnessNPerMM and momentArmsMM");
+    Tendon tendon{id, number(path, "pullMM", 0, 1e4),
+                  number(path, "stiffnessNPerMM", 1e-9, 1e6),
+                  path.contains("slackMM") ? number(path, "slackMM", 0, 1e4) : 0., Row(n)};
+    for (int i = 0; i < n; ++i) {
+      const S &key = js[i].id;
+      if (!arms.contains(key))
+        continue;
+      double arm = number(arms, key, -1e4, 1e4);
+      if (arm == 0)
+        reject(key, "moment arm must be nonzero");
+      tendon.arms[i] = arm;
+      arms.remove(key);
+    }
+    if (!arms.isEmpty())
+      reject(id, "unknown tendon coordinate");
+    tendons.push_back(tendon);
+  }
+  double tolerance = req.contains("contactToleranceMM")
+                         ? number(req, "contactToleranceMM", 0, 1e-4)
+                         : 0;
+  O tendonForces;
   O stiffness = req.value("stiffnessNPerMM").toObject(),
     levels = req.value("activation").toObject();
   if (!req.value("stiffnessNPerMM").isObject())
@@ -354,6 +393,7 @@ O Model::driveChain(const O &req, Motion &state) const {
     reject("localContact", "requires passiveContact");
   int probes = 0;
   Row reducedSteps(n);
+  A fleshEvents;
   double dissipated = 0;
   Row tissue(n);
   int count = std::ceil(dt * (solid ? 480 : 240)), steps = 0, hits = 0,
@@ -393,11 +433,34 @@ O Model::driveChain(const O &req, Motion &state) const {
         }
       forces[p.id] = O{{"tensionN", force}, {"torqueNm", torques}};
     }
+    Row tendonTau(n), positive(n), negative(n);
+    for (const auto &t : tendons) {
+      double excursion = 0;
+      for (int i = 0; i < n; ++i)
+        excursion += t.arms[i] * angle[i];
+      double extension = std::max(0., t.pull - t.slack - excursion);
+      double tension = t.stiffness * extension;
+      O torques;
+      for (int i = 0; i < n; ++i) {
+        if (t.arms[i] == 0)
+          continue;
+        double moment = .001 * t.arms[i] * tension;
+        tendonTau[i] += moment;
+        positive[i] += std::max(0., moment);
+        negative[i] += std::max(0., -moment);
+        torques[js[i].id] = moment;
+      }
+      tendonForces[t.id] = O{{"excursionMM", excursion},
+                             {"extensionMM", extension},
+                             {"tensionN", tension},
+                             {"elasticJ", .0005 * tension * extension},
+                             {"torqueNm", torques}};
+    }
     auto A = M;
     for (int i = 0; i < n; i++) {
       auto &j = js[i];
-      rhs[i] =
-          h * (tau[i] + weight[i] - bias[i] + j.load - j.spring * angle[i]);
+      rhs[i] = h * (tau[i] + tendonTau[i] + weight[i] - bias[i] + j.load -
+                    j.spring * angle[i]);
       for (int l = 0; l < n; l++)
         rhs[i] += M[i][l] * speed[l];
       A[i][i] += h * j.drag;
@@ -441,11 +504,16 @@ O Model::driveChain(const O &req, Motion &state) const {
         ctl["order"] = j.order;
       controls[j.joint] = ctl;
       trial.rates[j.id] = speed[i];
-      joints[j.id] = O{{"speedRadS", speed[i]},
-                       {"muscleNm", tau[i]},
-                       {"gravityNm", weight[i]},
-                       {"biasNm", bias[i]},
-                       {"limitImpulseNms", impulses[i]}};
+      O report{{"speedRadS", speed[i]},
+               {"muscleNm", tau[i]},
+               {"gravityNm", weight[i]},
+               {"biasNm", bias[i]},
+               {"limitImpulseNms", impulses[i]}};
+      if (!tendons.empty()) {
+        report["tendonNm"] = tendonTau[i];
+        report["opposingNm"] = std::min(positive[i], negative[i]);
+      }
+      joints[j.id] = report;
     }
     if (collide) {
       Row proposed = angle;
@@ -574,8 +642,10 @@ O Model::driveChain(const O &req, Motion &state) const {
       }
     }
     auto advance = [&](Motion &m, const O &ctl) {
-      return step(m,
-                  O{{"controls", ctl}, {"dt", h}, {"activation", activation}});
+      return step(m, O{{"controls", ctl},
+                       {"dt", h},
+                       {"activation", activation},
+                       {"contactToleranceMM", tolerance}});
     };
     auto reaction = [&](const Motion &m, int i) {
       double kick = 0;
@@ -704,6 +774,12 @@ O Model::driveChain(const O &req, Motion &state) const {
         joints[js[i].id] = row;
       }
     }
+    for (auto hit : result.value("fleshEvents").toArray()) {
+      O event = hit.toObject();
+      event["substep"] = steps + event.value("substep").toInt();
+      event["endOffsetSeconds"] = (k - 1) * h + event.value("endOffsetSeconds").toDouble();
+      fleshEvents.append(event);
+    }
     steps += result.value("substeps").toInt();
     hits += result.value("contactSteps").toInt();
     boneHits += result.value("boneContactSteps").toInt();
@@ -738,6 +814,11 @@ O Model::driveChain(const O &req, Motion &state) const {
                       {"gravityPotentialJ", potential},
                       {"massMatrixKgM2", matrix},
                       {"jointSteps", count}};
+  if (!tendons.empty()) {
+    O chain = result["chain"].toObject();
+    chain["lastStepTendons"] = tendonForces;
+    result["chain"] = chain;
+  }
   if (passive)
     result["passiveContact"] =
         O{{"probeCount", probes}, {"removedKineticJ", dissipated}};
@@ -748,6 +829,7 @@ O Model::driveChain(const O &req, Motion &state) const {
   }
   result["substeps"] = steps;
   result["contactSteps"] = hits;
+  result["fleshEvents"] = fleshEvents;
   result["boneContactSteps"] = boneHits;
   result["peakResidualMM"] = peak;
   trial.driven = mode;

@@ -1,8 +1,101 @@
+#include <algorithm>
+#include <set>
 #include "units.h"
 #include <QFile>
 using namespace bfs::units;
 namespace {
 [[noreturn]] void error(S reason) { throw O{{"message", reason}}; }
+// Connectivity is by point ID and complete edges, never by spatial proximity.
+O skinTopology(const Model &model, const O &req) {
+  std::set<S> selected;
+  if (req.contains("faces")) {
+    A ids = req.value("faces").toArray();
+    if (ids.isEmpty())
+      error("Expected nonempty skin face array");
+    for (auto value : ids) {
+      S id = value.toString();
+      if (id.isEmpty() || !selected.insert(id).second)
+        error("Expected unique skin IDs");
+    }
+  }
+  using Edge = std::pair<S, S>;
+  std::map<Edge, QStringList> edges;
+  std::map<S, QStringList> graph;
+  for (const auto &[id, cell] : model.cells) {
+    if (cell.kind != Kind::Triangle && cell.kind != Kind::Quad)
+      continue;
+    if (!selected.empty() && !selected.count(id))
+      continue;
+    graph[id];
+    const auto &p = cell.points;
+    for (int i = 0; i < p.size(); ++i)
+      edges[std::minmax(p[i], p[(i + 1) % p.size()])].append(id);
+  }
+  if (!selected.empty() && graph.size() != selected.size())
+    error("Unknown or non-skin face");
+  A boundary, multiple, components;
+  for (const auto &[edge, ids] : edges) {
+    if (ids.size() == 1)
+      boundary.append(A{edge.first, edge.second});
+    if (ids.size() > 2)
+      multiple.append(A{edge.first, edge.second});
+    for (int i = 1; i < ids.size(); ++i) {
+      graph[ids.first()].append(ids[i]);
+      graph[ids[i]].append(ids.first());
+    }
+  }
+  std::set<S> visited;
+  // Walk only simple boundary cycles. A junction has no unique continuation.
+  std::map<S, QStringList> neighbors;
+  for (auto value : boundary) {
+    auto edge = value.toArray();
+    S a = edge[0].toString(), b = edge[1].toString();
+    neighbors[a].append(b);
+    neighbors[b].append(a);
+  }
+  A loops, irregular;
+  std::set<S> seen;
+  for (const auto &[first, adjacent] : neighbors) {
+    if (adjacent.size() != 2)
+      irregular.append(first);
+    if (!seen.insert(first).second)
+      continue;
+    QStringList vertices{first};
+    bool simple = true;
+    for (int i = 0; i < vertices.size(); ++i) {
+      const auto &next = neighbors.at(vertices[i]);
+      simple &= next.size() == 2;
+      for (const S &v : next)
+        if (seen.insert(v).second)
+          vertices.append(v);
+    }
+    if (!simple)
+      continue;
+    QStringList ordered{first};
+    S previous = first, current = adjacent.first();
+    while (current != first) {
+      ordered.append(current);
+      const auto &next = neighbors.at(current);
+      S following = next.first() == previous ? next.last() : next.first();
+      previous = current;
+      current = following;
+    }
+    loops.append(A::fromStringList(ordered));
+  }
+  for (const auto &entry : graph) {
+    if (!visited.insert(entry.first).second)
+      continue;
+    QStringList group{entry.first};
+    for (int i = 0; i < group.size(); ++i)
+      for (const S &other : graph.at(group[i]))
+        if (visited.insert(other).second)
+          group.append(other);
+    components.append(A::fromStringList(group));
+  }
+  return {{"components", components}, {"boundaryEdges", boundary},
+          {"boundaryLoops", loops}, {"irregularBoundaryVertices", irregular},
+          {"nonManifoldEdges", multiple}, {"edgeCount", int(edges.size())}};
+}
 S filename(O req) {
   S name = req["file"].toString();
   if (name.isEmpty() || name.contains('/') || name.contains('\\') ||
@@ -42,6 +135,8 @@ struct Session {
                               req.value("activation").toObject());
       return current.pose(req["controls"].toObject());
     }
+    if (op == "skinTopology")
+      return skinTopology(current, req);
     if (op == "attachments")
       return current.attachments();
     if (op == "catalog")

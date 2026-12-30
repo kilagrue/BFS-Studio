@@ -17,10 +17,101 @@ struct Body {
   std::vector<Vec> obstacleAxes;
   float weights[4] = {};
   double strength = -1, target = 1;
+  double floorQuality = 0, strainLimit = 0;
+  Vec low, high;
+  void updateBounds() {
+    low = high = nodes.front()->x;
+    for (const Node *p : nodes) {
+      for (int i = 0; i < 3; ++i) {
+        low[i] = std::min(low[i], p->x[i]);
+        high[i] = std::max(high[i], p->x[i]);
+      }
+    }
+  }
+  bool separated(const Body &other) const {
+    for (int i = 0; i < 3; ++i)
+      if (high[i] <= other.low[i] || other.high[i] <= low[i])
+        return true;
+    return false;
+  }
 };
 using V = QVector3D;
+template <class F> void eachEdge(const Body &b, F sample) {
+  if (b.cell->kind == Kind::SoftHex) {
+    for (int i = 0; i < 4; ++i) {
+      sample(i, (i + 1) % 4);
+      sample(i + 4, (i + 1) % 4 + 4);
+      sample(i, i + 4);
+    }
+  } else {
+    for (int i = 0; i < 4; ++i)
+      for (int j = i + 1; j < 4; ++j)
+        sample(i, j);
+  }
+}
+
+struct EdgeLimit {
+  Node *a, *b;
+  double rest, limit;
+  bool project() const {
+    V delta = b->x - a->x;
+    double length = delta.length();
+    double ratio = length / rest;
+    double excess = ratio - std::clamp(ratio, 1 - limit, 1 + limit);
+    if (std::abs(excess) <= 1e-5)
+      return true;
+    double wa = a->fixed ? 0 : 1 / a->mass;
+    double wb = b->fixed ? 0 : 1 / b->mass;
+    if (wa + wb > 0 && length > 1e-9) {
+      V correction = delta * float(excess / ratio);
+      a->x += correction * float(wa / (wa + wb));
+      b->x -= correction * float(wb / (wa + wb));
+    }
+    return false;
+  }
+};
+
+
 auto dot = V::dotProduct;
 auto cross = V::crossProduct;
+// Project the signed triple product of unit edges onto a lower bound.
+// The derivative of normalization removes the axial gradient.
+bool guardCorners(Body &b) {
+  bool satisfied = true;
+  for (int i = 0; i < 8; ++i) {
+    int ring = i & 4;
+    Node *p[] = {b.nodes[i], b.nodes[ring + (i + 1) % 4],
+                 b.nodes[ring + (i + 3) % 4], b.nodes[i ^ 4]};
+    V e[3], g[4];
+    float length[3];
+    for (int j = 0; j < 3; ++j) {
+      e[j] = p[j + 1]->x - p[0]->x;
+      length[j] = e[j].length();
+      if (!(length[j] > 1e-8f))
+        return false;
+      e[j] /= length[j];
+    }
+    float sign = ring ? -1.f : 1.f;
+    float q = sign * dot(cross(e[0], e[1]), e[2]);
+    if (q >= b.floorQuality - 1e-5)
+      continue;
+    satisfied = false;
+    for (int j = 0; j < 3; ++j) {
+      g[j + 1] = (sign * cross(e[(j + 1) % 3], e[(j + 2) % 3]) -
+                  q * e[j]) / length[j];
+      g[0] -= g[j + 1];
+    }
+    double denom = 0;
+    for (int j = 0; j < 4; ++j)
+      if (!p[j]->fixed)
+        denom += g[j].lengthSquared() / p[j]->mass;
+    if (denom > 1e-12)
+      for (int j = 0; j < 4; ++j)
+        if (!p[j]->fixed)
+          p[j]->x += g[j] * float((b.floorQuality - q) / (denom * p[j]->mass));
+  }
+  return satisfied;
+}
 // Sample the signed scaled Jacobian at all eight soft-hex corners.
 // A positive integrated volume can hide a locally folded corner.
 void reportHexCorners(const Body &b, O &report) {
@@ -266,7 +357,7 @@ A Model::rigidContacts(const O &world) const {
   return contacts;
 }
 O Model::deform(const O &controls, Motion *state, double dt, double omega,
-                double damping, const O &activation) const {
+                double damping, const O &activation, double contactToleranceMM) const {
   O unused = activation, targets;
   for (auto key : activation.keys()) {
     double a = activation[key].toDouble(-1);
@@ -291,6 +382,8 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     QQuaternion q(r[3].toDouble(), read(r));
     Body b{id, &c};
     auto mat = c.source.value("material").toObject();
+    b.strainLimit = mat.value("strainLimit").toDouble();
+    b.floorQuality = mat.value("cornerFloor").toDouble();
     double w = mat.isEmpty()
                    ? omega
                    : mat.value("frequencyHz").toDouble() * 6.283185307179586;
@@ -411,6 +504,8 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       boneTravel = std::max(boneTravel, double((p.x - it->second.x).length()));
       it->second.x = p.x;
     }
+  for (auto &b : obstacles)
+    b.updateBounds();
   std::vector<std::pair<Body *, Body *>> pairs;
   for (auto &a : bodies)
     for (auto &b : bodies)
@@ -427,6 +522,22 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       pairs.emplace_back(&a, &b);
   A boneHits;
   O stats;
+  bool validCorners = true, validStrain = true;
+  // A shared edge obeys the intersection of the incident material ranges.
+  std::map<std::pair<S,S>, EdgeLimit> limits;
+  for (const auto &b : bodies) {
+    if (b.strainLimit <= 0)
+      continue;
+    eachEdge(b, [&](int i, int j) {
+      const auto &ids = b.cell->points;
+      auto key = std::minmax(ids[i], ids[j]);
+      auto [it, added] = limits.emplace(key, EdgeLimit{
+          b.nodes[i], b.nodes[j], (points.at(ids[i])-points.at(ids[j])).length(),
+          b.strainLimit});
+      if (!added)
+        it->second.limit = std::min(it->second.limit, b.strainLimit);
+    });
+  }
   double residual = 0, worst = 0;
   // Sum oriented faces for a shared pressure constraint. Internal
   // triangle gradients cancel. Collision geometry remains per tetrahedron.
@@ -455,6 +566,7 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     if (b.id == roots.at(b.id))
       constraints.push_back(pools.at(b.id).nodes.size() > 1 ? &pools.at(b.id)
                                                             : &b);
+  A fleshHits;
   int contacts = 0;
   const int iterations = pools.size() == bodies.size() ? 120 : 600;
   for (int i = 0; i <= iterations; ++i) {
@@ -463,6 +575,11 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
         if (!p.fixed)
           p.x += .08f * (p.goal - p.x);
     bool settled = true;
+    for (const auto &entry : limits)
+      settled &= entry.second.project();
+    for (auto &b : bodies)
+      if (b.floorQuality > 0)
+        settled &= guardCorners(b);
     for (auto &b : bodies) {
       if (b.strength >= 0 && i < (state ? 1 : 32))
         fiber(b, state ? std::min(1., dt * dt * 14400) : .35);
@@ -472,22 +589,41 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       double before = volume(b, true);
       settled &= std::abs(before / b.cell->volume - 1) < 1e-6;
     }
+    // A settled pass has no contact corrections. Record the actual gap
+    // violation even for pairs within the requested numerical tolerance.
+    residual = 0;
+    auto refreshBounds = [&]() {
+      for (auto &body : bodies)
+        body.updateBounds();
+    };
+    refreshBounds();
     for (auto [a, b] : pairs) {
+      if (a->separated(*b))
+        continue;
       auto c = overlap(*a, *b);
       if (c.depth <= 0)
         continue;
+      if (c.depth <= contactToleranceMM) {
+        residual = std::max(residual, double(c.depth));
+        continue;
+      }
       settled = false;
       if (i == 0 && c.depth > 1e-5f) {
         ++contacts;
         if (b->cell->kind == Kind::RigidHex || b->cell->kind == Kind::RigidTet)
           boneHits.append(
               O{{"bone", b->id}, {"flesh", a->id}, {"depthMM", c.depth}});
+        else
+          fleshHits.append(O{{"a", a->id}, {"b", b->id}, {"depthMM", c.depth}});
       }
-      if (i < iterations)
+      if (i < iterations) {
         separate(*a, *b, c,
                  state && state->collectReactions &&
                          (b->cell->kind == Kind::RigidHex || b->cell->kind == Kind::RigidTet)
                      ? &state->reactions[b->id] : nullptr, dt);
+        // Corrections can move neighbors through shared nodes.
+        refreshBounds();
+      }
       else
         residual = std::max(residual, double(c.depth));
     }
@@ -521,8 +657,37 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     double error = std::abs(v / b.cell->volume - 1);
 
     O report{{"volumeMM3", v}, {"relativeError", error}, {"massKg", b.cell->mass}};
+    // Include internal tissue edges even when no skin references them.
+    const auto &ids = b.cell->points;
+    double low = INFINITY, high = -INFINITY;
+    int loA = 0, loB = 0, hiA = 0, hiB = 0;
+    auto sample = [&](int a, int d) {
+      double rest = (points.at(ids[a]) - points.at(ids[d])).length();
+      double strain = (b.nodes[a]->x - b.nodes[d]->x).length() / rest - 1.;
+      if (strain < low) {
+        low = strain;
+        loA = a;
+        loB = d;
+      }
+      if (strain > high) {
+        high = strain;
+        hiA = a;
+        hiB = d;
+      }
+    };
+    eachEdge(b, sample);
+    if (b.strainLimit > 0) {
+      double excess = std::max(0., std::max(high, -low) - b.strainLimit);
+      report["strainExcess"] = excess;
+      validStrain &= excess <= 1e-4;
+    }
+    report["edgeStrain"] = O{{"min", low}, {"max", high},
+                             {"minEdge", A{ids[loA], ids[loB]}},
+                             {"maxEdge", A{ids[hiA], ids[hiB]}}};
     if (b.cell->kind == Kind::SoftHex)
       reportHexCorners(b, report);
+    if (b.floorQuality > 0)
+      validCorners &= report.value("minCornerJacobian").toDouble() >= b.floorQuality - 1e-4;
     stats[b.id] = report;
   }
   O poolErrors;
@@ -565,14 +730,25 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       return .5 * (triangle(0) + triangle(1) + triangle(2) + triangle(3));
     };
     double current = area(false), initial = area(true);
-    skinAreas[id] = O{{"areaMM2", current}, {"areaRatio", current / initial}};
+    // Signed engineering strain follows the skin's ordered perimeter.
+    A strain;
+    for (int i = 0; i < cell.points.size(); ++i) {
+      const auto &a = cell.points[i];
+      const auto &b = cell.points[(i + 1) % cell.points.size()];
+      double rest = (points.at(a) - points.at(b)).length();
+      strain.append((nodes.at(a).x - nodes.at(b).x).length() / rest - 1);
+    }
+    skinAreas[id] = O{{"areaMM2", current},
+                      {"areaRatio", current / initial},
+                      {"edgeStrain", strain}};
   }
   if (!skinAreas.isEmpty())
     result["skinAreas"] = skinAreas;
   result["boneContacts"] = boneHits;
+  result["fleshContacts"] = fleshHits;
   result["initialContacts"] = contacts;
   result["penetrationMM"] = residual;
-  result["converged"] = residual <= 1e-4 && worst <= 1e-4;
+  result["converged"] = validCorners && validStrain && residual <= 1e-4 && worst <= 1e-4;
   return result;
 }
 // Interpolate scalar drives rather than world positions to preserve rigidity.
@@ -584,6 +760,7 @@ O Model::step(Motion &state, const O &req) const {
       fail("invalid " + key);
     return v;
   };
+  double tolerance = number("contactToleranceMM", 0, 0, 1e-4);
   double dt = number("dt", -1, 0.0001, 0.1);
   double hz = number("frequencyHz", 6, 0.1, 60),
          zeta = number("dampingRatio", 0.45, 0, 4);
@@ -634,6 +811,7 @@ O Model::step(Motion &state, const O &req) const {
     trial.reactions.clear();
     O result;
     int contacts = 0, boneSteps = 0;
+    A fleshEvents;
     double worst = 0;
     bool retry = false;
     for (int i = 1; i <= count; ++i) {
@@ -656,7 +834,7 @@ O Model::step(Motion &state, const O &req) const {
         interpolated[key] = (1 - t) * state.activation.value(key).toDouble() +
                             t * levels.value(key).toDouble();
       result = deform(drives, &trial, dt / count, hz * 6.283185307179586, zeta,
-                      interpolated);
+                      interpolated, tolerance);
       if (result["travelMM"].toDouble() > limit ||
           !result["converged"].toBool()) {
         retry = true;
@@ -664,6 +842,13 @@ O Model::step(Motion &state, const O &req) const {
       }
       boneSteps += !result["boneContacts"].toArray().isEmpty();
       contacts += result["initialContacts"].toInt() > 0;
+      for (auto hit : result.value("fleshContacts").toArray()) {
+        O event = hit.toObject();
+        event["substep"] = i;
+        event["stepSeconds"] = dt / count;
+        event["endOffsetSeconds"] = dt * i / count;
+        fleshEvents.append(event);
+      }
       worst = std::max(worst, result["penetrationMM"].toDouble());
     }
     if (retry)
@@ -676,6 +861,7 @@ O Model::step(Motion &state, const O &req) const {
     result["substeps"] = count;
     result["boneContactSteps"] = boneSteps;
     result["contactSteps"] = contacts;
+    result["fleshEvents"] = fleshEvents;
     result["peakResidualMM"] = worst;
     result.remove("travelMM");
     return result;

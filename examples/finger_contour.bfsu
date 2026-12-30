@@ -1,0 +1,1775 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "base0_0": [
+      0,
+      -7.140000000000001,
+      -4.08
+    ],
+    "base0_1": [
+      0,
+      0.0,
+      -4.08
+    ],
+    "base0_2": [
+      0,
+      0.0,
+      4.08
+    ],
+    "base0_3": [
+      0,
+      -7.140000000000001,
+      4.08
+    ],
+    "end0_0": [
+      42,
+      -8.12,
+      -4.64
+    ],
+    "end0_1": [
+      42,
+      0.0,
+      -4.64
+    ],
+    "end0_2": [
+      42,
+      0.0,
+      4.64
+    ],
+    "end0_3": [
+      42,
+      -8.12,
+      4.64
+    ],
+    "base1_0": [
+      42,
+      -8.12,
+      -4.64
+    ],
+    "base1_3": [
+      42,
+      -8.12,
+      4.64
+    ],
+    "end1_0": [
+      67,
+      -7.28,
+      -4.16
+    ],
+    "end1_1": [
+      67,
+      0.0,
+      -4.16
+    ],
+    "end1_2": [
+      67,
+      0.0,
+      4.16
+    ],
+    "end1_3": [
+      67,
+      -7.28,
+      4.16
+    ],
+    "base2_0": [
+      67,
+      -7.28,
+      -4.16
+    ],
+    "base2_3": [
+      67,
+      -7.28,
+      4.16
+    ],
+    "end2_0": [
+      82,
+      -7.630000000000001,
+      -4.36
+    ],
+    "end2_1": [
+      82,
+      0.0,
+      -4.36
+    ],
+    "end2_2": [
+      82,
+      0.0,
+      4.36
+    ],
+    "end2_3": [
+      82,
+      -7.630000000000001,
+      4.36
+    ],
+    "stopL0": [
+      50,
+      46,
+      -10
+    ],
+    "stopL1": [
+      50,
+      54,
+      -10
+    ],
+    "stopL2": [
+      50,
+      54,
+      10
+    ],
+    "stopL3": [
+      50,
+      46,
+      10
+    ],
+    "stopR0": [
+      94,
+      46,
+      -10
+    ],
+    "stopR1": [
+      94,
+      54,
+      -10
+    ],
+    "stopR2": [
+      94,
+      54,
+      10
+    ],
+    "stopR3": [
+      94,
+      46,
+      10
+    ],
+    "rim0_0": [
+      0,
+      -9.792,
+      -3.06
+    ],
+    "rim0_1": [
+      0,
+      -8.363999999999999,
+      -5.814
+    ],
+    "rim0_2": [
+      0,
+      -6.12,
+      -7.140000000000001
+    ],
+    "rim0_3": [
+      0,
+      -0.6120000000000001,
+      -7.140000000000001
+    ],
+    "rim0_4": [
+      0,
+      3.06,
+      -5.814
+    ],
+    "rim0_5": [
+      0,
+      5.1,
+      -3.06
+    ],
+    "rim0_6": [
+      0,
+      5.1,
+      3.06
+    ],
+    "rim0_7": [
+      0,
+      3.06,
+      5.814
+    ],
+    "rim0_8": [
+      0,
+      -0.6120000000000001,
+      7.140000000000001
+    ],
+    "rim0_9": [
+      0,
+      -6.12,
+      7.140000000000001
+    ],
+    "rim0_10": [
+      0,
+      -8.363999999999999,
+      5.814
+    ],
+    "rim0_11": [
+      0,
+      -9.792,
+      3.06
+    ],
+    "rim1_0": [
+      42,
+      -11.136,
+      -3.4799999999999995
+    ],
+    "rim1_1": [
+      42,
+      -9.511999999999999,
+      -6.612
+    ],
+    "rim1_2": [
+      42,
+      -6.959999999999999,
+      -8.12
+    ],
+    "rim1_3": [
+      42,
+      -0.6960000000000001,
+      -8.12
+    ],
+    "rim1_4": [
+      42,
+      3.4799999999999995,
+      -6.612
+    ],
+    "rim1_5": [
+      42,
+      5.8,
+      -3.4799999999999995
+    ],
+    "rim1_6": [
+      42,
+      5.8,
+      3.4799999999999995
+    ],
+    "rim1_7": [
+      42,
+      3.4799999999999995,
+      6.612
+    ],
+    "rim1_8": [
+      42,
+      -0.6960000000000001,
+      8.12
+    ],
+    "rim1_9": [
+      42,
+      -6.959999999999999,
+      8.12
+    ],
+    "rim1_10": [
+      42,
+      -9.511999999999999,
+      6.612
+    ],
+    "rim1_11": [
+      42,
+      -11.136,
+      3.4799999999999995
+    ],
+    "rim2_0": [
+      67,
+      -9.984,
+      -3.12
+    ],
+    "rim2_1": [
+      67,
+      -8.527999999999999,
+      -5.928000000000001
+    ],
+    "rim2_2": [
+      67,
+      -6.24,
+      -7.28
+    ],
+    "rim2_3": [
+      67,
+      -0.6240000000000001,
+      -7.28
+    ],
+    "rim2_4": [
+      67,
+      3.12,
+      -5.928000000000001
+    ],
+    "rim2_5": [
+      67,
+      5.2,
+      -3.12
+    ],
+    "rim2_6": [
+      67,
+      5.2,
+      3.12
+    ],
+    "rim2_7": [
+      67,
+      3.12,
+      5.928000000000001
+    ],
+    "rim2_8": [
+      67,
+      -0.6240000000000001,
+      7.28
+    ],
+    "rim2_9": [
+      67,
+      -6.24,
+      7.28
+    ],
+    "rim2_10": [
+      67,
+      -8.527999999999999,
+      5.928000000000001
+    ],
+    "rim2_11": [
+      67,
+      -9.984,
+      3.12
+    ],
+    "rim3_0": [
+      82,
+      -10.464,
+      -3.2700000000000005
+    ],
+    "rim3_1": [
+      82,
+      -8.938,
+      -6.213000000000001
+    ],
+    "rim3_2": [
+      82,
+      -6.540000000000001,
+      -7.630000000000001
+    ],
+    "rim3_3": [
+      82,
+      -0.6540000000000001,
+      -7.630000000000001
+    ],
+    "rim3_4": [
+      82,
+      3.2700000000000005,
+      -6.213000000000001
+    ],
+    "rim3_5": [
+      82,
+      5.45,
+      -3.2700000000000005
+    ],
+    "rim3_6": [
+      82,
+      5.45,
+      3.2700000000000005
+    ],
+    "rim3_7": [
+      82,
+      3.2700000000000005,
+      6.213000000000001
+    ],
+    "rim3_8": [
+      82,
+      -0.6540000000000001,
+      7.630000000000001
+    ],
+    "rim3_9": [
+      82,
+      -6.540000000000001,
+      7.630000000000001
+    ],
+    "rim3_10": [
+      82,
+      -8.938,
+      6.213000000000001
+    ],
+    "rim3_11": [
+      82,
+      -10.464,
+      3.2700000000000005
+    ],
+    "rim4_0": [
+      89.3,
+      -7.115,
+      -1.9500000000000002
+    ],
+    "rim4_1": [
+      89.3,
+      -6.205,
+      -3.705
+    ],
+    "rim4_2": [
+      89.3,
+      -4.775,
+      -4.55
+    ],
+    "rim4_3": [
+      89.3,
+      -1.2650000000000001,
+      -4.55
+    ],
+    "rim4_4": [
+      89.3,
+      1.0750000000000002,
+      -3.705
+    ],
+    "rim4_5": [
+      89.3,
+      2.375,
+      -1.9500000000000002
+    ],
+    "rim4_6": [
+      89.3,
+      2.375,
+      1.9500000000000002
+    ],
+    "rim4_7": [
+      89.3,
+      1.0750000000000002,
+      3.705
+    ],
+    "rim4_8": [
+      89.3,
+      -1.2650000000000001,
+      4.55
+    ],
+    "rim4_9": [
+      89.3,
+      -4.775,
+      4.55
+    ],
+    "rim4_10": [
+      89.3,
+      -6.205,
+      3.705
+    ],
+    "rim4_11": [
+      89.3,
+      -7.115,
+      1.9500000000000002
+    ],
+    "cap_0": [
+      89.3,
+      -5.425000000000001,
+      -2.6
+    ],
+    "cap_1": [
+      89.3,
+      -0.875,
+      -2.6
+    ],
+    "cap_2": [
+      89.3,
+      -0.875,
+      2.6
+    ],
+    "cap_3": [
+      89.3,
+      -5.425000000000001,
+      2.6
+    ]
+  },
+  "units": {
+    "bone0": {
+      "type": "rigidHex",
+      "points": [
+        "base0_0",
+        "base0_1",
+        "base0_2",
+        "base0_3",
+        "end0_0",
+        "end0_1",
+        "end0_2",
+        "end0_3"
+      ],
+      "density": 1800
+    },
+    "MCP": {
+      "type": "hinge",
+      "points": [
+        "base0_1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "bone1": {
+      "type": "rigidHex",
+      "points": [
+        "base1_0",
+        "end0_1",
+        "end0_2",
+        "base1_3",
+        "end1_0",
+        "end1_1",
+        "end1_2",
+        "end1_3"
+      ],
+      "density": 1800
+    },
+    "PIP": {
+      "type": "hinge",
+      "points": [
+        "end0_1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "bone2": {
+      "type": "rigidHex",
+      "points": [
+        "base2_0",
+        "end1_1",
+        "end1_2",
+        "base2_3",
+        "end2_0",
+        "end2_1",
+        "end2_2",
+        "end2_3"
+      ],
+      "density": 1800
+    },
+    "DIP": {
+      "type": "hinge",
+      "points": [
+        "end1_1"
+      ],
+      "rotation": [
+        0,
+        0,
+        1
+      ]
+    },
+    "stop": {
+      "type": "rigidHex",
+      "density": 1200,
+      "points": [
+        "stopL0",
+        "stopL1",
+        "stopL2",
+        "stopL3",
+        "stopR0",
+        "stopR1",
+        "stopR2",
+        "stopR3"
+      ]
+    },
+    "band0_0": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_0",
+        "rim0_0",
+        "rim0_1",
+        "rim0_2",
+        "end0_0",
+        "rim1_0",
+        "rim1_1",
+        "rim1_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_0": {
+      "type": "quad",
+      "flesh": "band0_0",
+      "points": [
+        "rim0_0",
+        "rim0_1",
+        "rim1_1",
+        "rim1_0"
+      ]
+    },
+    "surface0_1": {
+      "type": "quad",
+      "flesh": "band0_0",
+      "points": [
+        "rim0_1",
+        "rim0_2",
+        "rim1_2",
+        "rim1_1"
+      ]
+    },
+    "band0_1": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_0",
+        "rim0_2",
+        "rim0_3",
+        "base0_1",
+        "end0_0",
+        "rim1_2",
+        "rim1_3",
+        "end0_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_2": {
+      "type": "quad",
+      "flesh": "band0_1",
+      "points": [
+        "rim0_2",
+        "rim0_3",
+        "rim1_3",
+        "rim1_2"
+      ]
+    },
+    "band0_2": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_1",
+        "rim0_3",
+        "rim0_4",
+        "rim0_5",
+        "end0_1",
+        "rim1_3",
+        "rim1_4",
+        "rim1_5"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_3": {
+      "type": "quad",
+      "flesh": "band0_2",
+      "points": [
+        "rim0_3",
+        "rim0_4",
+        "rim1_4",
+        "rim1_3"
+      ]
+    },
+    "surface0_4": {
+      "type": "quad",
+      "flesh": "band0_2",
+      "points": [
+        "rim0_4",
+        "rim0_5",
+        "rim1_5",
+        "rim1_4"
+      ]
+    },
+    "band0_3": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_1",
+        "rim0_5",
+        "rim0_6",
+        "base0_2",
+        "end0_1",
+        "rim1_5",
+        "rim1_6",
+        "end0_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_5": {
+      "type": "quad",
+      "flesh": "band0_3",
+      "points": [
+        "rim0_5",
+        "rim0_6",
+        "rim1_6",
+        "rim1_5"
+      ]
+    },
+    "band0_4": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_2",
+        "rim0_6",
+        "rim0_7",
+        "rim0_8",
+        "end0_2",
+        "rim1_6",
+        "rim1_7",
+        "rim1_8"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_6": {
+      "type": "quad",
+      "flesh": "band0_4",
+      "points": [
+        "rim0_6",
+        "rim0_7",
+        "rim1_7",
+        "rim1_6"
+      ]
+    },
+    "surface0_7": {
+      "type": "quad",
+      "flesh": "band0_4",
+      "points": [
+        "rim0_7",
+        "rim0_8",
+        "rim1_8",
+        "rim1_7"
+      ]
+    },
+    "band0_5": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_2",
+        "rim0_8",
+        "rim0_9",
+        "base0_3",
+        "end0_2",
+        "rim1_8",
+        "rim1_9",
+        "end0_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_8": {
+      "type": "quad",
+      "flesh": "band0_5",
+      "points": [
+        "rim0_8",
+        "rim0_9",
+        "rim1_9",
+        "rim1_8"
+      ]
+    },
+    "band0_6": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_3",
+        "rim0_9",
+        "rim0_10",
+        "rim0_11",
+        "end0_3",
+        "rim1_9",
+        "rim1_10",
+        "rim1_11"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_9": {
+      "type": "quad",
+      "flesh": "band0_6",
+      "points": [
+        "rim0_9",
+        "rim0_10",
+        "rim1_10",
+        "rim1_9"
+      ]
+    },
+    "surface0_10": {
+      "type": "quad",
+      "flesh": "band0_6",
+      "points": [
+        "rim0_10",
+        "rim0_11",
+        "rim1_11",
+        "rim1_10"
+      ]
+    },
+    "band0_7": {
+      "type": "softHex",
+      "bone": "bone0",
+      "points": [
+        "base0_3",
+        "rim0_11",
+        "rim0_0",
+        "base0_0",
+        "end0_3",
+        "rim1_11",
+        "rim1_0",
+        "end0_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface0_11": {
+      "type": "quad",
+      "flesh": "band0_7",
+      "points": [
+        "rim0_11",
+        "rim0_0",
+        "rim1_0",
+        "rim1_11"
+      ]
+    },
+    "band1_0": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "base1_0",
+        "rim1_0",
+        "rim1_1",
+        "rim1_2",
+        "end1_0",
+        "rim2_0",
+        "rim2_1",
+        "rim2_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_0": {
+      "type": "quad",
+      "flesh": "band1_0",
+      "points": [
+        "rim1_0",
+        "rim1_1",
+        "rim2_1",
+        "rim2_0"
+      ]
+    },
+    "surface1_1": {
+      "type": "quad",
+      "flesh": "band1_0",
+      "points": [
+        "rim1_1",
+        "rim1_2",
+        "rim2_2",
+        "rim2_1"
+      ]
+    },
+    "band1_1": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "base1_0",
+        "rim1_2",
+        "rim1_3",
+        "end0_1",
+        "end1_0",
+        "rim2_2",
+        "rim2_3",
+        "end1_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_2": {
+      "type": "quad",
+      "flesh": "band1_1",
+      "points": [
+        "rim1_2",
+        "rim1_3",
+        "rim2_3",
+        "rim2_2"
+      ]
+    },
+    "band1_2": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "end0_1",
+        "rim1_3",
+        "rim1_4",
+        "rim1_5",
+        "end1_1",
+        "rim2_3",
+        "rim2_4",
+        "rim2_5"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_3": {
+      "type": "quad",
+      "flesh": "band1_2",
+      "points": [
+        "rim1_3",
+        "rim1_4",
+        "rim2_4",
+        "rim2_3"
+      ]
+    },
+    "surface1_4": {
+      "type": "quad",
+      "flesh": "band1_2",
+      "points": [
+        "rim1_4",
+        "rim1_5",
+        "rim2_5",
+        "rim2_4"
+      ]
+    },
+    "band1_3": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "end0_1",
+        "rim1_5",
+        "rim1_6",
+        "end0_2",
+        "end1_1",
+        "rim2_5",
+        "rim2_6",
+        "end1_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_5": {
+      "type": "quad",
+      "flesh": "band1_3",
+      "points": [
+        "rim1_5",
+        "rim1_6",
+        "rim2_6",
+        "rim2_5"
+      ]
+    },
+    "band1_4": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "end0_2",
+        "rim1_6",
+        "rim1_7",
+        "rim1_8",
+        "end1_2",
+        "rim2_6",
+        "rim2_7",
+        "rim2_8"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_6": {
+      "type": "quad",
+      "flesh": "band1_4",
+      "points": [
+        "rim1_6",
+        "rim1_7",
+        "rim2_7",
+        "rim2_6"
+      ]
+    },
+    "surface1_7": {
+      "type": "quad",
+      "flesh": "band1_4",
+      "points": [
+        "rim1_7",
+        "rim1_8",
+        "rim2_8",
+        "rim2_7"
+      ]
+    },
+    "band1_5": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "end0_2",
+        "rim1_8",
+        "rim1_9",
+        "base1_3",
+        "end1_2",
+        "rim2_8",
+        "rim2_9",
+        "end1_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_8": {
+      "type": "quad",
+      "flesh": "band1_5",
+      "points": [
+        "rim1_8",
+        "rim1_9",
+        "rim2_9",
+        "rim2_8"
+      ]
+    },
+    "band1_6": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "base1_3",
+        "rim1_9",
+        "rim1_10",
+        "rim1_11",
+        "end1_3",
+        "rim2_9",
+        "rim2_10",
+        "rim2_11"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_9": {
+      "type": "quad",
+      "flesh": "band1_6",
+      "points": [
+        "rim1_9",
+        "rim1_10",
+        "rim2_10",
+        "rim2_9"
+      ]
+    },
+    "surface1_10": {
+      "type": "quad",
+      "flesh": "band1_6",
+      "points": [
+        "rim1_10",
+        "rim1_11",
+        "rim2_11",
+        "rim2_10"
+      ]
+    },
+    "band1_7": {
+      "type": "softHex",
+      "bone": "bone1",
+      "points": [
+        "base1_3",
+        "rim1_11",
+        "rim1_0",
+        "base1_0",
+        "end1_3",
+        "rim2_11",
+        "rim2_0",
+        "end1_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface1_11": {
+      "type": "quad",
+      "flesh": "band1_7",
+      "points": [
+        "rim1_11",
+        "rim1_0",
+        "rim2_0",
+        "rim2_11"
+      ]
+    },
+    "band2_0": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "base2_0",
+        "rim2_0",
+        "rim2_1",
+        "rim2_2",
+        "end2_0",
+        "rim3_0",
+        "rim3_1",
+        "rim3_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_0": {
+      "type": "quad",
+      "flesh": "band2_0",
+      "points": [
+        "rim2_0",
+        "rim2_1",
+        "rim3_1",
+        "rim3_0"
+      ]
+    },
+    "surface2_1": {
+      "type": "quad",
+      "flesh": "band2_0",
+      "points": [
+        "rim2_1",
+        "rim2_2",
+        "rim3_2",
+        "rim3_1"
+      ]
+    },
+    "band2_1": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "base2_0",
+        "rim2_2",
+        "rim2_3",
+        "end1_1",
+        "end2_0",
+        "rim3_2",
+        "rim3_3",
+        "end2_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_2": {
+      "type": "quad",
+      "flesh": "band2_1",
+      "points": [
+        "rim2_2",
+        "rim2_3",
+        "rim3_3",
+        "rim3_2"
+      ]
+    },
+    "band2_2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end1_1",
+        "rim2_3",
+        "rim2_4",
+        "rim2_5",
+        "end2_1",
+        "rim3_3",
+        "rim3_4",
+        "rim3_5"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_3": {
+      "type": "quad",
+      "flesh": "band2_2",
+      "points": [
+        "rim2_3",
+        "rim2_4",
+        "rim3_4",
+        "rim3_3"
+      ]
+    },
+    "surface2_4": {
+      "type": "quad",
+      "flesh": "band2_2",
+      "points": [
+        "rim2_4",
+        "rim2_5",
+        "rim3_5",
+        "rim3_4"
+      ]
+    },
+    "band2_3": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end1_1",
+        "rim2_5",
+        "rim2_6",
+        "end1_2",
+        "end2_1",
+        "rim3_5",
+        "rim3_6",
+        "end2_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_5": {
+      "type": "quad",
+      "flesh": "band2_3",
+      "points": [
+        "rim2_5",
+        "rim2_6",
+        "rim3_6",
+        "rim3_5"
+      ]
+    },
+    "band2_4": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end1_2",
+        "rim2_6",
+        "rim2_7",
+        "rim2_8",
+        "end2_2",
+        "rim3_6",
+        "rim3_7",
+        "rim3_8"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_6": {
+      "type": "quad",
+      "flesh": "band2_4",
+      "points": [
+        "rim2_6",
+        "rim2_7",
+        "rim3_7",
+        "rim3_6"
+      ]
+    },
+    "surface2_7": {
+      "type": "quad",
+      "flesh": "band2_4",
+      "points": [
+        "rim2_7",
+        "rim2_8",
+        "rim3_8",
+        "rim3_7"
+      ]
+    },
+    "band2_5": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end1_2",
+        "rim2_8",
+        "rim2_9",
+        "base2_3",
+        "end2_2",
+        "rim3_8",
+        "rim3_9",
+        "end2_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_8": {
+      "type": "quad",
+      "flesh": "band2_5",
+      "points": [
+        "rim2_8",
+        "rim2_9",
+        "rim3_9",
+        "rim3_8"
+      ]
+    },
+    "band2_6": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "base2_3",
+        "rim2_9",
+        "rim2_10",
+        "rim2_11",
+        "end2_3",
+        "rim3_9",
+        "rim3_10",
+        "rim3_11"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_9": {
+      "type": "quad",
+      "flesh": "band2_6",
+      "points": [
+        "rim2_9",
+        "rim2_10",
+        "rim3_10",
+        "rim3_9"
+      ]
+    },
+    "surface2_10": {
+      "type": "quad",
+      "flesh": "band2_6",
+      "points": [
+        "rim2_10",
+        "rim2_11",
+        "rim3_11",
+        "rim3_10"
+      ]
+    },
+    "band2_7": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "base2_3",
+        "rim2_11",
+        "rim2_0",
+        "base2_0",
+        "end2_3",
+        "rim3_11",
+        "rim3_0",
+        "end2_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "surface2_11": {
+      "type": "quad",
+      "flesh": "band2_7",
+      "points": [
+        "rim2_11",
+        "rim2_0",
+        "rim3_0",
+        "rim3_11"
+      ]
+    },
+    "band3_0": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_0",
+        "rim3_0",
+        "rim3_1",
+        "rim3_2",
+        "cap_0",
+        "rim4_0",
+        "rim4_1",
+        "rim4_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_0"
+    },
+    "surface3_0": {
+      "type": "quad",
+      "flesh": "band3_0",
+      "points": [
+        "rim3_0",
+        "rim3_1",
+        "rim4_1",
+        "rim4_0"
+      ]
+    },
+    "surface3_1": {
+      "type": "quad",
+      "flesh": "band3_0",
+      "points": [
+        "rim3_1",
+        "rim3_2",
+        "rim4_2",
+        "rim4_1"
+      ]
+    },
+    "end_0": {
+      "type": "quad",
+      "flesh": "band3_0",
+      "points": [
+        "cap_0",
+        "rim4_0",
+        "rim4_1",
+        "rim4_2"
+      ]
+    },
+    "band3_1": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_0",
+        "rim3_2",
+        "rim3_3",
+        "end2_1",
+        "cap_0",
+        "rim4_2",
+        "rim4_3",
+        "cap_1"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_1"
+    },
+    "surface3_2": {
+      "type": "quad",
+      "flesh": "band3_1",
+      "points": [
+        "rim3_2",
+        "rim3_3",
+        "rim4_3",
+        "rim4_2"
+      ]
+    },
+    "end_1": {
+      "type": "quad",
+      "flesh": "band3_1",
+      "points": [
+        "cap_0",
+        "rim4_2",
+        "rim4_3",
+        "cap_1"
+      ]
+    },
+    "band3_2": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_1",
+        "rim3_3",
+        "rim3_4",
+        "rim3_5",
+        "cap_1",
+        "rim4_3",
+        "rim4_4",
+        "rim4_5"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_2"
+    },
+    "surface3_3": {
+      "type": "quad",
+      "flesh": "band3_2",
+      "points": [
+        "rim3_3",
+        "rim3_4",
+        "rim4_4",
+        "rim4_3"
+      ]
+    },
+    "surface3_4": {
+      "type": "quad",
+      "flesh": "band3_2",
+      "points": [
+        "rim3_4",
+        "rim3_5",
+        "rim4_5",
+        "rim4_4"
+      ]
+    },
+    "end_2": {
+      "type": "quad",
+      "flesh": "band3_2",
+      "points": [
+        "cap_1",
+        "rim4_3",
+        "rim4_4",
+        "rim4_5"
+      ]
+    },
+    "band3_3": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_1",
+        "rim3_5",
+        "rim3_6",
+        "end2_2",
+        "cap_1",
+        "rim4_5",
+        "rim4_6",
+        "cap_2"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_3"
+    },
+    "surface3_5": {
+      "type": "quad",
+      "flesh": "band3_3",
+      "points": [
+        "rim3_5",
+        "rim3_6",
+        "rim4_6",
+        "rim4_5"
+      ]
+    },
+    "end_3": {
+      "type": "quad",
+      "flesh": "band3_3",
+      "points": [
+        "cap_1",
+        "rim4_5",
+        "rim4_6",
+        "cap_2"
+      ]
+    },
+    "band3_4": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_2",
+        "rim3_6",
+        "rim3_7",
+        "rim3_8",
+        "cap_2",
+        "rim4_6",
+        "rim4_7",
+        "rim4_8"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_4"
+    },
+    "surface3_6": {
+      "type": "quad",
+      "flesh": "band3_4",
+      "points": [
+        "rim3_6",
+        "rim3_7",
+        "rim4_7",
+        "rim4_6"
+      ]
+    },
+    "surface3_7": {
+      "type": "quad",
+      "flesh": "band3_4",
+      "points": [
+        "rim3_7",
+        "rim3_8",
+        "rim4_8",
+        "rim4_7"
+      ]
+    },
+    "end_4": {
+      "type": "quad",
+      "flesh": "band3_4",
+      "points": [
+        "cap_2",
+        "rim4_6",
+        "rim4_7",
+        "rim4_8"
+      ]
+    },
+    "band3_5": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_2",
+        "rim3_8",
+        "rim3_9",
+        "end2_3",
+        "cap_2",
+        "rim4_8",
+        "rim4_9",
+        "cap_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_5"
+    },
+    "surface3_8": {
+      "type": "quad",
+      "flesh": "band3_5",
+      "points": [
+        "rim3_8",
+        "rim3_9",
+        "rim4_9",
+        "rim4_8"
+      ]
+    },
+    "end_5": {
+      "type": "quad",
+      "flesh": "band3_5",
+      "points": [
+        "cap_2",
+        "rim4_8",
+        "rim4_9",
+        "cap_3"
+      ]
+    },
+    "band3_6": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_3",
+        "rim3_9",
+        "rim3_10",
+        "rim3_11",
+        "cap_3",
+        "rim4_9",
+        "rim4_10",
+        "rim4_11"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_6"
+    },
+    "surface3_9": {
+      "type": "quad",
+      "flesh": "band3_6",
+      "points": [
+        "rim3_9",
+        "rim3_10",
+        "rim4_10",
+        "rim4_9"
+      ]
+    },
+    "surface3_10": {
+      "type": "quad",
+      "flesh": "band3_6",
+      "points": [
+        "rim3_10",
+        "rim3_11",
+        "rim4_11",
+        "rim4_10"
+      ]
+    },
+    "end_6": {
+      "type": "quad",
+      "flesh": "band3_6",
+      "points": [
+        "cap_3",
+        "rim4_9",
+        "rim4_10",
+        "rim4_11"
+      ]
+    },
+    "band3_7": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_3",
+        "rim3_11",
+        "rim3_0",
+        "end2_0",
+        "cap_3",
+        "rim4_11",
+        "rim4_0",
+        "cap_0"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      },
+      "under": "band2_7"
+    },
+    "surface3_11": {
+      "type": "quad",
+      "flesh": "band3_7",
+      "points": [
+        "rim3_11",
+        "rim3_0",
+        "rim4_0",
+        "rim4_11"
+      ]
+    },
+    "end_7": {
+      "type": "quad",
+      "flesh": "band3_7",
+      "points": [
+        "cap_3",
+        "rim4_11",
+        "rim4_0",
+        "cap_0"
+      ]
+    },
+    "tip": {
+      "type": "softHex",
+      "bone": "bone2",
+      "points": [
+        "end2_0",
+        "end2_1",
+        "end2_2",
+        "end2_3",
+        "cap_0",
+        "cap_1",
+        "cap_2",
+        "cap_3"
+      ],
+      "density": 1050,
+      "material": {
+        "frequencyHz": 14,
+        "dampingRatio": 0.8
+      }
+    },
+    "skin_tip": {
+      "type": "quad",
+      "flesh": "tip",
+      "points": [
+        "cap_0",
+        "cap_1",
+        "cap_2",
+        "cap_3"
+      ]
+    }
+  },
+  "rig": {
+    "bone0": {
+      "parent": null,
+      "joint": "MCP"
+    },
+    "bone1": {
+      "parent": "bone0",
+      "joint": "PIP"
+    },
+    "bone2": {
+      "parent": "bone1",
+      "joint": "DIP"
+    }
+  }
+}

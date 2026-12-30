@@ -148,7 +148,16 @@ Model Model::compile(O input) {
         o.contains("material")) {
       allowed << "material";
       auto m = o["material"].toObject();
-      keys(m, id, {"frequencyHz", "dampingRatio"});
+      QStringList materialKeys{"frequencyHz", "dampingRatio"};
+      if (m.contains("strainLimit")) {
+        materialKeys << "strainLimit";
+        scalar(m["strainLimit"], id, "material.strainLimit", .01, .95);
+      }
+      if (c.kind == Kind::SoftHex && m.contains("cornerFloor")) {
+        materialKeys << "cornerFloor";
+        scalar(m["cornerFloor"], id, "material.cornerFloor", .01, .95);
+      }
+      keys(m, id, materialKeys);
       scalar(m["frequencyHz"], id, "material.frequencyHz", 0.1, 60);
       scalar(m["dampingRatio"], id, "material.dampingRatio", 0, 4);
     }
@@ -362,9 +371,9 @@ O catalog() {
                    {"parameters", A::fromStringList(extra)},
                    {"massive", extra.contains("density")}});
   }
-  return {{"types", types},
+  return {{"types", types}, {"optionalSoftHexMaterial", O{{"cornerFloor", A{.01, .95}}}},
           {"optionalFleshMaterial",
-           O{{"frequencyHz", A{0.1, 60}}, {"dampingRatio", A{0, 4}}}}};
+           O{{"frequencyHz", A{0.1, 60}}, {"dampingRatio", A{0, 4}}, {"strainLimit", A{.01, .95}}}}};
 }
 std::vector<QStringList> boundary(const QStringList &v) { return faces(v); }
 O Model::probe(S id) const {

@@ -172,7 +172,7 @@ deform 接受与 pose 相同的 controls。肉需附着于线性骨或刚性体�
 
 在 examples 下运行 `../build/bfs-units < arm.jsonl`。arm.bfsu 使用肩、肘、腕三个平行转动副、三对单关节肌肉和一对跨肩肘肌肉。示例为验证机构，肌肉沿 Z 轴错开，尺寸和材料参数未按人体校准。
 
-- driveChain 接受 1 至 12 个转动副。joints 按关节 ID 给出 inertiaKgM2、springNmPerRad、dampingNmsPerRad、minDeg、maxDeg 和可选 loadNm。其他关节固定在初始姿态。dt、activation、stiffnessNPerMM 与 drive 一致。切换驱动方式或关节集合前需 resetMotion。
+- driveChain 接受 1 至 16 个转动副。joints 按关节 ID 给出 inertiaKgM2、springNmPerRad、dampingNmsPerRad、minDeg、maxDeg 和可选 loadNm。其他关节固定在初始姿态。dt、activation、stiffnessNPerMM 与 drive 一致。切换驱动方式或关节集合前需 resetMotion。
 - 在平行同向转轴且不带负载的特例中，每段等效转动惯量乘以其绝对角速度平方的一半得到该段动能。绝对角速度累加本关节及其上游角速度。因此惯量矩阵的第 i、j 项为两者共同驱动的段惯量之和。空间扩展见下节。
 - 每子步重算受力路径跨越的关节及世界力臂。以投影 Gauss-Seidel 迭代求解含黏性阻尼和角度边界的速度方程。限位角冲量在同一方程内传递，单帧失败不提交。肉层随后按求得的角度和激活量推进。
 - chain.controls 为帧末关节姿态，chain.joints 报告速度、最后子步使用的肌肉净力矩与整帧限位角冲量，chain.lastStepForces 为最后子步积分前的张力与各关节力矩，chain.kineticJ 为帧末转动动能。回放 arm.html 使用前视投影，拖动进度条可逐帧检查。
@@ -211,7 +211,7 @@ deform 接受与 pose 相同的 controls。肉需附着于线性骨或刚性体�
 {"socket":{"order":"AB","A":{"minDeg":-60,"maxDeg":60,"springNmPerRad":0.18,"dampingNmsPerRad":0.04,"loadNm":0.05},"B":{"minDeg":-60,"maxDeg":60,"springNmPerRad":0.18,"dampingNmsPerRad":0.04}},"elbow":{"minDeg":0,"maxDeg":70,"springNmPerRad":0.04,"dampingNmsPerRad":0.018}}
 ```
 
-- 支持 1 至 12 个广义坐标。转动副占一项，球面副占两项。AB 时先绕 A 后绕 B，A 的瞬时轴随 B 旋转。BA 顺序反之。切换模式、关节或顺序前使用 resetMotion。
+- 支持 1 至 16 个广义坐标。转动副占一项，球面副占两项。AB 时先绕 A 后绕 B，A 的瞬时轴随 B 旋转。BA 顺序反之。切换模式、关节或顺序前使用 resetMotion。
 - 活动分支中每个 rigidTet 和 rigidHex 按自身密度、质心和惯量张量计入一次，包括未驱动的固连后代。无质量骨不贡献惯量。禁止额外指定等效惯量与点载荷。每个坐标必须能带动有质量的实体。
 - 以 1/480 秒为最大关节子步，更新世界惯量张量、质心速度、陀螺力矩、重力及肌肉力矩。各轴分别处理限位、阻尼和回正弹簧。chain.controls 保留 pose 格式，chain.joints、massMatrixKgM2 及肌肉力矩按 elbow、socket.A、socket.B 等坐标名索引。
 - 肌肉仍按双端直线张力近似。肉体元惯性和接触反力未回传，未实现肌腱绕骨和骨间碰撞。示例是力学检验机构，未按人体解剖结构和生理参数标定。
@@ -289,3 +289,239 @@ deform 和动态求解返回的 flesh 中，每个 softHex 新增两个只读字
 在该目录下用 `bfs-units < finger_shell.jsonl > result.jsonl` 运行 41 帧，再用 `node finger_shell.cjs frames < result.jsonl` 导出。需要 Node 22.2+，使用内置 zlib 压缩。skin 和 cutaway 子目录分别得到 1000 × 470 透明背景序列，包含固定挡块，按 60 fps 播放。自研正交光栅化使用深度缓冲、皮面顶点法线插值和刚体平面着色。finger_shell.html 为自包含慢放，允许旋转和隐藏近侧皮面。橙色为接触期间的指尖标识，不代表压力大小。
 
 求解器在肉与刚体分离轴测试中预先检查缓存的刚体面法线。只有发现分离轴才提前退出，其余继续按原顺序求最小穿透轴。角点与残差为离散采样诊断，不能证明连续时间内没有自交。
+
+## V24 分层收窄指尖
+
+在 examples 目录运行下列命令。生成器读取同目录的 V23 模型和动作文件，不修改原文件。最后一条命令需要 Node 22.2 或更高版本。
+
+```sh
+python3 finger_taper.py
+bfs-units < finger_taper.jsonl > result.jsonl
+node finger_shell.cjs frames24 finger_taper.bfsu < result.jsonl
+```
+
+末段骨端从 85 mm 移至 82 mm。指尖底层和两层新增柔性六面体依次在 85、88 和 90 mm 处形成宽 14、11.6 和 7 mm 的截面。上层通过 under 与下层共享四个连接点。原末端内部面不再贴皮，新增八张侧面皮和一张端面皮。该模型共 15 个肉单元和 21 张皮面。指根和指节的截面仍为矩形，尺寸用于几何实验。finger_taper.html 可切换 V23 同帧对照、近侧剖视和局部放大。V23 和 V24 的末节骨长、肉层和容差设置均有差异。
+
+step 新增可选参数 contactToleranceMM，取值为 0 到 0.0001 mm，默认 0。深度不超过该值的肉肉或骨肉重叠不做位移修正，不计入接触事件。penetrationMM 与 peakResidualMM 仍记录实际残差。体积收敛阈值与刚体碰撞检测不变。V24 示例使用 0.00002 mm。做零容差对照时从每条 step 指令删除该字段，并从 load 开始重新执行。
+
+## V25 十二点截面与指甲材质
+
+在 examples 目录运行，保留同目录下的 finger_taper.bfsu 和 finger_taper.jsonl。
+
+```sh
+python3 finger_oval.py
+bfs-units < finger_oval.jsonl > oval-result.jsonl
+node finger_shell.cjs frames25 finger_oval.bfsu finger_oval.skin.json < oval-result.jsonl
+```
+
+每段指骨四周各有 8 个柔性六面体，每圈外缘由 12 个点组成。末端有 8 个延伸体和 1 个中央封口体。各段沿用 V24 关节角和挡块，指尖端面位于初始 x = 89.3 mm。几何为近似椭圆的多边形，三个骨段的外圈尺寸相同。长轴方向仍是分段直线。模型为数值样机，未按真实指骨扫描标定。
+
+finger_oval.skin.json 为渲染器的独立外观文件。nailUV 的键为四边形皮面 ID，值按该面连接点顺序给出四组二维坐标。渲染器在三角形内部按重心坐标插值，绘制甲床、甲半月及游离缘。指甲没有独立质量、厚度和刚度。rollDeg 控制外皮视图，cutFaces 列举剖视时隐藏的皮面。指甲颜色与剖视标记均不参与接触求解。
+
+finger_oval.html 可离线切换 V24 与 V25、旋转、放大、隐藏指甲或近侧皮面。右上角为共享外圈和中节骨末端在骨局部平面上的投影。橙色是检测到挡块接触时的指尖提示，不能用作压力读数。
+
+## V26 指节轮廓与压缩纹
+
+在 examples 目录执行。生成器依赖同目录的 finger_oval 模型、外观和动作文件。
+
+```sh
+python3 finger_contour.py
+bfs-units < finger_contour.jsonl > contour-result.jsonl
+node finger_shell.cjs frames26 finger_contour.bfsu finger_contour.skin.json < contour-result.jsonl
+node ../tests/finger_crease.cjs
+```
+
+指根、近侧指间关节、远侧指间关节和指腹最宽处的静止截面相对 V25 分别缩放至 102%、116%、104%、109%。同一截面的骨与肉共同缩放以保持初始六面体侧面共面。这个调整仅在建模时执行。动作期间骨保持刚性。关节位置、驱动曲线和挡块沿用 V25。尺寸为样机设计值，尚未经过个体解剖测量标定。
+
+skinAreas 下的 edgeStrain 按三角或四边形皮面的顶点次序报告每条边相对初长的伸长率。第 i 项连接第 i 个点和循环意义下的下一点，负数表示缩短，正数表示伸长。探针从肉节点坐标读取几何，不增加质量或施加力。
+
+外观文件中的 creases 绑定相邻两张四边形皮面，前一面的顶点 3、2 分别与后一面的 0、1 共用（从 0 计）。渲染器取相邻面对应纵向边缩短率的平均值，7% 时达到最大明暗变化。横向位置由皮面静止坐标 z 与 spanMM 确定，纵向为静止坐标 x 到接缝的距离，适合本例沿 x 轴建模的指节。效果仅改变着色，没有新增物理折叠、自碰撞或皮面位移。
+
+finger_contour.html 包含 V25 和 V26 预计算回放。切换压缩纹可单独查看材质变化。CSV 的三个 strain 列对应三段掌侧中央皮面的第 1 号边，其中 0.01 表示伸长 1%。
+
+### V27 单肌腱驱动三节手指
+
+在 examples 目录执行以下命令，BFS 指向 bfs-units 的绝对路径。
+
+```sh
+python3 finger_tendon.py
+"$BFS" < finger_tendon.jsonl > tendon.out
+node finger_shell.cjs frames finger_contour.bfsu finger_contour.skin.json < tendon.out
+```
+
+driveChain 可选输入示例（合入已有请求）
+
+```json
+{"tendons":{"flexor":{"pullMM":10.8,"stiffnessNPerMM":0.25,"momentArmsMM":{"MCP":5,"PIP":4,"DIP":3}}}}
+```
+
+每条肌腱是施加在骨关节上的驱动关系，不增加实体单元。力臂按关节坐标给出，正负号决定转向。每个子步开始时以弧度角计算行程 Σrθ，伸长量为 max(0, pullMM − 行程)，乘刚度得到张力 N。关节力矩为张力乘有符号力臂再除以 1000，多条肌腱力矩相加。松弛后张力为零。固定力臂近似尚未模拟绕骨路径、滑轮或摩擦。
+
+result.chain.lastStepTendons 按名称返回末子步积分前的行程、伸长、张力、弹性能及各轴力矩。joints 下的 tendonNm 和 muscleNm 分开报告。controls 为积分后姿态。可选 contactToleranceMM 控制接触残差容限（0 至 0.0001 mm）。
+
+示例只改变收紧量，关节回弹与阻尼保持固定。沿用 V26 的肉单元接触反馈与皮面渲染。finger_tendon.html 内嵌预计算回放，可切换到 V26 对照。
+
+### V28 屈伸拮抗
+
+driveChain 的每条肌腱可选 slackMM（0 到 10000 mm，默认 0），表示初始松弛余量。新的伸长量为 max(0, pullMM − slackMM − 行程)。负力臂可用于伸肌，弯曲时也可能因行程为负而被动张紧。松弛余量应结合整个运动范围设定。
+
+result.chain.joints 下的 opposingNm 是该坐标正、负两组肌腱力矩绝对值合计中的较小值，表示每个方向被抵消的力矩。tendonNm 仍为有符号净力矩。两者均取最后一个子步积分前的值。此探针只统计肌腱，不包含弹簧、接触和关节限位。
+
+在 examples 目录运行 python3 finger_pair.py，由 finger_tendon.jsonl 生成同一屈肌输入下的双肌腱对照。使用与 V27 相同的模型与渲染命令，将输入改为 finger_pair.jsonl。伸肌的 4.3 mm 松弛量为该模型的演示参数，未经人体实测标定。
+
+### V29 五指联动实验
+
+driveChain 上限提高到 15 个广义坐标。hand.py 用同一个 grip 标量按各指行程系数驱动五条独立肌腱。四指各三个关节，拇指以三个转动副近似掌腕、掌指和指间关节。五条链共用固定掌架。每段掌骨和指骨附有一个柔性掌侧垫，皮面直接引用肉的顶点。此实验用于检查运动和接触，掌背尚未包皮，掌垫分段，拇指缺少真实对掌自由度。尺寸和力学参数均为原型值。
+
+在 examples 目录中运行
+
+```sh
+python3 hand.py
+"$BFS" < hand.jsonl > hand.out
+python3 hand_view.py < hand.out > hand.csv
+```
+
+hand.html 内嵌三维点轨迹，按面平均深度排序，交叉处可能有遮挡误差。判定接触请使用求解器探针。fleshContacts 记录末子步首次约束修正前的肉接触对及其初始重叠量 depthMM，阈值与 initialContacts 相同。contactSteps 统计整帧有接触的子步数（包含刚体与肉）。peakResidualMM 为整帧各子步求解后最大残差。
+
+### V30 拇指双轴对掌实验
+
+driveChain 现支持 16 个广义坐标。opposition.py 从 V29 手模型生成球面副 thumb1。只保留一个共享支点，解除旧铰链另一端的共点约束，同步更新刚体、柔性垫和皮面引用。A 轴沿用屈曲轴，B 轴绕掌架 X 轴，按 AB 顺序组合。第六条肌腱 opponens 驱动 thumb1.B，行程取拇指屈肌行程的 45%。这组参数只用于该原型，尚未模拟真实鞍状关节和肌腱滑动路径。
+
+在 examples 目录运行以下命令生成两组同帧数据和带轨迹对照的 opposition.html。
+
+```sh
+python3 opposition.py
+"$BFS" < hand.jsonl > hand.out
+"$BFS" < opposition.jsonl > opposition.out
+python3 hand_view.py hand.out < opposition.out > opposition.csv
+```
+
+轨迹使用末节骨远端掌侧边中点。thumbZ、baselineZ 单位为毫米，表示朝掌宽方向的位置。仅凭这一维上的接近不能判断指腹相碰，接触应核对 fleshContacts。
+
+### V31 拇食指侧捏与帧内接触记录
+
+pinch.py 复用双轴拇指和 16 个关节坐标。食指末节增加末端与桡侧两个柔性六面体，皮面直接引用肉节点。六条肌腱按同一时间函数分别收紧、保持和放松。本例接触位置是拇指掌侧垫 thumbPad3 与食指侧垫 indexSide。该实验未标定真人接触压力。
+
+在 examples 目录中执行
+
+```sh
+python3 pinch.py
+"$BFS" < pinch.jsonl > pinch.out
+python3 hand_view.py --pinch < pinch.out > pinch.csv
+```
+
+step 和 driveChain 在原有末子步 fleshContacts 之外返回 fleshEvents。每项包含两个肉单元 a、b、修正前重叠深度 depthMM、从 1 开始的帧内 substep、该子步时长 stepSeconds 和相对帧起点的子步结束时间 endOffsetSeconds。自适应重试和未采用的候选状态不进入记录。按 substep 去重后累加 stepSeconds 可估计有肉接触的时间，精度受离散步长影响。不能从重叠深度直接推算压力。
+
+回放中黄色表示该帧内参与接触的皮面，白色刻度标出当前帧。定位按钮跳到接触时间最长的一帧。放大视图固定在捏合区域，伸展时手指可能移出画面。诊断视图仍采用面排序。
+
+### V32 四指掌垫连接与皮面连通性
+
+palm.py 在 V31 上生成四块掌背柔性垫和掌侧、掌背各三块跨掌骨的柔性六面体。连接单元通过 bone 和 secondBone 附着，整面共享节点。只在外露面生成皮。掌侧和掌背各有一个含 23 个四边形的共边连通片。两层尚未沿掌缘闭合，拇指根部与虎口仍独立。
+
+在 examples 下运行 python3 palm.py，然后执行以下命令。
+
+```sh
+"$BFS" < palm.jsonl > palm.out
+python3 hand_view.py --palm < palm.out > palm.csv
+python3 ../tests/palm_pressure.py "$BFS" palm.bfsu palm_pressure.json
+```
+
+只读请求 {"op":"skinTopology"} 查询全部皮面，可选 faces 为一组不重复的皮面 ID。components 列出通过完整边连通的面组，boundaryEdges 给出选区仅一面使用的边，nonManifoldEdges 给出超过两面共用的边，edgeCount 为不同边数。计算按节点 ID，单点相接不合并，无法据此排除几何自交。
+
+压力测试在中指掌垫上放入 0.2 mm 的压块干涉，检查局部形变及相邻掌垫位移。该静态测试独立于侧捏回放。位移是原型求解结果，未经真人材料参数标定。
+
+### V33 两侧掌缘与边界环
+
+rim.py 在四指掌部增加两块柔性六面体，分别依附于食指和小指掌骨外侧。食指掌骨桡侧面向腕端逐渐内收 3 mm，指根轴不动。每侧五个四边形皮面共享相邻掌垫和掌背的边。
+
+skinTopology 新增 boundaryLoops 与 irregularBoundaryVertices。前者按相邻顺序列出简单边界环节点，最后一点连接首点。后者列出边界度数不等于二的节点，含这些节点的边界分量不强行拼环。手掌选区含 56 个面，腕端和指根端各留一个 16 边环。探针按节点 ID 判断，不能替代碰撞检测。虎口与拇指根部尚未接入该选区。
+
+在 examples 目录运行以下命令。侧压测试用独立压块向小指侧掌缘压入 0.2 mm。回放中边界线为透视检查用的叠加标记。
+
+```sh
+python3 rim.py
+"$BFS" < rim.jsonl > rim.out
+python3 ../tests/rim.py "$BFS" rim.bfsu rim_probe.json
+python3 hand_view.py --rim rim_probe.json < rim.out > rim.csv
+```
+
+### V34 虎口双骨附着与边应变
+
+webbing.py 从 V33 生成虎口原型。单个柔性六面体 web 附着到 thumbBone1 和 indexBone0。拇指侧共用 thumbPad1 的一整面并移除内部皮面。食指侧只共用一个骨锚点，尚未与掌缘整面缝合。其余五个外露面直接从肉节点生成四边形皮。动作输入继续使用 V31 侧捏肌腱行程。
+
+flesh 下每个柔性单元的 edgeStrain 报告全部实体边的工程应变极值 min 和 max，以及对应的节点对 minEdge 和 maxEdge。工程应变为当前长度除以静止长度减一，正值表示伸长，负值表示缩短。四面体采样六条边，六面体采样十二条边，不含对角线。皮面 skinAreas 中的逐边数组保持原格式。边应变不能直接解释为应力或人体组织耐受极限。
+
+在 examples 目录运行
+
+```sh
+python3 webbing.py
+"$BFS" < webbing.jsonl > webbing.out
+python3 hand_view.py --web < webbing.out > webbing.csv
+```
+
+虎口特写以紫色标出 web 皮面，蓝色、红色叠加线表示当前最小和最大边应变。极值对应的边会随时间切换，逐帧节点对见 CSV。
+
+### V35 虎口共享面和柔性六面体角点约束
+
+commissure.py 从 V34 模型生成两块柔性六面体。web 随拇指骨运动，webPalm 附着于食指掌骨。两块组织通过四个节点共享一整面，各自另一端与拇指垫、食指掌垫共享面。三处内部界面不铺皮。为避开掌侧连接体，固定拇指根部的截面经过调整，关节支点和肌腱指令保持不变。
+
+柔性六面体可在 material 中指定 cornerFloor（0.01 到 0.95），与 frequencyHz 和 dampingRatio 一起使用。未指定时保留原求解路径。每次迭代对八个角的有符号归一化雅可比值进行检查，按逆质量分配位置修正，固定节点保持不动。之后继续求解体积与接触。若最终最低角点值比设定值低超过 0.0001，报告未收敛。本例两块虎口组织均设为 0.18。角点取样不能证明整个六面体内部无翻折，也不限制最大边应变。
+
+在 examples 目录执行
+
+```sh
+python3 commissure.py
+"$BFS" < commissure.jsonl > commissure.out
+python3 hand_view.py --joined < commissure.out > commissure.csv
+python3 ../tests/commissure.py "$BFS" commissure.jsonl commissure.out
+```
+
+绿色轮廓是两个虎口单元间的共享面投影。红蓝线仅表示拇指侧单元的应变极值。CSV 中 palmQuality、palmMin、palmMax 和 palmVolumeError 对应掌侧单元 webPalm。
+
+### V36 柔性单元边应变限制
+
+softTet 和 softHex 的 material 可选 strainLimit（0.01 至 0.95）。取 0.25 时，边长允许在静止长度的 75% 到 125% 之间变化。该值是演示参数，尚未经过人体组织标定。多个肉单元共用一条边时取最严格的限制，按节点逆质量分配校正量。固定骨锚点不移动。未设置该参数的单元不额外施加限制。
+
+启用时 flesh 中的 strainExcess 是当前最严重的超限量，超过 0.0001 时 converged 为 false。约束仅针对实体棱边，不覆盖对角线或主应变。检查相邻单元的负担变化时，可查看 CSV 的 oldThumb、newThumb、oldIndex、newIndex 列。相邻组织仍可能承受更大的局部应变。
+
+在 examples 目录执行下列命令。两版使用相同模型几何和肌腱行程，只有虎口材料参数不同。
+
+```sh
+python3 strain.py
+"$BFS" < commissure.jsonl > before.out
+"$BFS" < strain.jsonl > after.out
+python3 hand_view.py --strain before.out < after.out > strain.csv
+python3 ../tests/strain.py "$BFS" strain.jsonl after.out
+```
+
+### V37 虎口双侧体积细分
+
+refine.py 将 V36 的 web 和 webPalm 各分成两个柔性六面体。沿指定方向取三条棱上的点确定截面，再用第四条棱与平面的交点完成切分。两侧各用 under 连接内层和外层，所有内部面不铺皮。两个原有骨附着面及中间接缝保留。拇指侧切分比例为 0.35，掌侧为 0.5。材料、密度与肌腱行程均沿用 V36。细分改变了离散节点的质量分配和弹性响应。
+
+在 examples 目录执行
+
+```sh
+python3 refine.py
+"$BFS" < strain.jsonl > before.out
+"$BFS" < refine.jsonl > after.out
+python3 hand_view.py --refine before.out < after.out > refine.csv
+python3 ../tests/refine.py "$BFS" refine.jsonl after.out
+```
+
+应变着色取每块虎口组织的最大绝对边应变。蓝红线标记拇指侧两个单元中的极值边，绿色轮廓显示三处共享截面。横条对比 V36 与 V37 的整体极值。CSV 的 webInner 和 webPalmInner 列分别记录两块新增内层组织。显示色用于诊断，不改变皮面材质。细分后的棱边集合已经改变，跨版本直接对比时应优先选择保留原拓扑的相邻掌垫和拇指垫。
+
+### V38 五指指背包覆与双视角输出
+
+从 refine 模型生成 dorsal。保留关节轴、支点和输入动作，将相邻指骨背侧的边各退让 4 mm，为弯曲留出空间。刚性体的质量和惯量会随几何改变。每指的 3 个柔性六面体通过 2 个跨关节柔性六面体连接。每个连接处共用 4 个节点，内部共享面不铺皮。五片指背共 95 个四边形皮面。骨只驱动锚点，肉承担变形和接触，皮只跟随外表面。未引入动作专用的位移修正。
+
+在工程根目录执行，假设构建目录为 build，已编译 bfs-units。原始输出可用于多次检查和渲染。
+
+```sh
+python3 examples/dorsal.py
+(cd examples && ../build/bfs-units < dorsal.jsonl) > dorsal-results.jsonl
+python3 tests/dorsal.py build/bfs-units examples/dorsal.jsonl dorsal-results.jsonl
+python3 examples/hand_view.py --dorsal < dorsal-results.jsonl > dorsal.csv
+node examples/finger_shell.cjs hand_frames examples/dorsal.bfsu examples/dorsal.skin.json < dorsal-results.jsonl
+```
+
+打开 examples/dorsal.html 查看回放。hand_frames/back 和 palm 是两组 800×840 的透明 PNG。青色标示可见的刚性体，指侧、指根与掌背之间还未完整包覆。CSV 的 dorsalQuality 为 25 个新增肉单元的最低角点雅可比质量，dorsalMin 和 dorsalMax 是边的相对长度变化，dorsalVolumeError 是最大绝对相对体积误差。第 15 帧的短时侧捏只验证这组动作，不能据此推断持续抓握稳定性。

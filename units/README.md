@@ -804,3 +804,256 @@ node tests/render.cjs
 参数依次为模型、输出目录、可选配置、可选求解结果 JSONL。请使用新目录，已有同名 PNG 会覆盖。静态模式读取源点。序列使用同一模型的完整 points，跳过初始化，整段共用正交相机。可在原物理模型上仅添皮后复用旧轨迹。size 为正方形边长 32 至 2048，right、up 为观察平面方向，color 为皮面 RGB，level 为 0 至 2。默认 beauty 只渲染皮与毛壳外壁，debug 显示刚性与柔性体元及毛壳。使用自研深度光栅化和每像素四次采样。
 
 Catmull-Clark 细分仅在渲染副本上计算，开边和非双邻接边的顶点固定。细分会改变显示轮廓，不保证细分点位于物理平面上。壳沿折线构管，随根点平移，尚无毛发动力学。未支持 UV、指甲专用贴图、投影阴影、透视相机或自动补肉。无皮的骨面在正式视图中不可见。
+
+### V56 多层肉组织延伸
+
+examples/extend_flesh.py 的 plan(model, spec, revision) 生成标准 patch，供 AI 预览和提交。faces 每项指定有序的四点 points 和承载 bone，可提供 secondBone。四点以外伸方向为正向法线。每层 sections 给出相对于初始截面的 offset（毫米）和可选正比例 scale。新点为 center + (源点 − center) × scale + offset。共享点通过原 ID 复用，第二层起通过 under 连接前一层。density 和可选 material 赋给新体元。
+
+extend 顺序执行多个规格，每轮用独立的引擎会话编译补丁。底面变为内部面时原皮面随补丁移除，skinPlan 为所有未覆盖的肉外面生成皮面。输出文件必须不存在。几何校验不能替代自交检查，输入截面应由建模者或 AI 明确选取。截面可跨骨间空隙，不能把相近但不同 ID 的点视为焊接。改变肉组织后必须重新求解动作。
+
+以下命令从 V55 已补皮的手部重新生成腕部和拇指根部。示例用四组截面规格，未新增腕关节，腕部末端仍是封口。序列由独立静态姿态组成，不能作为连续动力学测试。
+
+```sh
+python3 -B examples/cover.py build/bfs-units examples/gusset.bfsu covered55.bfsu
+python3 -B examples/extend_flesh.py build/bfs-units covered55.bfsu examples/wrist.json examples/thenar.json examples/thenar_back.json examples/thenar_side.json hand56.bfsu
+build/bfs-units < examples/hand56.jsonl > results56.jsonl
+node units/render.cjs hand56.bfsu back examples/hand_back.json results56.jsonl
+node units/render.cjs hand56.bfsu front examples/hand_front.json results56.jsonl
+python3 examples/preview.py Hand56.html 手背=back 掌心=front
+```
+
+### V57 整体镜像与成对建模
+
+加载模型后发送 `{"op":"mirrorPlan","axis":"z","planeMM":55,"prefix":"other_"}`。只读计划返回带版本号的 `result.patch`，原样提交即可编译并应用。axis 可选 x、y、z，平面坐标以毫米计。省略 prefix 时原位镜像，指定前缀时保留原件并建立独立 ID 和关节引用。比如 index1 和 other_index1 可以分别控制。移动方向按普通向量反射，关节转轴按轴向量变换，体单元与皮面重排绕序。毛线曲线随模型反射，毛壳保持依附。
+
+```sh
+python3 -B examples/mirror.py build/bfs-units hand56.bfsu pair.bfsu --axis z --plane 55 --prefix other_
+```
+
+当前处理整个模型，不自动焊接中线或排除重叠。选择平面时需为两侧留足空间。示例逐帧独立求解，不能据此推断连续运动中的接触稳定性。
+
+## V60 刚性骨的冲量响应
+
+只读操作 `rigidImpulse` 接受一个 rigidTet 或 rigidHex 的 ID。用模型初始坐标系指定作用点 pointMM 和冲量 impulseNs。作用点定义冲量作用线，可在体外。引擎从密度、几何求质量、质心与惯量张量，按 Δv = J/m 和 I Δω = (p − c) × J 计算自由刚体的瞬时响应，力臂换算为米。
+
+```json
+{"op":"rigidImpulse","id":"cube","pointMM":[100,50,50],"impulseNs":[0,1,0]}
+```
+
+结果包含质心 centerMM、质量 massKg、质心速度增量 deltaVelocityMps、角速度增量 deltaOmegaRadS、绕质心的角冲量 angularImpulseNms、从静止起算的动能 kineticFromRestJ。该操作不读写运动状态，不推进时间，不施加关节约束，也不向依附单元传递冲量。
+
+最简验证运行 `build/bfs-units < examples/impulse.jsonl`。边长 100 mm、密度 1000 kg/m³ 的立方体，偏心距 50 mm，沿 +Y 施加 1 N·s，预期质心速度沿 +Y 增加 1 m/s，角速度沿 +Z 增加 30 rad/s，动能 1.25 J。
+
+### 潜在问题（暂未验证）
+
+- 薄长单元的惯量张量可能接近奇异，微小坐标误差可能放大为角速度偏差。
+- 大坐标下，模型点的浮点精度可能影响短力臂计算。
+- 后续将自由响应接入关节链或肉接触时，直接叠加可能重复计入冲量或破坏约束。运动中的动能变化还需考虑原速度。
+
+## V61 单个刚性骨的自由运动积分
+
+`rigidFlight` 从初始几何和静止状态开始，对指定 rigidTet 或 rigidHex 施加一次偏心冲量，再在均匀重力场中自由运动。每次调用独立计算，不修改模型或运动会话，不处理碰撞、运动副或依附单元。纯自由落体可传零冲量。
+
+```json
+{"op":"rigidFlight","id":"cube","pointMM":[100,50,50],"impulseNs":[0,1,0],"dt":0.01,"frames":2,"gravityMps2":[0,0,-10]}
+```
+
+dt 为帧间隔（0.000001 至 1 秒），frames 为帧数（1 至 1000），gravityMps2 默认零。冲量与作用点沿用 V60 约定。质心按恒加速度公式计算。转动保持世界角动量固定，按当前朝向和体坐标惯量求角速度，用中点法和轴角旋转更新基向量。子步最长 1/240 秒，旋转增量超过 0.25 弧度时拒绝该步，可缩短帧间隔。
+
+result.frames 从 dt 开始。timeS 为秒，centerMM 和 points 为世界毫米坐标，velocityMps 和 omegaRadS 分别为世界线速度与角速度。axes 依次列出局部 X、Y、Z 轴在世界系中的方向，作为旋转矩阵使用时应按列排列。
+
+最简验证使用 `python3 tests/rigid_flight.py build/bfs-units`。沿用 V60 的立方体，20 毫秒后预期质心为 [50,70,48] mm，绕 Z 轴旋转 0.6 弧度，棱长仍为 100 mm。
+
+### 潜在问题（暂未验证）
+
+- 长时间积分可能累积正交误差，非对称刚体的旋转动能可能漂移。
+- 高速自旋时固定子步可能不足，超过增量上限会中止整次请求。
+- 多帧同时返回全部连接点会增加内存和传输开销。
+
+## V62 固定支座的运动副冲量约束
+
+`jointImpulse` 对初始静止的单个 rigidTet 或 rigidHex 求瞬时响应。通过 rig 中的 joint 查找运动副，将支座视为固定，忽略其他单元的质量和运动。只读操作，不推进时间。
+
+```json
+{"op":"jointImpulse","id":"cube","pointMM":[100,0,0],"impulseNs":[0,1,1]}
+```
+
+移动副仅允许沿轴平移，转动副仅允许绕轴旋转，球面副允许绕初始 rotationA、rotationB 两轴的组合旋转。引擎将外冲量投影到允许的运动方向，用质心质量和惯量张量求解速度增量。各量在模型初始坐标系表达。
+
+- joint、pivotMM 给出运动副 ID 与支点位置。
+- deltaVelocityMps、deltaOmegaRadS 分别为质心速度和角速度增量，kineticFromRestJ 为冲量后的动能。
+- reactionNs 为支座施加给刚体的反冲量。reactionCoupleNms 为折算到支点的附加力偶冲量。刚体对支座的作用取相反数。这些量是冲量，无法单独确定峰值反力。
+
+最简验证执行 `python3 tests/joint_impulse.py build/bfs-units`。质量 1 kg、边长 100 mm 的立方体以角点为支点，绕 Z 轴转动。示例预期角速度 15 rad/s，反冲量为 [-0.75,-0.25,-1] N·s，支点力偶冲量为 [-0.0375,0.0625,0] N·m·s。
+
+### 潜在问题（暂未验证）
+
+- 双轴接近平行时速度解可能对输入误差敏感，病态方程会被拒绝。
+- 移动副偏心加载时支点力偶依赖所选参考点，与外部工具对接时需统一参考点。
+- 运动中的关节、限位、摩擦及多体传递未纳入。直接把各支座独立结果叠加可能破坏动量平衡。
+
+## V63 固定支座单自由度连续运动
+
+`jointFlight` 以 V62 的约束冲量响应为初值，在均匀重力下推进一个绑定转动副或移动副的刚性体。每次调用从静止开始，支座固定，忽略其他单元。初始冲量只施加一次。球面副暂用 jointImpulse。
+
+```json
+{"op":"jointFlight","id":"cube","pointMM":[100,0,0],"impulseNs":[0,1,1],"gravityMps2":[0,0,-10],"dt":0.01,"frames":2}
+```
+
+dt 为帧间隔（0.000001 至 1 秒），frames 为 1 至 1000，重力默认零。使用速度 Verlet 法，子步最长 1/240 秒，单步转角超过 0.25 弧度时拒绝。转动副按支点惯量和重力矩积分，移动副沿固定轴积分。根据质心加速度和角动量变化计算支座载荷。
+
+顶层字段沿用 V62，reactionNs 与 reactionCoupleNms 只描述初始冲击。frames 从 dt 开始，各帧返回 timeS、centerMM、pivotMM、points、velocityMps、omegaRadS 和 angleRad 或 travelMM。pivotMM 在移动副上为活动点。reactionN 与 reactionCoupleNm 分别表示支座施加给刚体的瞬时力和关于该帧支点的附加力偶，均用世界坐标表示。
+
+最简验证运行 `python3 tests/joint_flight.py build/bfs-units`。1 kg 立方体绕竖直棱旋转，重力沿负 Z。20 ms 后预期转过 0.3 弧度，支点不动，支座提供向心力和向上 10 N 的支持力。
+
+### 潜在问题（暂未验证）
+
+- 大重力矩和长时间积分可能引入相位误差及能量漂移。
+- 移动副未加入行程限位，持续加速可能超出实际导轨。
+- 当前模型不计摩擦、碰撞及其他刚体传递的载荷，多体结构中的实际支座反力可能不同。
+
+## V64 双轴球面副连续运动
+
+jointFlight 现支持绑定 ball 的单个刚性体，沿用 V63 的固定支座、初始冲量与可选重力。必须指定 order。AB 表示先施加 A 旋转再施加 B 旋转，BA 相反，与 pose 一致。每个子步按当前姿态重算双轴耦合惯量、陀螺项和移动轴引起的角加速度项，再用半隐式欧拉法推进。子步最长 1/480 秒，每轴单步转角上限 0.25 弧度。
+
+```json
+{"op":"jointFlight","id":"cube","pointMM":[100,0,0],"impulseNs":[0,1,1],"order":"AB","dt":0.01,"frames":2}
+```
+
+球面副每帧的 angleRad 和 speedRadS 均按 [A,B] 排列，与 order 无关。omegaRadS 是世界角速度向量。reactionCoupleNm 关于固定支点计算，在两个当前允许转轴上的投影应为零。其余输出同 V63。
+
+最简验证运行 `python3 tests/ball_flight.py build/bfs-units`。角点固定的 1 kg 立方体同时绕两轴运动，检查双轴转向、固定支点、棱向量和约束力偶投影。
+
+### 潜在问题（暂未验证）
+
+- BA 顺序和非正交轴的组合可能影响调用方对局部轴方向的解释。
+- 接近平行的轴可能放大速度误差，惯量矩阵病态时请求会中止。
+- 高速自旋、长时间积分或大重力下可能产生能量漂移。尚未验证多体耦合与碰撞。
+
+## V65 柔性四面体的弹性响应
+
+softTet 的 material 可成对增加 youngPa（杨氏模量，1e-6 至 1e12 Pa）与 poisson（泊松比，-0.999 至 0.4999）。原有 frequencyHz、dampingRatio 仍需提供。只读操作 elasticResponse 使用这对新参数计算各向同性可压缩 Neo-Hookean 弹性响应。当前不改变 deform 或 step 的积分行为，不包含阻尼、主动收缩或接触力。
+
+```json
+{"op":"elasticResponse","id":"pad","points":{"a":[0,0,0],"b":[11,0,0],"c":[0,10,0],"d":[0,0,10]}}
+```
+
+points 按 ID 提供四个节点的当前绝对坐标（毫米），可直接传入求解结果的完整 points。参考构型取自模型。体积比 J 必须为正。返回按行排列的变形梯度 deformationGradient、Green–Lagrange 应变 greenStrain、当前构型柯西应力 cauchyPa，以及 volumeRatio、储能 energyJ 与各节点内力 internalForcesN。包含骨附着点上的内力，尚未传递给骨。
+
+最简验证运行 `python3 tests/elastic.py build/bfs-units`。直角四面体的三条正交边长均为 10 mm，沿 X 拉长 10%，杨氏模量 10 kPa，泊松比为零。预期轴向应变 0.105、应力约 954.55 Pa、拉伸端恢复力约 −0.01591 N，四点内力合计为零。
+
+### 潜在问题（暂未验证）
+
+- 极薄单元或接近压扁时，逆矩阵计算可能放大误差。
+- 泊松比接近 0.5 时体积刚度很高，低阶四面体可能出现体积锁定。负泊松比时该能量模型在大压缩下可能失稳。
+- 将恢复力接入积分时需避免与现有形状或体积约束重复计力，并考虑时间步稳定性。
+
+## V66 单个柔性四面体的加载与回弹
+
+`elasticFlight` 从参考形状、零初速开始，复用 V65 的弹性内力。仅处理直接依附骨的单个 softTet。与 bone 或 secondBone 共享的节点固定，四个节点各分配单元质量的四分之一。其余节点按外力、内力和相对固定参考系的速度阻尼运动。该接口独立计算，不写入 step 会话，不执行碰撞处理或多单元装配。
+
+```json
+{"op":"elasticFlight","id":"pad","dt":0.001,"frames":100,"loadFrames":5,"forcesN":{"b":[0.005,0,0]}}
+```
+
+dt 为帧间隔（0.000001 至 0.1 秒），frames 为 1 至 1000。前 loadFrames 帧对指定自由节点施加恒定世界坐标力（牛顿），之后撤力。loadFrames 可从 0 到 frames。按参考构型最小高度和纵波速度估算子步，单次最多 200000 子步。先更新速度再更新位置，阻尼系数为 4π × frequencyHz × dampingRatio（每秒），速度阻尼隐式处理。
+
+结果含 substepsPerFrame 和 frames。每帧含 timeS、loaded、points（毫米）、velocityMps、volumeRatio、energyJ（弹性储能）、kineticJ。reactionN 为固定骨施加给肉节点的反力，未反向驱动骨。
+
+最简验证运行 `python3 tests/elastic_flight.py build/bfs-units`。对 V65 四面体的 b 点施加 5 mN 拉力 5 ms，随后自由回弹 95 ms。检查附着点、拉伸与反力方向、卸载后速度反向及末帧偏移。
+
+### 潜在问题（暂未验证）
+
+- 参考构型估算的子步可能无法覆盖强压缩时增大的切线刚度。单元翻转或塌陷会中止计算。
+- 集中质量与速度阻尼会影响振动频率和衰减速度，尚未标定真实组织参数。
+- 固定骨假设限制了反力反馈。后续装配相邻单元时需要统一共享节点的质量和合力。
+
+## V67 八节点柔性六面体
+
+softHex 现可使用 V65 的 youngPa、poisson 与 V66 的加载参数。elasticResponse 接收全部八点的当前绝对坐标。elasticFlight 仅支持直接附着的单元，骨共享节点保持固定。两项操作独立于原有 step 会话。
+
+六面体使用三线性形函数和 2×2×2 高斯积分。每个积分点独立计算变形梯度和 Neo-Hookean 应力，用第一类 Piola 应力和参考形函数梯度累加节点内力。质量按参考体积积分分配给节点。四面体共用该材料计算，使用一个常梯度积分点。
+
+volumeRatio 为总体积比，energyJ 为积分总能量。deformationGradient 和 greenStrain 按参考体积平均，cauchyPa 按当前体积平均。体积平均值不能代表局部峰值。积分点处出现非正雅可比行列式时终止计算。
+
+最简验证运行 `python3 tests/hex_elastic.py build/bfs-units`。同一边长 10 mm 的立方体底面与刚性骨共用四点。静态指定轴向伸长 10%，检查应力与顶面内力。动态从静止开始，顶面四点各施加 5 mN 拉力，5 ms 后撤力，观察至 100 ms。
+
+### 潜在问题（暂未验证）
+
+- 八个积分点可能漏掉靠近角点的局部翻转。
+- 接近不可压缩时全积分可能导致体积锁定。扭曲单元的质量分配和稳定步长需要后续评估。
+- 多单元共享点尚未装配，不能把单元独立模拟结果直接拼成连续肉层。
+
+## V68 多肉单元联合积分
+
+elasticFlight 可用非空、无重复的 ids 数组代替单个 id。每个 softTet 或 softHex 需要 V65 材料参数。使用 under 时需同时选入完整支撑链。仅所选单元参与装配。单个 id 的输入和返回格式保持不变。
+
+```json
+{"op":"elasticFlight","ids":["pad","top"],"dt":0.001,"frames":10,"loadFrames":5,"forcesN":{"m":[0,0,0.005],"n":[0,0,0.005],"o":[0,0,0.005],"p":[0,0,0.005]}}
+```
+
+相同点 ID 共用位置和速度，坐标重合的不同 ID 不合并。各单元贡献集中质量和质量加权阻尼，按最严格的子步要求同步计算内力。每个节点只施加一次外力并更新一次。任一入选单元与其骨共享的点保持固定。顶层 nodeMassKg 给出装配后节点质量，每帧 volumeRatios 按单元 ID 返回体积比，energyJ 和 kineticJ 为整体值，reactionN 为固定骨对肉的节点反力。
+
+最简验证运行 `python3 tests/assembly.py build/bfs-units`。两个边长 10 mm 的柔性立方体共用中间四点，底面固定。只拉顶面，检查总质量、共享节点质量、下层伸长和底面反力。
+
+### 潜在问题（暂未验证）
+
+- 四面体和六面体混合装配时，不匹配的面拓扑可能留下未约束的节点。
+- 高刚度差及多单元集中连接可能需要更小的联合积分步长。
+- 未处理非共享面的碰撞、自接触或对骨的反向驱动。未选入的邻接单元不会贡献质量和内力。
+
+## V69 非共享节点的肉体接触
+
+在 elasticFlight 的 ids 模式下增加可选正数 contactNPerMM（牛顿/毫米），至少选入两个单元。省略时保持 V68 行为。选入的单元中，任意共享节点 ID 的一对跳过接触；其余单元对在每个子步按当前节点凸包检测。仅处理肉与肉，皮不承担碰撞或质量。
+
+```json
+{"op":"elasticFlight","ids":["pad","top"],"dt":0.001,"frames":10,"loadFrames":5,"contactNPerMM":2,"forcesN":{"e":[0,0,0.005],"f":[0,0,0.005],"g":[0,0,0.005],"h":[0,0,0.005]}}
+```
+
+接触采用无摩擦法向罚力，大小为刚度乘凸包重叠深度。两侧分别将相反的合力均分到各自沿法向最突出的节点。步长估算同时考虑节点质量、刚度和潜在邻居数。该近似允许有限重叠，不保证零穿透。
+
+每帧 contacts 为帧末接触列表，记录单元 a、b、深度 depthMM 和作用在各单元的合力 forceOnAN、forceOnBN。peakDepthMM 是该帧时间区间各子步的最大深度，可捕捉帧末已分离的短暂接触。contactEnergyJ 是帧末罚弹簧储能，独立于材料储能 energyJ。
+
+最简验证运行 `python3 tests/elastic_contact.py build/bfs-units`。两块 10 mm 柔性立方体各自附着在外侧固定骨，初始间隙 0.05 mm。只将下层自由面向上拉，检查接触方向、上下合力、上层压缩及顶部支座反力。
+
+### 潜在问题（暂未验证）
+
+- 高速薄体可能在子步间穿过。刚度过低会增加重叠，过高会提高计算成本并可能产生振荡。
+- 扭曲六面体的凹陷可能被凸包覆盖；接触节点切换可能引起抖动。偏心接触时两侧合力作用线可能不重合，导致额外力矩。
+- 共享节点对跳过接触可能漏掉折叠自碰撞。逐对检测成本随单元数量呈平方增长。
+
+## V70 肉单元滑动摩擦
+
+在 V69 的 elasticFlight 联合接触请求中加入可选的非负无量纲系数 frictionMu。需同时设置 contactNPerMM。省略 frictionMu 或设为零时仅施加法向力。系数对本次请求中的所有接触对生效。
+
+```json
+{"op":"elasticFlight","ids":["pad","top"],"dt":0.001,"frames":10,"loadFrames":5,"forcesN":{"e":[0.002,0,0.005],"f":[0.002,0,0.005],"g":[0.002,0,0.005],"h":[0.002,0,0.005]},"contactNPerMM":2,"frictionMu":0.3}
+```
+
+用两侧支撑节点的平均速度求相对切向速度。摩擦力与滑动方向相反，上限为摩擦系数乘法向力。低速时再按单个接触对的有效质量和子步时长限制冲量，避免该对摩擦单独令滑动反向。零滑速时不产生摩擦，当前不求解静摩擦。
+
+每帧 contacts 增加 normal（从 A 指向 B 的分离法向）、slipMps（B 相对 A 的切向速度）、frictionOnBN（B 受到的摩擦力）和 frictionPowerW（瞬时耗散功率）。forceOnAN 与 forceOnBN 包含法向力和摩擦力。功率为帧末采样值，不能直接当作整帧耗散能量。
+
+最简验证运行 `python3 tests/elastic_friction.py build/bfs-units`。仅对下层立方体施加向上和向右的力，检查上层位移、摩擦方向、库仑上限和两侧合力平衡。
+
+### 潜在问题（暂未验证）
+
+- 低速时可能出现微滑或抖动。持续切向载荷下无法保证粘着。
+- 多个接触对共享节点时，各对独立限幅可能导致合冲量过大。
+- 接触顶点切换可能使切向速度突变。偏心接触的平均速度近似可能引入额外力矩。
+
+## V71 静摩擦与滑动转换
+
+elasticFlight 在 V70 的 contactNPerMM、frictionMu 基础上可选 staticMu，要求静摩擦系数不小于动摩擦系数。省略 staticMu 时沿用 V70 的速度限幅法。
+
+启用后，每个子步先考虑材料内力、已装配的力、外载及阻尼，预测不施加本对摩擦时的切向相对速度。若消除该预测速度所需的力不超过静摩擦上限，就采用该力，否则按动摩擦上限反向施力。卸载时重新计算接触力。该方法不保存永久粘接关系。
+
+contacts 新增 frictionState（stick、slide 或 none）和 trialSlipMps。stick 表示当前支撑节点和法向下预测可以止滑，不保证下一次采样绝对静止。slipMps 为实测相对切向速度。静摩擦模式下 frictionPowerW 是当前速度与预测摩擦力的负点积，可能带符号，不能视为累计耗散。
+
+最简验证运行 `python3 tests/static_friction.py build/bfs-units`。两个独立软块受斜向加载，动摩擦系数 0.3，静摩擦系数 0.65。检查两种状态、力的方向与限幅，以及是否存在非零摩擦力下滑速低于 0.001 mm/s 的粘着帧。此次 11 个帧末接触样本中 7 个判为粘着，4 个判为滑动。粘着帧滑速约 0.0002 至 0.0166 mm/s，未达到绝对静止。
+
+### 潜在问题（暂未验证）
+
+- 法向或支撑节点切换可能使预测止滑与实际滑速存在偏差，长时间承载可能出现累积漂移。
+- 多接触对按顺序计算，后续接触力可能影响先前的止滑结果。
+- 静动摩擦系数差异较大时，临界载荷附近可能反复切换。

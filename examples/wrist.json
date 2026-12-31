@@ -1,0 +1,249 @@
+{
+  "prefix": "wrist",
+  "faces": [
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone00Back",
+        "indexBone04Back",
+        "indexBone04",
+        "indexBone00"
+      ]
+    },
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone00",
+        "indexBone04",
+        "indexBone07",
+        "indexBone03"
+      ]
+    },
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone03",
+        "indexBone07",
+        "indexPad07",
+        "indexPad03"
+      ]
+    },
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone04Back",
+        "middleBone00Back",
+        "middleBone00",
+        "indexBone04"
+      ],
+      "secondBone": "middleBone0"
+    },
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone04",
+        "middleBone00",
+        "middleBone03",
+        "indexBone07"
+      ],
+      "secondBone": "middleBone0"
+    },
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone07",
+        "middleBone03",
+        "middlePad03",
+        "indexPad07"
+      ],
+      "secondBone": "middleBone0"
+    },
+    {
+      "bone": "middleBone0",
+      "points": [
+        "middleBone00Back",
+        "middleBone04Back",
+        "middleBone04",
+        "middleBone00"
+      ]
+    },
+    {
+      "bone": "middleBone0",
+      "points": [
+        "middleBone00",
+        "middleBone04",
+        "middleBone07",
+        "middleBone03"
+      ]
+    },
+    {
+      "bone": "middleBone0",
+      "points": [
+        "middleBone03",
+        "middleBone07",
+        "middlePad07",
+        "middlePad03"
+      ]
+    },
+    {
+      "bone": "middleBone0",
+      "points": [
+        "middleBone04Back",
+        "ringBone00Back",
+        "ringBone00",
+        "middleBone04"
+      ],
+      "secondBone": "ringBone0"
+    },
+    {
+      "bone": "middleBone0",
+      "points": [
+        "middleBone04",
+        "ringBone00",
+        "ringBone03",
+        "middleBone07"
+      ],
+      "secondBone": "ringBone0"
+    },
+    {
+      "bone": "middleBone0",
+      "points": [
+        "middleBone07",
+        "ringBone03",
+        "ringPad03",
+        "middlePad07"
+      ],
+      "secondBone": "ringBone0"
+    },
+    {
+      "bone": "ringBone0",
+      "points": [
+        "ringBone00Back",
+        "ringBone04Back",
+        "ringBone04",
+        "ringBone00"
+      ]
+    },
+    {
+      "bone": "ringBone0",
+      "points": [
+        "ringBone00",
+        "ringBone04",
+        "ringBone07",
+        "ringBone03"
+      ]
+    },
+    {
+      "bone": "ringBone0",
+      "points": [
+        "ringBone03",
+        "ringBone07",
+        "ringPad07",
+        "ringPad03"
+      ]
+    },
+    {
+      "bone": "ringBone0",
+      "points": [
+        "ringBone04Back",
+        "littleBone00Back",
+        "littleBone00",
+        "ringBone04"
+      ],
+      "secondBone": "littleBone0"
+    },
+    {
+      "bone": "ringBone0",
+      "points": [
+        "ringBone04",
+        "littleBone00",
+        "littleBone03",
+        "ringBone07"
+      ],
+      "secondBone": "littleBone0"
+    },
+    {
+      "bone": "ringBone0",
+      "points": [
+        "ringBone07",
+        "littleBone03",
+        "littlePad03",
+        "ringPad07"
+      ],
+      "secondBone": "littleBone0"
+    },
+    {
+      "bone": "littleBone0",
+      "points": [
+        "littleBone00Back",
+        "littleBone04Back",
+        "littleBone04",
+        "littleBone00"
+      ]
+    },
+    {
+      "bone": "littleBone0",
+      "points": [
+        "littleBone00",
+        "littleBone04",
+        "littleBone07",
+        "littleBone03"
+      ]
+    },
+    {
+      "bone": "littleBone0",
+      "points": [
+        "littleBone03",
+        "littleBone07",
+        "littlePad07",
+        "littlePad03"
+      ]
+    },
+    {
+      "bone": "indexBone0",
+      "points": [
+        "indexBone00Rim",
+        "indexBone00",
+        "indexBone03",
+        "indexBone03Rim"
+      ]
+    },
+    {
+      "bone": "littleBone0",
+      "points": [
+        "littleBone07Rim",
+        "littleBone07",
+        "littleBone04",
+        "littleBone04Rim"
+      ]
+    }
+  ],
+  "center": [
+    -77,
+    0,
+    0
+  ],
+  "sections": [
+    {
+      "offset": [
+        -16,
+        0,
+        0
+      ],
+      "scale": 0.84
+    },
+    {
+      "offset": [
+        -34,
+        0,
+        0
+      ],
+      "scale": 0.81
+    }
+  ],
+  "material": {
+    "frequencyHz": 18,
+    "dampingRatio": 0.8
+  },
+  "density": 1050
+}

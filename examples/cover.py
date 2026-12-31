@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 
-def cover(binary, model):
+def cover(binary, model, patch=None):
     with subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True) as process:
         def call(cmd):
@@ -16,6 +16,8 @@ def cover(binary, model):
             return reply['result']
 
         call(dict(op='create',revision=0,model=model))
+        if patch is not None:
+            call(patch)
         plan = call(dict(op='skinPlan'))
         if plan['missing']:
             call(plan['patch'])

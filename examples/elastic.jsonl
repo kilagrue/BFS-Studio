@@ -1,0 +1,2 @@
+{"op":"create","revision":0,"model":{"format":"BFS-Units/1","points":{"base":[-10,0,0],"a":[0,0,0],"b":[10,0,0],"c":[0,10,0],"d":[0,0,10]},"units":{"bar":{"type":"link","points":["base","a"]},"pad":{"type":"softTet","points":["a","b","c","d"],"bone":"bar","density":1000,"material":{"frequencyHz":10,"dampingRatio":0.7,"youngPa":10000,"poisson":0}}}}}
+{"op":"elasticResponse","id":"pad","points":{"a":[0,0,0],"b":[11,0,0],"c":[0,10,0],"d":[0,0,10]}}

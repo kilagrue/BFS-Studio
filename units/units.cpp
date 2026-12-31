@@ -161,6 +161,11 @@ Model Model::compile(O input) {
         materialKeys << "volumeLimit";
         scalar(m["volumeLimit"], id, "material.volumeLimit", .01, .95);
       }
+      if (m.contains("youngPa") || m.contains("poisson")) {
+        materialKeys << "youngPa" << "poisson";
+        scalar(m["youngPa"], id, "material.youngPa", 1e-6, 1e12);
+        scalar(m["poisson"], id, "material.poisson", -.999, .4999);
+      }
       keys(m, id, materialKeys);
       scalar(m["frequencyHz"], id, "material.frequencyHz", 0.1, 60);
       scalar(m["dampingRatio"], id, "material.dampingRatio", 0, 4);

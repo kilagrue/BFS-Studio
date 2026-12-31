@@ -57,6 +57,7 @@ struct Model {
   O probe(S id = {}) const;
   O pose(const O &controls) const;
   O driveBall(const O &req, Motion &state) const;
+  O rigidImpulse(const O &req) const;
   O massProperties(const Cell &cell) const;
   A rigidContacts(const O &world) const;
   O driveChain(const O &req, Motion &state) const;

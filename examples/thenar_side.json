@@ -1,0 +1,13 @@
+{
+  "prefix": "thumbBorder",
+  "density": 1050,
+  "material": {"frequencyHz": 18, "dampingRatio": 0.8},
+  "center": [-68, 0, -53],
+  "sections": [{"offset": [-1.5, 0, -3.5], "scale": 0.88}],
+  "faces": [
+    {"bone": "thumbBone0", "points": ["thumbBone00","thumbBone03","thumbBone02","thumbBone01"]},
+    {"bone": "thumbBone0", "points": ["thumbBone03","thumbPad03","thumbPad02","thumbBone02"]},
+    {"bone": "thumbBone0", "points": ["thumbBone03","thumbBone00","thenarL0P1","thenarL0P0"]},
+    {"bone": "thumbBone0", "points": ["thumbPad03","thumbBone03","thenarL0P0","thenarL0P4"]}
+  ]
+}

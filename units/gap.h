@@ -16,7 +16,7 @@ using Hull = std::vector<Point>;
 // Maximize directed projection clearance. Facet normals of A-B give
 // penetration depth. For disjoint hulls the nearest feature of A-B may
 // also be an edge or a vertex, so include their closest directions.
-inline double distance(const Hull &a, const Hull &b) {
+inline double distance(const Hull &a, const Hull &b, Point *normal = nullptr) {
   double best = -INFINITY;
   auto axis = [&](Point n) {
     double len = std::sqrt(n.dot(n));
@@ -33,7 +33,14 @@ inline double distance(const Hull &a, const Hull &b) {
       l = std::min(l, t);
       h = std::max(h, t);
     }
-    best = std::max(best, std::max(l - hi, lo - h) / len);
+    double separation = std::max(l - hi, lo - h) / len;
+    if (separation > best) {
+      best = separation;
+      if (normal) {
+        double scale = (l - hi >= lo - h ? 1. : -1.) / len;
+        *normal = {n.x * scale, n.y * scale, n.z * scale};
+      }
+    }
   };
   auto features = [&](const Hull &u, const Hull &v) {
     for (size_t i = 0; i < u.size(); ++i)

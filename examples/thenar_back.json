@@ -1,0 +1,11 @@
+{
+  "prefix": "thumbHeel",
+  "density": 1050,
+  "material": {"frequencyHz": 18, "dampingRatio": 0.8},
+  "center": [-63, -8, -48],
+  "sections": [{"offset": [0, -4, 0], "scale": 0.94}],
+  "faces": [
+    {"bone": "thumbBone0", "points": ["thumbBone00","thumbBone01","thumbBone05","thumbBone04"]},
+    {"bone": "thumbBone0", "points": ["thumbBone00","thumbBone04","thenarL0P2","thenarL0P1"]}
+  ]
+}

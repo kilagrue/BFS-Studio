@@ -1,3 +1,4 @@
+#include "elastic.h"
 #include <algorithm>
 #include <set>
 #include "units.h"
@@ -144,6 +145,95 @@ O skinPlan(const Model &model, int revision) {
                         {"changes", O{{"units", add}}}};
   return result;
 }
+// With no prefix the patch mirrors in place. Otherwise add an independent copy.
+O mirrorPlan(const Model &model, const O &req, int revision) {
+  for (auto k : req.keys())
+    if (!QStringList{"op", "axis", "planeMM", "prefix", "requestId"}.contains(
+            k))
+      error("unexpected mirror field: " + k);
+  int axis = QStringList{"x", "y", "z"}.indexOf(req.value("axis").toString());
+  if (axis < 0 || (req.contains("planeMM") && !req.value("planeMM").isDouble()))
+    error("expected axis x/y/z and optional numeric planeMM");
+  double plane = req.value("planeMM").toDouble();
+  S prefix = req.value("prefix").toString();
+  if (req.contains("prefix") && prefix.trimmed().isEmpty())
+    error("empty prefix");
+  auto name = [&](S id) {
+    S key = prefix + id;
+    if (!prefix.isEmpty() &&
+        (model.cells.count(key) || model.points.count(key)))
+      error("ID conflict: " + key);
+    return key;
+  };
+  auto reflect = [&](J v, bool position, bool axial = false) {
+    A a = v.toArray();
+    for (int i = 0; i < 3; ++i) {
+      double value = a[i].toDouble();
+      if (i == axis)
+        value = (position ? 2 * plane : 0) - value;
+      a[i] = axial ? -value : value;
+    }
+    return a;
+  };
+  O points, units, rig;
+  auto source = model.source.value("points").toObject();
+  for (auto id : source.keys())
+    points[name(id)] = reflect(source.value(id), true);
+  for (const auto &[id, c] : model.cells) {
+    O u = c.source;
+    if (u.contains("points")) {
+      auto ids = c.points;
+      // Preserve the bottom/top correspondence of layered hexes.
+      if (c.kind == Kind::RigidHex || c.kind == Kind::SoftHex) {
+        ids.swapItemsAt(1, 3);
+        ids.swapItemsAt(5, 7);
+      } else if (c.kind == Kind::RigidTet || c.kind == Kind::SoftTet)
+        ids.swapItemsAt(1, 2);
+      else if (c.kind == Kind::Triangle || c.kind == Kind::Quad)
+        std::reverse(ids.begin() + 1, ids.end());
+      for (auto &p : ids)
+        p = prefix + p;
+      u["points"] = A::fromStringList(ids);
+    }
+    for (S key : QStringList{"bone", "secondBone", "under", "flesh", "strand"})
+      if (u.contains(key))
+        u[key] = prefix + u.value(key).toString();
+    for (S key : QStringList{"rotation", "rotationA", "rotationB"})
+      if (u.contains(key))
+        u[key] = reflect(u.value(key), false, true);
+    if (c.kind == Kind::Slider) {
+      u["axis"] = reflect(u.value("axis"), false);
+      u["origin"] = reflect(u.value("origin"), true);
+    }
+    if (u.contains("fiber")) {
+      auto f = u.value("fiber").toObject();
+      f["axis"] = reflect(f.value("axis"), false);
+      if (f.contains("bundle"))
+        f["bundle"] = prefix + f.value("bundle").toString();
+      u["fiber"] = f;
+    }
+    if (c.kind == Kind::Strand) {
+      A curve;
+      for (auto v : u.value("curve").toArray())
+        curve.append(reflect(v, true));
+      u["curve"] = curve;
+    }
+    units[name(id)] = u;
+  }
+  auto links = model.source.value("rig").toObject();
+  for (auto id : links.keys()) {
+    auto edge = links.value(id).toObject();
+    for (S key : QStringList{"parent", "joint"})
+      if (edge.value(key).isString())
+        edge[key] = prefix + edge.value(key).toString();
+    rig[name(id)] = edge;
+  }
+  O changes{{"points", points}, {"units", units}};
+  if (!rig.isEmpty())
+    changes["rig"] = rig;
+  return {{"patch",
+           O{{"op", "patch"}, {"revision", revision}, {"changes", changes}}}};
+}
 struct Session {
   Model current = Model::compile(
       {{"format", "BFS-Units/1"}, {"points", O{}}, {"units", O{}}});
@@ -158,6 +248,10 @@ struct Session {
       error("activation requires deform, balance, drive, driveChain or step "
             "and a bundle "
             "map");
+    if (op == "rigidImpulse" || op == "rigidFlight" || op == "jointImpulse" || op == "jointFlight")
+      return current.rigidImpulse(req);
+    if (op == "elasticResponse" || op == "elasticFlight")
+      return elasticResponse(current, req);
     if (op == "balance")
       return current.balance(req);
     if (op == "rigidContacts") {
@@ -176,6 +270,8 @@ struct Session {
                               req.value("activation").toObject());
       return current.pose(req["controls"].toObject());
     }
+    if (op == "mirrorPlan")
+      return mirrorPlan(current, req, revision);
     if (op == "skinPlan")
       return skinPlan(current, revision);
     if (op == "skinTopology")

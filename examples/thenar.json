@@ -1,0 +1,14 @@
+{
+  "prefix": "thenar",
+  "density": 1050,
+  "material": {"frequencyHz": 18, "dampingRatio": 0.8},
+  "center": [-63, 0, -48],
+  "sections": [
+    {"offset": [-10, 0, 6], "scale": 0.94},
+    {"offset": [-19, 0, 9.5], "scale": 0.65}
+  ],
+  "faces": [
+    {"bone": "thumbBone0", "points": ["thumbBone03","thumbBone00","thumbBone04","thumbBone07"]},
+    {"bone": "thumbBone0", "points": ["thumbPad03","thumbBone03","thumbBone07","thumbPad07"]}
+  ]
+}

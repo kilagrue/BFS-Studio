@@ -1,0 +1,2 @@
+{"op":"create","revision":0,"model":{"format":"BFS-Units/1","points":{"a":[0,0,0],"b":[100,0,0],"c":[100,100,0],"d":[0,100,0],"e":[0,0,100],"f":[100,0,100],"g":[100,100,100],"h":[0,100,100]},"units":{"cube":{"type":"rigidHex","points":["a","b","c","d","e","f","g","h"],"density":1000}}}}
+{"op":"rigidImpulse","id":"cube","pointMM":[100,50,50],"impulseNs":[0,1,0]}

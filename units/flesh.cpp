@@ -5,7 +5,7 @@
 namespace bfs::units {
 namespace {
 struct Node {
-  Vec x, goal;
+  Vec x, goal, gradient;
   double mass = 0, spring = 0, drag = 0;
   bool fixed = false;
 };
@@ -15,10 +15,17 @@ struct Body {
   std::vector<Node *> nodes;
   std::vector<std::vector<Node *>> faces;
   std::vector<Vec> obstacleAxes;
+  std::vector<Node *> mobile;
   float weights[4] = {};
   double strength = -1, target = 1;
-  double floorQuality = 0, strainLimit = 0;
-  Vec low, high;
+  double volumeLimit = 0, floorQuality = 0, strainLimit = 0;
+  Vec low, high, envelopeLow, envelopeHigh;
+  bool escapes() const {
+    for (int i = 0; i < 3; ++i)
+      if (low[i] < envelopeLow[i] || high[i] > envelopeHigh[i])
+        return true;
+    return false;
+  }
   void updateBounds() {
     low = high = nodes.front()->x;
     for (const Node *p : nodes) {
@@ -164,8 +171,12 @@ double fiber(Body &b, double gain) {
 }
 // Average both diagonals of warped quads. The reference origin is held
 // constant during differentiation of the closed surface integral.
-double volume(Body &b, bool project) {
-  std::map<Node *, V> g;
+double volume(Body &b, bool project, double limit = 0) {
+  // Constraints execute serially. Reset even shared nodes before each
+  // projection, and never allocate gradient maps inside the solver loop.
+  if (project)
+    for (auto p : b.mobile)
+      p->gradient = {};
   V origin = b.nodes.front()->x;
   double sum = 0;
   for (auto &f : b.faces) {
@@ -175,19 +186,26 @@ double volume(Body &b, bool project) {
       V x = a->x - origin, y = p->x - origin, z = q->x - origin;
       float w = n == 3 ? 1.f / 6 : 1.f / 12;
       sum += w * dot(x, cross(y, z));
-      g[a] += w * cross(y, z);
-      g[p] += w * cross(z, x);
-      g[q] += w * cross(x, y);
+      if (project) {
+        if (!a->fixed) a->gradient += w * cross(y, z);
+        if (!p->fixed) p->gradient += w * cross(z, x);
+        if (!q->fixed) q->gradient += w * cross(x, y);
+      }
     }
   }
+  if (!project)
+    return sum;
+  // A pooled cell may redistribute volume inside its material band.
+  const double rest = b.cell->volume;
+  const double target = std::clamp(sum, rest * (1-limit), rest * (1+limit));
+  if (target == sum)
+    return sum;
   double d = 0;
-  for (auto &[p, v] : g)
-    if (!p->fixed)
-      d += v.lengthSquared() / p->mass;
-  if (project && d > 0)
-    for (auto &[p, v] : g)
-      if (!p->fixed)
-        p->x += v * float((b.cell->volume - sum) / (d * p->mass));
+  for (auto p : b.mobile)
+    d += p->gradient.lengthSquared() / p->mass;
+  if (d > 0)
+    for (auto p : b.mobile)
+      p->x += p->gradient * float((target - sum) / (d * p->mass));
   return sum;
 }
 struct Contact {
@@ -196,7 +214,7 @@ struct Contact {
 };
 // All triples include all convex hull faces. All point pairs include every
 // hull edge, including diagonal edges introduced by deformation.
-Contact overlap(const Body &a, const Body &b) {
+Contact overlap(const Body &a, const Body &b, double tolerance = 0) {
   Contact hit;
   auto test = [&](V n) {
     if (n.lengthSquared() < 1e-16f)
@@ -217,7 +235,7 @@ Contact overlap(const Body &a, const Body &b) {
       hit = {n, hi - l, hi};
     if (h - lo < hit.depth)
       hit = {-n, h - lo, -lo};
-    return hit.depth > 0;
+    return hit.depth > tolerance;
   };
   if (!test({1, 0, 0}) || !test({0, 1, 0}) || !test({0, 0, 1}))
     return hit;
@@ -357,7 +375,8 @@ A Model::rigidContacts(const O &world) const {
   return contacts;
 }
 O Model::deform(const O &controls, Motion *state, double dt, double omega,
-                double damping, const O &activation, double contactToleranceMM) const {
+                double damping, const O &activation, double contactToleranceMM,
+                Motion *initial) const {
   O unused = activation, targets;
   for (auto key : activation.keys()) {
     double a = activation[key].toDouble(-1);
@@ -506,20 +525,52 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     }
   for (auto &b : obstacles)
     b.updateBounds();
-  std::vector<std::pair<Body *, Body *>> pairs;
-  for (auto &a : bodies)
-    for (auto &b : bodies)
-      if (a.id < b.id) {
-        bool shared = false;
+  // Conservative per-solve candidate list. Padding affects rebuild
+  // frequency only. The exact bounds and SAT still decide every contact.
+  struct Pair {
+    Body *a, *b;
+    size_t order;
+  };
+  std::vector<Pair> pairs;
+  bool ready = false;
+  auto refreshBounds = [&]() {
+    bool rebuild = !ready;
+    for (auto &body : bodies) {
+      body.updateBounds();
+      rebuild = rebuild || body.escapes();
+    }
+    if (!rebuild)
+      return false;
+    ready = true;
+    pairs.clear();
+    const Vec padding(.25f, .25f, .25f);
+    for (auto &body : bodies) {
+      body.envelopeLow = body.low - padding;
+      body.envelopeHigh = body.high + padding;
+    }
+    size_t order = 0;
+    auto consider = [&](Body &a, Body &b, bool rigid) {
+      ++order;
+      for (int i = 0; i < 3; ++i)
+        if (a.envelopeHigh[i] <= (rigid ? b.low[i] : b.envelopeLow[i]) ||
+            (rigid ? b.high[i] : b.envelopeHigh[i]) <= a.envelopeLow[i])
+          return;
+      if (!rigid)
         for (auto p : a.nodes)
           for (auto q : b.nodes)
-            shared |= p == q;
-        if (!shared)
-          pairs.emplace_back(&a, &b);
-      }
-  for (auto &a : bodies)
-    for (auto &b : obstacles)
-      pairs.emplace_back(&a, &b);
+            if (p == q)
+              return;
+      pairs.push_back({&a, &b, order});
+    };
+    // bodies follow the ordered cell map, preserving correction order.
+    for (size_t i = 0; i < bodies.size(); ++i)
+      for (size_t j = i + 1; j < bodies.size(); ++j)
+        consider(bodies[i], bodies[j], false);
+    for (auto &a : bodies)
+      for (auto &b : obstacles)
+        consider(a, b, true);
+    return true;
+  };
   A boneHits;
   O stats;
   bool validCorners = true, validStrain = true;
@@ -566,6 +617,27 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     if (b.id == roots.at(b.id))
       constraints.push_back(pools.at(b.id).nodes.size() > 1 ? &pools.at(b.id)
                                                             : &b);
+  // Pooled cells have only representative nodes in their nodes vector.
+  // Gather from faces, preserving the previous map's summation order.
+  for (auto b : constraints) {
+    auto &list = b->mobile;
+    for (const auto &face : b->faces)
+      for (auto p : face)
+        if (!p->fixed)
+          list.push_back(p);
+    std::sort(list.begin(), list.end(), std::less<Node *>{});
+    list.erase(std::unique(list.begin(), list.end()), list.end());
+  }
+  std::vector<Body *> bounded;
+  for (auto &b : bodies) {
+    b.volumeLimit = b.cell->source.value("material").toObject().value("volumeLimit").toDouble();
+    if (b.volumeLimit > 0 && pools.at(roots.at(b.id)).nodes.size() > 1) {
+      bounded.push_back(&b);
+      for (auto p : b.nodes)
+        if (!p->fixed)
+          b.mobile.push_back(p);
+    }
+  }
   A fleshHits;
   int contacts = 0;
   const int iterations = pools.size() == bodies.size() ? 120 : 600;
@@ -584,6 +656,10 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
       if (b.strength >= 0 && i < (state ? 1 : 32))
         fiber(b, state ? std::min(1., dt * dt * 14400) : .35);
     }
+    for (auto b : bounded) {
+      double before = volume(*b, true, b->volumeLimit);
+      settled &= std::abs(before / b->cell->volume - 1) <= b->volumeLimit + 1e-6;
+    }
     for (auto ptr : constraints) {
       auto &b = *ptr;
       double before = volume(b, true);
@@ -592,15 +668,16 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     // A settled pass has no contact corrections. Record the actual gap
     // violation even for pairs within the requested numerical tolerance.
     residual = 0;
-    auto refreshBounds = [&]() {
-      for (auto &body : bodies)
-        body.updateBounds();
-    };
     refreshBounds();
-    for (auto [a, b] : pairs) {
+    for (size_t next = 0; next < pairs.size();) {
+      auto [a, b, order] = pairs[next++];
       if (a->separated(*b))
         continue;
-      auto c = overlap(*a, *b);
+      // An axis below tolerance rules out a correction, even when other
+      // axes could lower the reported residual. Only skip the exact SAT
+      // minimum on passes that cannot supply the returned residual.
+      const bool intermediate = i < iterations && (!state || !settled);
+      auto c = overlap(*a, *b, intermediate ? contactToleranceMM : 0);
       if (c.depth <= 0)
         continue;
       if (c.depth <= contactToleranceMM) {
@@ -622,7 +699,11 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
                          (b->cell->kind == Kind::RigidHex || b->cell->kind == Kind::RigidTet)
                      ? &state->reactions[b->id] : nullptr, dt);
         // Corrections can move neighbors through shared nodes.
-        refreshBounds();
+        if (refreshBounds()) {
+          // Resume after this pair even when neighbors entered the list.
+          next = std::upper_bound(pairs.begin(), pairs.end(), order,
+              [](size_t key, const Pair &p) { return key < p.order; }) - pairs.begin();
+        }
       }
       else
         residual = std::max(residual, double(c.depth));
@@ -657,6 +738,11 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     double error = std::abs(v / b.cell->volume - 1);
 
     O report{{"volumeMM3", v}, {"relativeError", error}, {"massKg", b.cell->mass}};
+    if (b.volumeLimit > 0) {
+      double excess = std::max(0., error - b.volumeLimit);
+      report["volumeLimitExcess"] = excess;
+      worst = std::max(worst, excess);
+    }
     // Include internal tissue edges even when no skin references them.
     const auto &ids = b.cell->points;
     double low = INFINITY, high = -INFINITY;
@@ -747,6 +833,14 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
   result["boneContacts"] = boneHits;
   result["fleshContacts"] = fleshHits;
   result["initialContacts"] = contacts;
+  if (initial) {
+    // Keep the uncompressed attachment goals distinct from solved positions.
+    initial->controls = controls;
+    for (const auto &[key, p] : nodes)
+      initial->samples[key] = Motion::Sample{p.x, {}, p.goal};
+    for (const auto &[key, p] : obstacleNodes)
+      initial->samples[key] = Motion::Sample{p.x, {}, p.x};
+  }
   result["penetrationMM"] = residual;
   result["converged"] = validCorners && validStrain && residual <= 1e-4 && worst <= 1e-4;
   return result;

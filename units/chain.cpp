@@ -164,6 +164,9 @@ O Model::driveChain(const O &req, Motion &state) const {
       if (!state.rates.count(id))
         reject(id, "resetMotion before changing drives");
       speed[i] = state.rates.at(id);
+    }
+    // startPose supplies initial angles at t=0, without angular velocity.
+    if (state.time > 0 || state.controls.contains(key)) {
       O old = state.controls.value(key).toObject();
       if (old.value("order").toString() != order)
         reject(id, "resetMotion before changing order");
@@ -518,7 +521,8 @@ O Model::driveChain(const O &req, Motion &state) const {
     if (collide) {
       Row proposed = angle;
       auto sample = [&](double fraction) {
-        O ctl;
+        // Retain the pose of joints outside the active dynamic chain.
+        O ctl = controls;
         for (int i = 0; i < n; i++) {
           auto &j = js[i];
           O item = ctl.value(j.joint).toObject();

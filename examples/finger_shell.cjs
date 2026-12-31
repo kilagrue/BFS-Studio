@@ -12,8 +12,12 @@ for(const [key,uv] of Object.entries(nailUV)){
     throw Error('Invalid nail binding: '+key);
 }
 const rows = fs.readFileSync(0,'utf8').trim().split(/\r?\n/).map(x => JSON.parse(x));
+// startPose is an initialization response, not an animation frame.
+if(rows[1]?.ok && rows[1].result?.timeS===0 && rows[1].result.converged &&
+   rows[1].result.substeps===undefined) rows.splice(1,1);
 const hand=material.view==='hand';
-const steps=hand?31:41;
+const steps=process.argv[5]===undefined?(hand?31:41):Number(process.argv[5]);
+if(!Number.isSafeInteger(steps)||steps<1)throw Error('Invalid expected frame count');
 if (rows.length !== steps+1 || rows.some(x => !x.ok)) throw Error('Expected a load and '+steps+' successful steps');
 const dest = process.argv[2] || 'finger_frames';
 const W=hand?800:1000,H=hand?840:470,buf={data:new Uint8ClampedArray(4*W*H)},depth=new Float32Array(W*H);
@@ -134,8 +138,8 @@ function render(p,cut,hit,areas) {
  // Accumulate unit face normals only on the skin. Leave rigid edges sharp.
  const normals={};
  for(const o of Object.values(units)){
-  if(o.type!=='quad')continue;
-  const [a,b,c,d]=o.points.map(project),first=normal(a,b,c),second=normal(c,d,a);
+  if(o.type!=='quad'&&o.type!=='triangle')continue;
+  const [a,b,c,d]=o.points.map(project),first=normal(a,b,c),second=d?normal(c,d,a):[0,0,0];
   for(const key of o.points){
    const sum=normals[key]??=[0,0,0];
    for(let q=0;q<3;q++)sum[q]+=first[q]+second[q];
@@ -147,15 +151,15 @@ function render(p,cut,hit,areas) {
  }
  for(const [id,o] of Object.entries(units)){
   const rigid=o.type==='rigidHex';
-  if(!rigid&&o.type!=='quad')continue;
+  if(!rigid&&o.type!=='quad'&&o.type!=='triangle')continue;
   if(!hand&&cut&&(id.startsWith('skin_near')||cutFaces.includes(id)))continue;
   const col=hand?(rigid?[78,184,170]:[246,181,150]):rigid?(id==='stop'?[120,151,186]:[97,229,199]):(hit&&(id==='skin_tip'||id.startsWith('end_'))?[255,155,70]:[255,177,154]);
-  for(const f of rigid?['0321','4567','0154','1265','2376','3047']:['0123']){
+  for(const f of rigid?['0321','4567','0154','1265','2376','3047']:o.type==='triangle'?['012']:['0123']){
    const [a,b,c,d]=[...f].map(j=>project(o.points[j]));
    const [na,nb,nc,nd]=rigid?[]:o.points.map(k=>normals[k]);
    const uv=nailUV[id];
    face(a,b,c,col,na,nb,nc,uv,folds[id],0);
-   face(c,d,a,col,nc,nd,na,uv&&[uv[2],uv[3],uv[0]],folds[id],2);
+   if(d)face(c,d,a,col,nc,nd,na,uv&&[uv[2],uv[3],uv[0]],folds[id],2);
   }
  }
 

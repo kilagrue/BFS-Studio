@@ -1,0 +1,27 @@
+{
+  "thumb": [
+    "thumbCap0",
+    "thumbCap1",
+    "thumbCap2"
+  ],
+  "index": [
+    "indexCap0",
+    "indexCap1",
+    "indexCap2"
+  ],
+  "middle": [
+    "middleCap0",
+    "middleCap1",
+    "middleCap2"
+  ],
+  "ring": [
+    "ringCap0",
+    "ringCap1",
+    "ringCap2"
+  ],
+  "little": [
+    "littleCap0",
+    "littleCap1",
+    "littleCap2"
+  ]
+}

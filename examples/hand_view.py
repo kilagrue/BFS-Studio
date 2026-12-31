@@ -5,7 +5,9 @@ from pathlib import Path
 root = Path(__file__).parent
 refined = sys.argv[1:2] == ["--refine"]
 bounded = refined or sys.argv[1:2] == ["--strain"]
-dorsal = sys.argv[1:] == ["--dorsal"]
+reinforced = sys.argv[1:2] == ["--reinforced"]
+lateral = reinforced or sys.argv[1:] == ["--lateral"]
+dorsal = lateral or sys.argv[1:] == ["--dorsal"]
 joined = dorsal or bounded or sys.argv[1:] == ['--joined']
 web = joined or sys.argv[1:] == ['--web']
 rim = sys.argv[1:2] == ['--rim']
@@ -13,7 +15,7 @@ loops = json.loads(Path(sys.argv[2]).read_text())['surface']['boundaryLoops'] if
 palm = rim or sys.argv[1:] == ['--palm']
 pinch = web or palm or sys.argv[1:] == ['--pinch']
 compare = len(sys.argv)>1 and not pinch
-stem = 'dorsal' if dorsal else 'refine' if refined else 'strain' if bounded else 'commissure' if joined else 'webbing' if web else 'rim' if rim else 'palm' if palm else 'pinch' if pinch else 'opposition' if compare else 'hand'
+stem = 'reinforced' if reinforced else 'lateral' if lateral else 'dorsal' if dorsal else 'refine' if refined else 'strain' if bounded else 'commissure' if joined else 'webbing' if web else 'rim' if rim else 'palm' if palm else 'pinch' if pinch else 'opposition' if compare else 'hand'
 units = json.loads((root/(stem+'.bfsu')).read_text())['units']
 load,*rows = map(json.loads,sys.stdin)
 assert load['ok'] and len(rows)==31 and all(r['ok'] for r in rows)
@@ -41,10 +43,17 @@ if bounded:
         previous = [comparison(x['result']) for x in list(map(json.loads,src))[1:]]
     assert len(previous)==len(frames)
 inner = [k for k in ('webInner','webPalmInner') if k in units]
+if reinforced:
+    with open(sys.argv[2]) as src:
+        reference = list(csv.DictReader(src))
+    if len(reference)!=len(frames) or any(int(row['frame'])!=i for i,row in enumerate(reference,1)):
+        raise ValueError('Expected one V39 reference row per frame in playback order')
 out = csv.writer(sys.stdout)
 out.writerow(['frame',*names,'contactSteps','boneContactSteps','peakResidualMM','minJacobian','fleshEvents' if pinch else 'fleshContacts','thumbZ','baselineZ',*(['contactMS'] if pinch else []),*(['webMin','webMax','webMinEdge','webMaxEdge','webVolumeError'] if web else []),*(['webQuality','palmQuality','palmMin','palmMax','palmVolumeError'] if joined else []),*(['oldMin','oldMax','newMin','newMax','oldThumbMin','oldThumbMax','oldIndexMin','oldIndexMax','newThumbMin','newThumbMax','newIndexMin','newIndexMax'] if bounded else []),
               *[k+field for k in (inner if refined else []) for field in ('Min','Max','Quality','VolumeError')],
-              *(['dorsalQuality','dorsalMin','dorsalMax','dorsalVolumeError'] if dorsal else [])])
+              *(['dorsalQuality','dorsalMin','dorsalMax','dorsalVolumeError'] if dorsal else []),
+              *(['sideQuality','sideMin','sideMax','sideVolumeError','sideOwner','sideEdge'] if lateral else []),
+              *(['oldSideMax','maxSideExcess','maxSideCompression'] if reinforced else [])])
 data = []
 for i,r in enumerate(frames,1):
     controls = r['chain']['controls']
@@ -89,6 +98,22 @@ for i,r in enumerate(frames,1):
                       min(v['edgeStrain']['min'] for v in cells),
                       max(v['edgeStrain']['max'] for v in cells),
                       max(abs(v['relativeError']) for v in cells)])
+    if lateral:
+        sides = [v for k,v in r['flesh'].items() if 'Flank' in k or k=='indexSide']
+        extra.extend([min(v['minCornerJacobian'] for v in sides),
+                      min(v['edgeStrain']['min'] for v in sides),
+                      max(v['edgeStrain']['max'] for v in sides),
+                      max(abs(v['relativeError']) for v in sides)])
+        owner = max((k for k in r['flesh'] if 'Flank' in k or k=='indexSide'),
+                    key=lambda k:r['flesh'][k]['edgeStrain']['max'])
+        edge = r['flesh'][owner]['edgeStrain']
+        strain['side'] = [owner,edge['maxEdge'],edge['max']]
+        extra.extend([owner,json.dumps(edge['maxEdge'])])
+    if reinforced:
+        old = float(reference[i-1]['sideMax'])
+        excess = max(v['strainExcess'] for v in sides)
+        strain['sideBefore'] = old
+        extra.extend([old,excess,max(0,-min(v['edgeStrain']['min'] for v in sides))])
     out.writerow([i,*angles,r['contactSteps'],r['boneContactSteps'],r['peakResidualMM'],
                   min(v['minCornerJacobian'] for v in r['flesh'].values()),json.dumps(events),tip(r)[2],baseline[i-1][2] if compare else '',*([duration] if pinch else []),*extra])
     data.append([r['points'],angles,r['contactSteps'],events,duration,strain])
@@ -115,6 +140,7 @@ function draw(){
  for(const u of Object.values(units)){
   if(zoom && !u.points.some(k=>k.startsWith("thumb")||k.startsWith("index")))continue;
   if(el("dorsal") && !el("dorsal").checked && /Dorsal|Knuckle/.test(u.flesh))continue;
+  if(el("flank") && !el("flank").checked && /Flank|^indexSide$/.test(u.flesh))continue;
   const bone=u.type==="rigidHex";
   if(!bone && !(u.type==="quad" && el("pads").checked))continue;
   for(const f of bone?["0123","4567","0154","1265","2376","3047"]:["0123"]){
@@ -127,11 +153,30 @@ function draw(){
  for(const [,p,b,hit,bridge,owner] of faces.sort((a,b)=>a[0]-b[0])){
   g.beginPath();for(const q of p)g.lineTo(q[0],q[1]);g.closePath();
   g.fillStyle=hit?"#ffdb60":el("knuckles")?.checked && owner?.includes("Knuckle")?"#70aaff":bridge&&(el("bridges")?.checked||el("webZoom"))?"#af9aff":b?"#60c6bb":"#f2ae84";
+  if(!hit && el("markSides")?.checked && /Flank|^indexSide$/.test(owner))g.fillStyle="#f18dab";
   if(el("heat")?.checked && frames[i][5]?.heat?.[owner]!==undefined){
    const t=Math.min(1,frames[i][5].heat[owner]/.25);
    g.fillStyle="rgb("+Math.round(70+180*t)+","+Math.round(195-102*t)+","+Math.round(203-120*t)+")";
   }
   g.fill();g.strokeStyle="#253341";g.stroke();
+ }
+ if(el("markSides")?.checked && !close && !zoom){
+  const [name,edge,value]=frames[i][5].side;
+  g.strokeStyle=g.fillStyle="#ff745f";g.lineWidth=5;g.font="16px monospace";
+  g.beginPath();
+  for(const id of edge){const [x,y]=project(pts[id]);g.lineTo(x,y)}
+  g.stroke();g.fillText(name+"  最大边伸长 "+(value*100).toFixed(1)+"%",25,64);
+ }
+ if(el("oldPeak") && !close && !zoom){
+  const probe=frames[i][5];
+  g.font="14px monospace";
+  for(const [j,x] of [probe.sideBefore,probe.side[2]].entries()){
+   g.fillStyle=j?"#8fe1bd":"#ffab83";
+   g.fillText("V"+(39+j)+"  "+(x*100).toFixed(2)+"%",24,423+28*j);
+   g.fillRect(155,411+28*j,x*340,13);
+  }
+  g.fillStyle="#fff";g.fillRect(155+340*.25,402,1,55);
+  g.fillText("25%",227,396);
  }
  if(el("outline")?.checked){
   g.lineWidth=2;g.strokeStyle="#ff7596";
@@ -214,6 +259,25 @@ if(el("zoom")){
   if(el("webZoom"))el("webZoom").checked=false;el("zoom").checked=true;el("turn").value=0;draw();
  };
 }
+if(el("oldPeak"))el("oldPeak").onclick=()=>{
+ if(run)el("play").onclick();
+ el("zoom").checked=el("webZoom").checked=false;
+ el("markSides").checked=el("flank").checked=el("pads").checked=true;
+ const peak=Math.max(...frames.map(f=>f[5].sideBefore));
+ el("seek").value=frames.findIndex(f=>f[5].sideBefore===peak);
+ el("turn").value=135;draw();
+};
+if(el("flank")){
+ el("flank").onchange=el("markSides").onchange=draw;
+ el("peakSide").onclick=()=>{
+  if(run)el("play").onclick();
+  el("zoom").checked=el("webZoom").checked=false;
+  el("flank").checked=el("pads").checked=el("markSides").checked=true;
+  const maximum=Math.max(...frames.map(f=>f[5].side[2]));
+  el("seek").value=frames.findIndex(f=>f[5].side[2]===maximum);
+  el("turn").value=135;draw();
+ };
+}
 if(el("dorsal")){
  el("dorsal").onchange=el("knuckles").onchange=draw;
  el("reverse").onclick=()=>{
@@ -265,4 +329,11 @@ if dorsal:
     html = html.replace('</section>', '<button id="reverse">翻面</button>'
         '<label><input type="checkbox" checked id="dorsal"> 指背包覆</label>'
         '<label><input type="checkbox" id="knuckles"> 蓝色标出指节组织</label></section>')
+if lateral:
+    html = html.replace('38　　 60','39　　 60').replace('五指指背包覆','指侧组织与侧捏')
+    html = html.replace('</section>', '<label><input type="checkbox" checked id="flank"> 指侧包覆</label>'
+        '<label><input type="checkbox" id="markSides"> 粉色标出指侧</label><button id="peakSide">定位最大伸长</button></section>')
+if reinforced:
+    html = html.replace('39　　 60','40　　 60').replace('指侧组织与侧捏','指侧最大边伸长对比')
+    html = html.replace('</section>', '<button id="oldPeak">定位旧版峰值</button></section>')
 (root/(stem+'.html')).write_text(html)

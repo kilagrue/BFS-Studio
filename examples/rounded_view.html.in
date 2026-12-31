@@ -1,0 +1,223 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五指动力学检查 · BFS Studio 43</title>
+<style>
+*{box-sizing:border-box}body{margin:24px auto;max-width:1120px;padding:0 16px;background:#0a141e;color:#f6f6f1;font:15px system-ui;font-variant-numeric:tabular-nums}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}small,figcaption{color:#88dfcd;letter-spacing:2px}
+h1{font-size:24px;margin:6px 0 12px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{position:relative;margin:0;min-width:0;text-align:center;background:#132636;border-radius:14px}
+figcaption{position:absolute;left:15px;top:12px}
+canvas{width:100%;max-height:48vh;object-fit:contain;display:block}
+button,select{background:#243d50;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+button:hover,button:focus-visible{outline:1px solid #8ae3d3}
+#play{background:#82dfcc;color:#0d2028}
+nav{margin:16px 0}input{accent-color:#88dfcd}#seek{flex:1;min-width:90px}
+section{background:#112333;padding:12px 16px;border-radius:10px;justify-content:space-between}
+strong{font-size:20px;display:block}p{color:#b2c7d5;line-height:1.6}
+#chart{height:70px;display:flex;align-items:end;gap:3px;margin:12px 0}
+#chart button{padding:0;flex:1;border-radius:3px;background:#59809d}
+#chart .touch{background:#ffc072}#chart [aria-current=true]{outline:2px solid white;background:#82dfcc}
+@media(max-width:600px){figcaption{font-size:10px;left:4px;top:4px}body{margin:10px auto}nav{gap:6px}button,select{font-size:13px;padding:6px}}
+</style>
+<header><div><small>BFS STUDIO　/　43</small><h1>五指动力学检查</h1></div>
+<nav><select id="digit" aria-label="指尖"><option value="thumb">拇指</option><option selected value="index">食指</option><option value="middle">中指</option><option value="ring">无名指</option><option value="little">小指</option></select>
+<label><input type="checkbox" id="edge" checked> 标出应变边</label><label id="seamToggle" hidden><input type="checkbox" id="seam"> 透视指节侧面</label><button id="volumePeak" hidden>最大膨胀帧</button></nav></header>
+<p id="seamStats" hidden></p>
+<section id="hold" hidden style="display:none">
+<div>固定驱动 · 最长连续接触<strong id="before"></strong></div>
+<div>反馈控制 · 最长连续接触<strong id="after"></strong></div>
+<div>拇指目标角补偿<strong id="correction"></strong></div>
+<div id="pullPanel" hidden>对掌牵引量<strong id="pull"></strong></div>
+<div id="forcePanel" hidden>肌腱张力 · 末子步<strong id="force"></strong></div>
+<div id="anglePanel" hidden>B 轴实际转角<strong id="angle"></strong></div>
+<div hidden id="flexPanel">食指屈肌腱张力 · 末子步<strong id="flexForce"></strong></div>
+<div hidden id="hingePanel">食指关节角 · 近端到远端<strong id="hingeAngles"></strong></div>
+<div hidden id="momentPanel">食指关节力矩 · N·mm<strong id="moments"></strong></div>
+<div><span id="compressionLabel">局部压缩估计</span><strong id="compression"></strong></div>
+<canvas id="comparison" width="1080" height="52"></canvas>
+<span>上排为固定驱动，下排为反馈控制。色块高度表示每帧拇食指接触时长，白线为当前帧。下方画面显示反馈组。</span>
+</section>
+<div id="gapsPanel" hidden>
+<nav><select id="scope" aria-label="接触范围"><option value="pair">指定肉单元</option><option value="digits">拇指与食指全指</option></select>
+<select id="drive" aria-label="选择接触记录"><option value="feedback">反馈控制</option><option value="fixed">固定驱动</option></select>
+<button id="nextGap">定位下一次中断</button><output id="gapSummary"></output></nav>
+<canvas id="gapChart" width="1080" height="22" aria-label="接触与中断区间"></canvas>
+<p id="gapDetail"></p></div>
+<main><figure><canvas width="800" height="840" id="back"></canvas><figcaption>手背</figcaption></figure>
+<figure><canvas width="800" height="840" id="palm"></canvas><figcaption>掌心</figcaption></figure></main>
+<nav><button id="play">慢放</button><input type="range" min="1" id="seek" aria-label="帧"><b id="counter"></b>
+<button id="peak">定位应变峰值</button><button id="touch">定位接触</button></nav>
+<section><div>指尖边应变<strong id="strain"></strong></div><div>最低角点质量<strong id="quality"></strong></div>
+<div>全手肉接触<strong id="duration"></strong></div><div>全手残差<strong id="residual"></strong></div></section>
+<p id="runInfo"></p>
+<canvas id="timeline" width="1080" height="18" aria-label="当前帧内的接触区间"></canvas>
+<div id="chart"></div><output id="info"></output>
+<p>柱高为所选指尖的最大绝对边应变，正值表示拉伸，负值表示压缩。橙柱表示肉接触，绿色为当前帧。红线显示该边在画面上的投影，遮挡时仍可见。青色区域是可见骨面。慢放速度为原速的六分之一。</p>
+<script>
+const data=/*DATA*/,frames=data.frames,$=id=>document.getElementById(id);
+const peakContact=frames.reduce((a,b)=>a.contactMS>=b.contactMS?a:b);
+const seek=$('seek');seek.max=frames.length;$('touch').disabled=!peakContact.contactMS;
+let timer=null,revision=0;
+function pause(){clearInterval(timer);timer=null;$('play').textContent='慢放'}
+function jump(i){pause();show(i)}
+const bars=frames.map(f=>{
+ const b=document.createElement('button');b.onclick=()=>jump(f.frame);
+ if(f.contactMS)b.className='touch';$('chart').appendChild(b);return b
+});
+let gapIndex=-1;
+function selectedTrace(){
+ const fixed=$('drive').value==='fixed';
+ return $('scope').value==='digits' ?
+  (fixed?data.referenceDigits:data.digitContinuity) :
+  (fixed?data.referencePinch:data.pinchContinuity)
+}
+function showTrace(i){
+ const trace=selectedTrace();
+ if(!trace)return;
+ const {gaps,spans}=trace;
+ $('gapSummary').textContent='最长连续 '+trace.longestMS.toFixed(2)+' ms　中断 '+gaps.length+' 次，共 '+trace.gapMS.toFixed(3)+' ms';
+ $('nextGap').disabled=!gaps.length;
+ const ctx=$('gapChart').getContext('2d'), scale=1080/frames[frames.length-1].timeS;
+ ctx.fillStyle='#22394b';ctx.fillRect(0,0,1080,22);
+ for(const [segments,color] of [[spans,'#82dfcc'],[gaps,'#ff7969']]){
+  ctx.fillStyle=color;
+  for(const s of segments)ctx.fillRect(scale*s.startS,0,scale*(s.endS-s.startS),22)
+ }
+ const left=i===1?0:frames[i-2].timeS,right=frames[i-1].timeS;
+ ctx.strokeStyle='white';ctx.strokeRect(scale*left,1,scale*(right-left),20);
+ const detail=gaps.filter(g=>g.startS<right-1e-9&&g.endS>left+1e-9).map(g=>
+  '第 '+g.beforeFrame+' 帧子步 '+g.beforeSubstep+' 后中断 '+g.durationMS.toFixed(3)+' ms，第 '+g.resumeFrame+' 帧子步 '+g.resumeSubstep+' 恢复');
+ $('gapDetail').textContent=detail.join('。')||'绿色为接触，红色为两次接触之间的中断。白框表示当前帧，画面始终为反馈组。'
+}
+function show(i){
+ showTrace(i);
+ const id=$('digit').value,f=frames[i-1],p=f.groups[id],token=++revision;
+ seek.value=i;$('counter').textContent=i+' / '+frames.length;
+ if(f.seam){
+  const s=f.seam;
+  $('seamStats').textContent='侧面肉单元体积 / 初始体积　'+s.minVolumeRatio.toFixed(2)+'× 至 '+s.maxVolumeRatio.toFixed(2)+'×　最大单元 '+s.maxCell+'　组体积最大相对误差 '+s.poolError.toExponential(2)+'　翻转或塌陷 '+s.inverted.length+($('seam').checked?'　橙色为膨胀，蓝色为压缩，包含被遮挡的面。':'');
+ }
+ $('strain').textContent=(p.strain*100).toFixed(2)+'%';
+ $('quality').textContent=p.minQuality.toFixed(3);
+ $('duration').textContent=f.contactMS.toFixed(3)+' ms';
+ $('residual').textContent=f.residualMM.toFixed(6)+' mm';
+ $('info').textContent=p.strainCell+'　'+p.edge.join(' → ')+'　'+f.contacts.map(c=>c.cells.join(' ↔ ')).join('，');
+ if(data.referenceLongestMS!==undefined){
+  $('hold').hidden=false;$('hold').style.display='flex';
+  $('before').textContent=data.referenceLongestMS.toFixed(2)+' ms';
+  $('after').textContent=data.longestPinchMS.toFixed(2)+' ms';
+  $('correction').textContent=f.correctionDeg.toFixed(3)+'°';
+  $('compression').textContent=f.compressionMM.toFixed(3)+' mm';
+  if(f.pullMM!==undefined){
+   for(const id of ['pullPanel','forcePanel','anglePanel'])$(id).hidden=false;
+   $('pull').textContent=f.pullMM.toFixed(3)+' mm';
+   $('force').textContent=f.tensionN.toFixed(3)+' N';
+   $('angle').textContent=f.actualDeg.toFixed(3)+'°';
+  }
+  if(f.indexDeg){
+   for(const id of ['flexPanel','hingePanel','momentPanel'])$(id).hidden=false;
+   $('flexForce').textContent=f.indexTensionN.toFixed(3)+' N';
+   $('hingeAngles').textContent=f.indexDeg.map(x=>x.toFixed(3)+'°').join(' / ');
+   $('moments').textContent=['index1','index2','index3'].map(k=>(1000*f.indexTorqueNm[k]).toFixed(2)).join(' / ');
+  }
+  const ctx=$('comparison').getContext('2d'),w=1080/frames.length;
+  ctx.clearRect(0,0,1080,52);
+  frames.forEach((v,j)=>{
+   ctx.fillStyle='#ffa976';ctx.fillRect(j*w,24,w-2,-Math.max(2,1.3*v.referenceMS));
+   ctx.fillStyle='#82dfcc';ctx.fillRect(j*w,50,w-2,-Math.max(2,1.3*v.pinchMS));
+  });
+  ctx.fillStyle='white';ctx.fillRect((i-.5)*w,0,2,52);
+ }
+ const start=i===1?0:frames[i-2].timeS,span=f.timeS-start;
+ const runs=(data.contactRuns||[]).filter(r=>r.firstFrame<=i&&r.lastFrame>=i);
+ const line=$('timeline').getContext('2d');
+ line.fillStyle='#22394b';line.fillRect(0,0,1080,18);
+ line.fillStyle='#ffc072';
+ for(const r of runs){
+  const x=Math.max(start,r.startS),y=Math.min(f.timeS,r.endS);
+  line.fillRect(1080*(x-start)/span,0,1080*(y-x)/span,18);
+ }
+ $('runInfo').textContent=data.contactRuns?
+  '帧内接触时间轴　0 – '+(span*1000).toFixed(2)+' ms　·　涉及 '+runs.length+
+  ' 段接触　·　全序列同一对肉单元最长连续接触 '+data.longestPairContactMS.toFixed(4)+' ms':
+  '旧版探针未记录接触区间';
+ const max=Math.max(.001,...frames.map(r=>Math.abs(r.groups[id].strain)));
+ bars.forEach((b,j)=>{
+  const s=frames[j].groups[id].strain;
+  b.style.height=5+60*Math.abs(s)/max+'px';b.title='第 '+(j+1)+' 帧 · '+(s*100).toFixed(2)+'%';
+  b.setAttribute('aria-current',String(i===j+1));
+ });
+ for(const view of ['back','palm']){
+  const g=$(view).getContext('2d'),img=new Image();
+  img.onload=()=>{
+   if(token!==revision)return;
+   g.clearRect(0,0,800,840);g.drawImage(img,0,0);
+
+   const a=(view==='back'?data.roll:180-data.roll)*Math.PI/180;
+   const project=([x,y,z])=>[400+4.3*((z+28)*Math.cos(a)+y*Math.sin(a)),442-4.3*x];
+   if(f.seam && $('seam').checked){
+    g.save();g.lineWidth=1;
+    for(const [j,tri] of f.seam.triangles.entries()){
+     const change=f.seam.faceRatios[j]-1;
+     g.strokeStyle=g.fillStyle=change>0?'#ee5615':'#1164db';
+     g.globalAlpha=.16+.55*Math.min(1,Math.abs(change));
+     const [u,v,w]=tri.map(project);
+     g.beginPath();g.moveTo(...u);g.lineTo(...v);g.lineTo(...w);g.closePath();g.fill();g.globalAlpha=.86;g.stroke()
+    }
+    g.restore()
+   }
+   if(!$('edge').checked)return;
+   const pts=p.edgePoints.map(project);
+   g.beginPath();g.arc(...pts[0],19,0,2*Math.PI);g.lineWidth=3;g.strokeStyle='#fff';g.stroke();
+   g.beginPath();g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.strokeStyle='#ec244c';g.lineWidth=6;g.lineCap='round';g.stroke()
+  };img.src=f[view];
+ }
+}
+$('play').onclick=()=>{if(timer)return pause();$('play').textContent='暂停';timer=setInterval(()=>show(+seek.value%frames.length+1),100)};
+$('peak').onclick=()=>jump(data.peakStrainFrames[$('digit').value]);
+$('touch').onclick=()=>jump(peakContact.frame);
+$('seam').onchange=$('digit').onchange=$('edge').onchange=seek.oninput=()=>jump(+seek.value);
+if(data.referenceLongestMS!==undefined){
+ document.title='整手侧捏对比 · BFS Studio 45';
+ document.querySelector('h1').textContent='整手侧捏反馈';
+ document.querySelector('small').textContent='BFS STUDIO　/　45';
+ if(frames[0].pullMM!==undefined){
+  document.title='肌腱牵引对比 · BFS Studio 46';
+  document.querySelector('h1').textContent='拇指肌腱反馈与侧捏';
+  document.querySelector('small').textContent='BFS STUDIO　/　46';
+ }
+ if(frames[0].indexDeg){
+  document.title='双指肌腱协同 · BFS Studio 47';
+  document.querySelector('h1').textContent='拇食指五轴协同侧捏';
+  document.querySelector('small').textContent='BFS STUDIO　/　47';
+ }
+ if(frames[0].seam){
+  document.title='指节侧面形变 · BFS Studio 48';
+  document.querySelector('h1').textContent='五指关节侧面形变';
+  document.querySelector('small').textContent='BFS STUDIO　/　48';
+  $('compressionLabel').textContent='相对起始姿态的压缩变化';
+  $('volumePeak').hidden=false;
+  $('volumePeak').onclick=()=>{
+   $('seam').checked=true;
+   jump(frames.reduce((a,b)=>a.seam.maxVolumeRatio>b.seam.maxVolumeRatio?a:b).frame)
+  };
+  $('seamToggle').hidden=$('seamStats').hidden=false;
+ }
+ if(data.pinchContinuity && data.referencePinch){
+  document.title='侧捏连续性 · BFS Studio 50';
+  document.querySelector('small').textContent='BFS STUDIO　/　50';
+  document.querySelector('h1').textContent='拇食指接触与释放';
+  $('gapsPanel').hidden=false;
+  $('scope').onchange=$('drive').onchange=()=>{gapIndex=-1;showTrace(+seek.value)};
+  $('nextGap').onclick=()=>{
+   const gaps=selectedTrace().gaps;
+   if(!gaps.length)return;
+   gapIndex=(gapIndex+1)%gaps.length;
+   jump(frames.find(f=>f.timeS>gaps[gapIndex].startS+1e-9).frame)
+  }
+ }
+ show(frames.reduce((a,b)=>a.correctionDeg>b.correctionDeg?a:b).frame)
+}else show(peakContact.contactMS?peakContact.frame:1);
+</script></html>

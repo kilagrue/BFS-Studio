@@ -27,6 +27,7 @@ cd examples
 | driveBall | revision、joint、order、dt、gravityMps2、torqueNm、dampingNmsPerRad | 使用刚性实体质量属性驱动单个双轴球面副 |
 | attachments | 无 | 列出拓扑上未占用的刚性体元面及有序点 ID |
 | grow | revision、prefix、faces、heightMM、density，可选 profile、material、layers、fill、fiber | 批量生成肉体元，成功后清空动态状态 |
+| startPose | revision、controls | 从已求解姿态以零初速度开始新的规定关节运动 |
 | step | revision、controls、dt | 推进肉系动态状态 |
 | resetMotion | revision | 清空动态状态 |
 | query | 可选 id | 查询全部或指定单元，返回定义、质量、体积和分系统计 |
@@ -525,3 +526,203 @@ node examples/finger_shell.cjs hand_frames examples/dorsal.bfsu examples/dorsal.
 ```
 
 打开 examples/dorsal.html 查看回放。hand_frames/back 和 palm 是两组 800×840 的透明 PNG。青色标示可见的刚性体，指侧、指根与掌背之间还未完整包覆。CSV 的 dorsalQuality 为 25 个新增肉单元的最低角点雅可比质量，dorsalMin 和 dorsalMax 是边的相对长度变化，dorsalVolumeError 是最大绝对相对体积误差。第 15 帧的短时侧捏只验证这组动作，不能据此推断持续抓握稳定性。
+
+### V39 指侧组织与接触诊断
+
+五指的 15 段指骨各有两块侧垫，沿用 indexSide，新增 29 个柔性六面体与 145 个四边形皮面。以骨侧面的局部法向确定厚度，外圈向面中心收缩 6%。骨与侧垫共用四点，接合面无皮。各段侧垫还未跨关节连成完整皮面。
+
+以下命令从工程根目录运行。lateral.jsonl 使用原动作驱动重新积分，lateral_poses.jsonl 保存 V38 的 31 组控制角，分别调用 deform。固定姿态的接触与动力学子步接触含义不同。
+
+```sh
+python3 examples/lateral.py
+(cd examples && ../build/bfs-units < lateral.jsonl) > dynamic39.jsonl
+python3 examples/hand_view.py --lateral < dynamic39.jsonl > dynamic39.csv
+node examples/finger_shell.cjs moving examples/lateral.bfsu examples/dorsal.skin.json < dynamic39.jsonl
+(cd examples && ../build/bfs-units < lateral_poses.jsonl) > fixed39.jsonl
+python3 tests/lateral.py build/bfs-units examples/lateral_poses.jsonl fixed39.jsonl
+node examples/finger_shell.cjs fixed examples/lateral.bfsu examples/dorsal.skin.json < fixed39.jsonl
+python3 examples/lateral_view.py fixed inspection < fixed39.jsonl
+```
+
+可用 pose_replay.py lateral.bfsu 从标准输入读取其他兼容的 driveChain 输出，生成固定姿态查询。动态回放中“定位最大伸长”会暂停并标出极值边。当前在第 27 帧 indexFlankHigh3 仍有 126.9% 的局部边伸长。体积守恒不保证边长稳定。第 15 帧侧捏接触只持续约 3.13 ms。
+
+### V40 指侧应变限制
+
+reinforced.py 从 V39 读取模型，仅为 30 个指侧肉单元设置 material.strainLimit = 0.25。两端按可动节点的逆质量投影，骨锚点保持固定。短边对惯性位移尤其敏感，单独限制体积不能防止剪切拉长。25% 是此样例的双向工程限值，并非人体组织测量值。求解器允许 0.0001 的应变超限误差。
+
+接触求解中，若某个投影轴已表明重叠不超过容差，可在确定仍会迭代的轮次提前返回。最终轮或可能收敛的轮次仍计算精确残差。此优化不改变模型的接触容差。
+
+在工程根目录运行以下命令。dynamic39.jsonl 沿用上节的输出，CSV 由旧版回放生成。对比图表示同一输入驱动下每帧所有指侧边的最大伸长率，峰值边可能不同。点击“定位旧版峰值”可复查第 27 帧。
+
+```sh
+python3 examples/reinforced.py
+python3 tests/reinforced.py build/bfs-units
+python3 examples/hand_view.py --lateral < dynamic39.jsonl > dynamic39.csv
+(cd examples && ../build/bfs-units < reinforced.jsonl) > dynamic40.jsonl
+python3 examples/hand_view.py --reinforced dynamic39.csv < dynamic40.jsonl > reinforced.csv
+node examples/finger_shell.cjs frames40 examples/reinforced.bfsu examples/dorsal.skin.json < dynamic40.jsonl
+```
+
+tests/index_motion.json 取自 V39 的 31 帧食指关节角。快速测试只保留食指骨链和末节单侧组织，以相同的角度输入隔离材料参数对形变的影响。完整手部则通过 driveChain 独立积分，检查指间接触与整体运动。
+
+### V41 三层指尖与压入测试
+
+rounded.py 用五组三层柔性六面体替换原食指的单层末端。每指沿末节局部轴延伸，按指宽缩放，截面缩至基底的 94%、68%、34%。每层共享四个节点，只有外露面铺皮。指尖仍为分段收窄的四边形截面。cap_press.py 从同一模型截取食指末节，压板先走过 0.1 mm 间隙再压入 0.4 mm。回弹指标只测最远端沿轴线的坐标。
+
+工程根目录运行以下命令。rounded_poses.jsonl 来自 V40 动力学角度，各姿态独立求解。另附 rounded.jsonl 供整手动力学重算，固定姿态检查不能替代此项验证。
+
+```sh
+python3 examples/rounded.py
+python3 examples/cap_press.py
+python3 tests/rounded.py build/bfs-units
+(cd examples && ../build/bfs-units < cap_press.jsonl) > press41.jsonl
+python3 examples/cap_view.py < press41.jsonl > press41.csv
+(cd examples && ../build/bfs-units < rounded_poses.jsonl) > poses41.jsonl
+node examples/finger_shell.cjs frames41 examples/rounded.bfsu examples/dorsal.skin.json < poses41.jsonl
+```
+
+### V42 整手连续动作探针
+
+motion_probe.py 从标准输入读取一次 load 及其后的连续 step 或 driveChain 响应。位置和应变取每帧末状态，接触来自完整的子步事件。分组 JSON 将名称映射到肉单元 ID 数组，可替换为其他模型的分组。rounded.probes.json 对五根手指分别监控三层末端组织。
+
+```sh
+(cd examples && ../build/bfs-units < rounded.jsonl) > motion42.jsonl
+python3 examples/motion_probe.py examples/rounded.probes.json < motion42.jsonl > probe42.json
+python3 -B tests/motion_probe.py build/bfs-units motion42.jsonl
+node examples/finger_shell.cjs views42 examples/rounded.bfsu examples/dorsal.skin.json < motion42.jsonl
+python3 examples/rounded_view.py views42 probe42.json hand42.html
+```
+
+BFS-MotionProbe/1 的 frames 数组从第 1 帧开始编号。groups 下的 strain 为绝对值最大的有符号边应变，edgePoints 为其世界坐标（毫米）。minQuality 对应最低角点雅可比质量，位置由 worstCell 和 worstCorner 标识。volumeError 为最大绝对相对体积误差。strainExcess 只统计模型实际配置的材料限值。peakStrainFrames 给出各组首次达到绝对峰值的帧。failedFrames 列出未收敛帧。未成功执行的命令、回退的时间和冲突的子步时长会终止分析。
+
+contactMS 是全手肉与肉接触的累计子步时长（毫秒），同时接触不重复计时。contacts 逐对单独统计，不宜直接相加。boneSteps 记录肉与骨接触的子步数，rigidEvents 记录刚体事件。残差与求解前的接触深度含义不同。双视角回放限定为上述手部相机与五指分组，遮挡时仍叠加诊断线。
+
+### V43 体积约束与接触候选缓存
+
+每次 deform 在进入迭代前，从所有约束面收集可动节点并去重，保持原有的求和顺序。串行投影在每条约束开始时重置梯度，体积只读查询不计算梯度。并行执行共享节点约束时不能直接共用这块临时存储。
+
+求解器在每个柔性体的轴对齐包围盒外预留 0.25 mm。该值仅用于筛选候选对，不改变接触距离和容差。每轮及每次位置修正后核对实际边界，任一单元越界就重建候选表，并按原有顺序继续。缓存不跨 deform 调用。expanding_contact 测试从距侧壁 0.4 mm 的肉垫开始，检查受压后的横向扩张、贴壁和体积收敛。
+
+同一机器上比较两个 Release 构建，可在工程根目录运行以下命令。两个程序读取同一目录下的模型，交替执行，所有响应须逐字节相同。计时包含进程启动、读取和输出。删除 --frames 3 可测完整序列，完整序列计算较慢。
+
+```sh
+python3 tests/solver_compare.py ../old/build/bfs-units build/bfs-units examples/rounded.jsonl --frames 3 --repeat 3
+python3 tests/expanding_contact.py build/bfs-units
+```
+
+### V43 连续接触探针
+
+motion_probe.py 在原有累计接触时间之外新增 contactRuns 和 longestPairContactMS。每段记录同一对肉单元连续发生接触的求解子步，包含起止时间（秒）、起止帧和子步编号、累计毫秒数。交换两单元次序或同一子步重复报告均不新增区间。相邻帧的区间按绝对时间合并，端点误差容许 1 纳秒。间断后重新接触另起一段。这里衡量的是采样到的接触子步，不能单凭持续时间推断握力。
+
+V42 同一驱动下，第 15 帧的 indexSide 与 thumbPad3 在子步 2–4、8、11–12 接触，累计 3.125 ms，最长一段 1.5625 ms。双视角回放的细横条按实际时间比例标出当前帧内的接触，多个部位同时接触时区间会重叠。
+
+### V44 双指压缩反馈
+
+grip_fixture.py 从 rounded.bfsu 取出食指末节和三层指尖，复制后绕 Z 轴旋转 180° 对置。两侧分别由直线移动副驱动。grip.py 通过标准输入输出逐帧调用自研求解器，两个实验的右侧均后退 0.54 mm 后返回。反馈组只改变左侧移动副下一帧的行程，不修改组织节点。反馈量是两端肉层沿轴线缩短量之和，目标为 0.40 mm，增益 0.7，单帧补偿变化上限 0.06 mm，失去接触时按限速靠拢。松开时逐步消除补偿。该控制器适用于这套双滑台装置，不能由压缩量直接推算握力，也未接入整手关节链。
+
+在工程根目录运行以下命令。open 和 closed 的 JSON 报告附有每帧驱动位置、补偿量、压缩量以及接触时长，JSONL 记录实际发给引擎的控制指令。重放指令只能复现本次轨迹，修改扰动后应重新运行反馈程序。
+
+```sh
+python3 examples/grip_fixture.py
+python3 -B examples/grip.py build/bfs-units grip-results
+python3 examples/grip_view.py grip-results
+python3 -B tests/grip.py build/bfs-units
+```
+
+### V45 整手关节角侧捏反馈
+
+startPose 以当前模型及指定关节角求解初始形变，保存每个节点的位置和附着目标，清空速度与时间，随后由 step 推进。要求当前 revision 和 controls 对象。若静态形变不收敛或刚体重叠，原运动状态保留。成功会替换已有运动，不修改模型版本。它初始化的是规定关节运动，不能用于恢复动力学速度。
+
+hand_hold.py 采用 V43 第 15 帧的骨骼角度作为 pinch_seed.json，重新求解静态初始状态。两组都使用同一整手模型、同一食指末节微屈轨迹和相同的拇指球面副 B 轴名义角度。保持阶段施加最大 0.70° 的对掌角回退。反馈组读取前一帧 indexSide 和 thumbPad3 相对骨附着目标在食指侧面法线上的位移，按局部压缩估计调整下一帧拇指角，目标 0.105 mm，每帧补偿变化不超过 0.17°。压缩估计不等同于接触力。控制器不写肉或皮的坐标。释放阶段回到初始侧捏预备角，不展开整只手。每个目标姿势检查刚体重叠，未做帧间连续刚体碰撞证明。
+
+工程根目录运行以下命令。重放保存的 commands.jsonl 可复核结果，改变扰动后需重新运行控制器。
+
+```sh
+python3 -B examples/hand_hold.py build/bfs-units hold45 open
+python3 -B examples/hand_hold.py build/bfs-units hold45 closed
+python3 -B tests/hand_hold.py build/bfs-units hold45
+node examples/finger_shell.cjs hold45/frames examples/rounded.bfsu examples/dorsal.skin.json < hold45/closed/results.jsonl
+python3 examples/rounded_view.py hold45/frames hold45/closed/probe.json hold45/hand.html hold45/open/probe.json
+```
+
+报告中 pinchRuns 和 longestPinchMS 只统计指定的拇指与食指接触对。每帧 pinchMS 表示接触子步时间总和，nominalDeg 是相对初始 B 轴的名义角度增量，correctionDeg 是反馈补偿。两组均为 31 帧、60 Hz，不代表从伸直手掌起始的肌腱驱动结果。
+
+### V46 拇指双轴肌腱反馈
+
+从 startPose 开始 driveChain 时，活动关节继承预备角度，初速度为零。碰撞路径采样保留未驱动关节的姿态。实验使用整手模型，只有 thumb1 球面副的两个转轴参与动力学，食指和其他关节保持初始姿势。两组输入使用相同的对掌名义轨迹和 0.70° 等效角度回退。该扰动施加在指令端，未施加外力。
+
+用静态弹簧平衡关系将目标角度换算成两条肌腱的牵引量。设 θ 为弧度，力臂 r = 6 mm，肌腱刚度 k = 10 N/mm，关节弹簧系数 K = 0.10 N·m/rad。牵引量为 θ(r + 1000K/(rk)) mm。引擎据实际角度计算肌腱张力和扭矩，结合实体惯量、阻尼和组织反作用积分。反馈只调节 B 轴的牵引指令。参数用于工程对照，未经人体测量标定。
+
+```sh
+python3 -B examples/hand_hold.py build/bfs-units hold46 open --tendon
+python3 -B examples/hand_hold.py build/bfs-units hold46 closed --tendon
+python3 -B tests/tendon_hold.py build/bfs-units hold46
+node examples/finger_shell.cjs hold46/frames examples/rounded.bfsu examples/dorsal.skin.json < hold46/closed/results.jsonl
+python3 examples/rounded_view.py hold46/frames hold46/closed/probe.json hold46/hand.html hold46/open/probe.json
+```
+
+报告中 correctionDeg 是目标角补偿，actualDeg 是实际 B 轴角度，pullMM 为牵引量，tensionN 记录该帧最后一个动力学子步的肌腱张力，不能用作指尖握力读数。
+
+### V47 拇食指五轴协同侧捏
+
+在 V46 的两个拇指转轴之外，增加食指三个铰链的实体惯量求解。一条屈肌腱以 5、4、3 mm 力臂依次跨过三个铰链。用 9 N 初始预载和预备姿势反算被动扭转弹簧系数，使初始弹簧力矩与肌腱力矩平衡。肌腱刚度为 6 N/mm。以上均为实验设定。
+
+在初始牵引量上，每度名义对掌指令增加 0.04 mm 的食指屈肌腱牵引，每度反馈补偿增加 0.02 mm。两组使用相同的名义指令和回退扰动，反馈组结合上一帧的组织压缩和接触信息共同修正拇指 B 轴和食指牵引量。五轴模式在释放时将卸载补偿变化限制到每帧 0.12°，避免二次触碰。其余关节保留预备姿态。
+
+```sh
+python3 -B examples/hand_hold.py build/bfs-units hold47 open --coupled
+python3 -B examples/hand_hold.py build/bfs-units hold47 closed --coupled
+python3 -B tests/coupled_hold.py build/bfs-units hold47
+node examples/finger_shell.cjs hold47/frames examples/rounded.bfsu examples/dorsal.skin.json < hold47/closed/results.jsonl
+python3 examples/rounded_view.py hold47/frames hold47/closed/probe.json hold47/hand.html hold47/open/probe.json
+```
+
+报告增加 indexDeg（由近到远的三个关节角）、indexPullMM、indexTensionN 和 indexTorqueNm。张力和力矩取每帧末子步，回放将 N·m 换算为 N·mm。该实验从接近接触的姿态开始，验证短程保持与释放，不含外物、摩擦或负载抓取。
+
+### V48 五指关节侧面与体积探针
+
+从 rounded 生成 gusset，保留 35 个骨单元。在五指各两处指间关节的两侧各补一组 4 个柔性四面体，共 20 组。首个四面体跨接相邻骨段，其余通过 under 共享组体积约束。删除接缝处 40 个四边形，新增 100 个依附于肉的三角形。模型合计 186 个肉单元、520 个皮单元。皮面只负责外观，毛系统未改动。
+
+每侧 21 个皮面连为一个带单边界环的开放曲面。此检查只覆盖手指侧面，无法证明整手封闭或没有自交。组体积约束允许组内重新分配体积。gusset_probe 逐帧从顶点计算四面体有向体积与静止体积之比，输出极值、对应单元、非正体积列表、组相对误差及最小皮面面积比。它只检查采样帧，不能排除子步中的翻转。侧捏反馈扣除起始姿态的组织位移，读数为相对压缩估计（毫米），可能为负，不能当作接触力。
+
+在工程根目录执行以下命令。open 关闭反馈，closed 启用反馈，两者使用同一五轴驱动。最后一个回放参数用于透视叠加，包含被遮挡的三角形，颜色表示所依附四面体的体积变化。
+
+```sh
+python3 examples/gusset.py
+(cd examples && ../build/bfs-units < gusset_poses.jsonl) > poses48.jsonl
+python3 -B tests/gusset.py build/bfs-units poses48.jsonl
+python3 -B examples/gusset_probe.py < poses48.jsonl > bend48.json
+python3 -B examples/hand_hold.py build/bfs-units hold48 open --gusset
+python3 -B examples/hand_hold.py build/bfs-units hold48 closed --gusset
+python3 -B examples/gusset_probe.py < hold48/closed/results.jsonl > hold48/closed/gusset.json
+node examples/finger_shell.cjs hold48/frames examples/gusset.bfsu examples/dorsal.skin.json < hold48/closed/results.jsonl
+python3 -B examples/rounded_view.py hold48/frames hold48/closed/probe.json Hand48.html hold48/open/probe.json hold48/closed/results.jsonl
+```
+
+### V49 柔性四面体局部体积限制
+
+在 softTet 的 material 中可选填 volumeLimit，范围 0.01 至 0.95。值为 0.45 时，允许单元在初始体积的 55% 至 145% 内重新分配。未设置时保留原行为。独立单元仍约束到初始体积。共享体积组内，求解器按顶点逆质量将超限单元投影到最近边界，再执行组体积和接触投影。固定骨点不参与位移。若约束冲突，最终超限量超过 1e-4 会导致 converged 为 false。该阈值是手模型的工程试验参数，未经过人体组织实验校准。
+
+flesh 中的 volumeLimitExcess 表示超出允许区间的相对量。gusset_probe.py 同时报告 boundedCells 与 maxLimitExcess，并用四个顶点独立复算有向体积。手模型所有 80 个侧面四面体均启用 0.45。原 V48 的命令可用于新模型。对比时可直接重放已保存的 commands.jsonl，这会固定控制输入，不能衡量重新运行反馈控制器后的握持时长。
+
+短片段渲染时，可在 finger_shell.cjs 材质路径之后传入预期帧数（正整数，不计 load 和 startPose）。例如在 examples 目录运行以下命令，使用已有的侧捏命令。
+
+```sh
+head -n 9 ../hold48/closed/commands.jsonl | ../build/bfs-units > sample49.jsonl
+python3 -B gusset_probe.py < sample49.jsonl > sample49.json
+node finger_shell.cjs frames49 gusset.bfsu dorsal.skin.json 7 < sample49.jsonl
+```
+
+### V50 接触中断探针
+
+motion_probe.py 在 contactGaps 中逐对列出两次接触间的空档。beforeFrame 和 beforeSubstep 指最后一次接触，resumeFrame 和 resumeSubstep 指重新接触。startS、endS 采用全序列时间轴，durationMS 为中断时长。初次接触前和最终释放后不计为中断。接触事件取自求解器子步，采样间隔以内的物理细节无法判定。中断可能是动作本身的结果。
+
+hand_hold.py 另提供 pinchContinuity（indexSide 与 thumbPad3）和 digitContinuity（名称以 index 和 thumb 开头的两组肉单元之间的事件并集）。两组统计均包含 spans、gaps、contactMS、longestMS、gapMS。不同接触对在同一时间段只累计一次。合并相邻区间的时间容差为 1e-9 秒。当前指组按示例模型命名识别。其他模型可调用 motion_probe.continuity 并传入自行筛选的 contactRuns。
+
+按 V48 的 open、closed 和渲染命令重新生成数据及回放。回放可选固定驱动或反馈控制的接触记录，点击“定位下一次中断”会跳到空档开始的帧，手部画面始终展示反馈控制。可使用以下命令核验完整轨迹。
+
+```sh
+python3 -B tests/coupled_hold.py build/bfs-units hold48 --gusset
+python3 -B tests/gusset.py build/bfs-units hold48/open/results.jsonl
+python3 -B tests/gusset.py build/bfs-units hold48/closed/results.jsonl
+```

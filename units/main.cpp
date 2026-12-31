@@ -162,6 +162,20 @@ struct Session {
     }
     if (req.value("revision").toInt(-1) != revision)
       error("Stale or missing revision");
+    if (op == "startPose") {
+      if (!req.value("controls").isObject())
+        error("expected controls");
+      Motion trial;
+      O result = current.deform(req.value("controls").toObject(), nullptr,
+                                0, 0, 0, {}, 0, &trial);
+      if (!result.value("converged").toBool())
+        error("initial deformation did not converge");
+      if (!current.rigidContacts(result.value("points").toObject()).isEmpty())
+        error("initial rigid overlap");
+      motion = std::move(trial);
+      result["timeS"] = 0;
+      return result;
+    }
     if (op == "driveBall")
       return current.driveBall(req, motion);
     if (op == "driveChain")

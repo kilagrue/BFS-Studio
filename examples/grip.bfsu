@@ -1,0 +1,661 @@
+{
+  "format": "BFS-Units/1",
+  "points": {
+    "leftindexBone30": [
+      -17.0,
+      -2.5,
+      -8.0
+    ],
+    "leftindexBone31": [
+      -5.0,
+      -2.5,
+      -8.0
+    ],
+    "leftindexBone32": [
+      -4.0,
+      2.5,
+      -8.0
+    ],
+    "leftindexBone22": [
+      -22.0,
+      2.5,
+      -8.0
+    ],
+    "leftindexBone34": [
+      -17.0,
+      -2.5,
+      8.0
+    ],
+    "leftindexBone35": [
+      -5.0,
+      -2.5,
+      8.0
+    ],
+    "leftindexBone36": [
+      -4.0,
+      2.5,
+      8.0
+    ],
+    "leftindexBone26": [
+      -22.0,
+      2.5,
+      8.0
+    ],
+    "leftindexCap0P0": [
+      -3.719999999999999,
+      -2.3499999999999996,
+      -7.519999999999996
+    ],
+    "leftindexCap0P1": [
+      -2.780000000000001,
+      2.3499999999999996,
+      -7.519999999999996
+    ],
+    "leftindexCap0P2": [
+      -2.780000000000001,
+      2.3499999999999996,
+      7.52
+    ],
+    "leftindexCap0P3": [
+      -3.719999999999999,
+      -2.3499999999999996,
+      7.52
+    ],
+    "leftindexCap1P0": [
+      -2.3599999999999994,
+      -1.7000000000000002,
+      -5.440000000000001
+    ],
+    "leftindexCap1P1": [
+      -1.6799999999999926,
+      1.7000000000000002,
+      -5.440000000000001
+    ],
+    "leftindexCap1P2": [
+      -1.6799999999999926,
+      1.7000000000000002,
+      5.440000000000001
+    ],
+    "leftindexCap1P3": [
+      -2.3599999999999994,
+      -1.7000000000000002,
+      5.440000000000001
+    ],
+    "leftindexCap2P0": [
+      -1.019999999999996,
+      -0.8500000000000001,
+      -2.719999999999999
+    ],
+    "leftindexCap2P1": [
+      -0.6799999999999926,
+      0.8500000000000001,
+      -2.719999999999999
+    ],
+    "leftindexCap2P2": [
+      -0.6799999999999926,
+      0.8500000000000001,
+      2.719999999999999
+    ],
+    "leftindexCap2P3": [
+      -1.019999999999996,
+      -0.8500000000000001,
+      2.719999999999999
+    ],
+    "rightindexBone30": [
+      17.0,
+      2.5,
+      -8.0
+    ],
+    "rightindexBone31": [
+      5.0,
+      2.5,
+      -8.0
+    ],
+    "rightindexBone32": [
+      4.0,
+      -2.5,
+      -8.0
+    ],
+    "rightindexBone22": [
+      22.0,
+      -2.5,
+      -8.0
+    ],
+    "rightindexBone34": [
+      17.0,
+      2.5,
+      8.0
+    ],
+    "rightindexBone35": [
+      5.0,
+      2.5,
+      8.0
+    ],
+    "rightindexBone36": [
+      4.0,
+      -2.5,
+      8.0
+    ],
+    "rightindexBone26": [
+      22.0,
+      -2.5,
+      8.0
+    ],
+    "rightindexCap0P0": [
+      3.719999999999999,
+      2.3499999999999996,
+      -7.519999999999996
+    ],
+    "rightindexCap0P1": [
+      2.780000000000001,
+      -2.3499999999999996,
+      -7.519999999999996
+    ],
+    "rightindexCap0P2": [
+      2.780000000000001,
+      -2.3499999999999996,
+      7.52
+    ],
+    "rightindexCap0P3": [
+      3.719999999999999,
+      2.3499999999999996,
+      7.52
+    ],
+    "rightindexCap1P0": [
+      2.3599999999999994,
+      1.7000000000000002,
+      -5.440000000000001
+    ],
+    "rightindexCap1P1": [
+      1.6799999999999926,
+      -1.7000000000000002,
+      -5.440000000000001
+    ],
+    "rightindexCap1P2": [
+      1.6799999999999926,
+      -1.7000000000000002,
+      5.440000000000001
+    ],
+    "rightindexCap1P3": [
+      2.3599999999999994,
+      1.7000000000000002,
+      5.440000000000001
+    ],
+    "rightindexCap2P0": [
+      1.019999999999996,
+      0.8500000000000001,
+      -2.719999999999999
+    ],
+    "rightindexCap2P1": [
+      0.6799999999999926,
+      -0.8500000000000001,
+      -2.719999999999999
+    ],
+    "rightindexCap2P2": [
+      0.6799999999999926,
+      -0.8500000000000001,
+      2.719999999999999
+    ],
+    "rightindexCap2P3": [
+      1.019999999999996,
+      0.8500000000000001,
+      2.719999999999999
+    ]
+  },
+  "units": {
+    "leftindexBone3": {
+      "type": "rigidHex",
+      "points": [
+        "leftindexBone30",
+        "leftindexBone31",
+        "leftindexBone32",
+        "leftindexBone22",
+        "leftindexBone34",
+        "leftindexBone35",
+        "leftindexBone36",
+        "leftindexBone26"
+      ],
+      "density": 1800
+    },
+    "leftindexCap0": {
+      "type": "softHex",
+      "points": [
+        "leftindexBone31",
+        "leftindexBone32",
+        "leftindexBone36",
+        "leftindexBone35",
+        "leftindexCap0P0",
+        "leftindexCap0P1",
+        "leftindexCap0P2",
+        "leftindexCap0P3"
+      ],
+      "bone": "leftindexBone3",
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8,
+        "strainLimit": 0.25
+      }
+    },
+    "leftindexCap0Skin0154": {
+      "type": "quad",
+      "flesh": "leftindexCap0",
+      "points": [
+        "leftindexBone31",
+        "leftindexBone32",
+        "leftindexCap0P1",
+        "leftindexCap0P0"
+      ]
+    },
+    "leftindexCap0Skin1265": {
+      "type": "quad",
+      "flesh": "leftindexCap0",
+      "points": [
+        "leftindexBone32",
+        "leftindexBone36",
+        "leftindexCap0P2",
+        "leftindexCap0P1"
+      ]
+    },
+    "leftindexCap0Skin2376": {
+      "type": "quad",
+      "flesh": "leftindexCap0",
+      "points": [
+        "leftindexBone36",
+        "leftindexBone35",
+        "leftindexCap0P3",
+        "leftindexCap0P2"
+      ]
+    },
+    "leftindexCap0Skin3047": {
+      "type": "quad",
+      "flesh": "leftindexCap0",
+      "points": [
+        "leftindexBone35",
+        "leftindexBone31",
+        "leftindexCap0P0",
+        "leftindexCap0P3"
+      ]
+    },
+    "leftindexCap1": {
+      "type": "softHex",
+      "points": [
+        "leftindexCap0P0",
+        "leftindexCap0P1",
+        "leftindexCap0P2",
+        "leftindexCap0P3",
+        "leftindexCap1P0",
+        "leftindexCap1P1",
+        "leftindexCap1P2",
+        "leftindexCap1P3"
+      ],
+      "bone": "leftindexBone3",
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8,
+        "strainLimit": 0.25
+      },
+      "under": "leftindexCap0"
+    },
+    "leftindexCap1Skin0154": {
+      "type": "quad",
+      "flesh": "leftindexCap1",
+      "points": [
+        "leftindexCap0P0",
+        "leftindexCap0P1",
+        "leftindexCap1P1",
+        "leftindexCap1P0"
+      ]
+    },
+    "leftindexCap1Skin1265": {
+      "type": "quad",
+      "flesh": "leftindexCap1",
+      "points": [
+        "leftindexCap0P1",
+        "leftindexCap0P2",
+        "leftindexCap1P2",
+        "leftindexCap1P1"
+      ]
+    },
+    "leftindexCap1Skin2376": {
+      "type": "quad",
+      "flesh": "leftindexCap1",
+      "points": [
+        "leftindexCap0P2",
+        "leftindexCap0P3",
+        "leftindexCap1P3",
+        "leftindexCap1P2"
+      ]
+    },
+    "leftindexCap1Skin3047": {
+      "type": "quad",
+      "flesh": "leftindexCap1",
+      "points": [
+        "leftindexCap0P3",
+        "leftindexCap0P0",
+        "leftindexCap1P0",
+        "leftindexCap1P3"
+      ]
+    },
+    "leftindexCap2": {
+      "type": "softHex",
+      "points": [
+        "leftindexCap1P0",
+        "leftindexCap1P1",
+        "leftindexCap1P2",
+        "leftindexCap1P3",
+        "leftindexCap2P0",
+        "leftindexCap2P1",
+        "leftindexCap2P2",
+        "leftindexCap2P3"
+      ],
+      "bone": "leftindexBone3",
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8,
+        "strainLimit": 0.25
+      },
+      "under": "leftindexCap1"
+    },
+    "leftindexCap2Skin0154": {
+      "type": "quad",
+      "flesh": "leftindexCap2",
+      "points": [
+        "leftindexCap1P0",
+        "leftindexCap1P1",
+        "leftindexCap2P1",
+        "leftindexCap2P0"
+      ]
+    },
+    "leftindexCap2Skin1265": {
+      "type": "quad",
+      "flesh": "leftindexCap2",
+      "points": [
+        "leftindexCap1P1",
+        "leftindexCap1P2",
+        "leftindexCap2P2",
+        "leftindexCap2P1"
+      ]
+    },
+    "leftindexCap2Skin2376": {
+      "type": "quad",
+      "flesh": "leftindexCap2",
+      "points": [
+        "leftindexCap1P2",
+        "leftindexCap1P3",
+        "leftindexCap2P3",
+        "leftindexCap2P2"
+      ]
+    },
+    "leftindexCap2Skin3047": {
+      "type": "quad",
+      "flesh": "leftindexCap2",
+      "points": [
+        "leftindexCap1P3",
+        "leftindexCap1P0",
+        "leftindexCap2P0",
+        "leftindexCap2P3"
+      ]
+    },
+    "leftindexCap2Skin4567": {
+      "type": "quad",
+      "flesh": "leftindexCap2",
+      "points": [
+        "leftindexCap2P0",
+        "leftindexCap2P1",
+        "leftindexCap2P2",
+        "leftindexCap2P3"
+      ]
+    },
+    "left": {
+      "type": "slider",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "origin": [
+        -17.0,
+        -2.5,
+        -8.0
+      ],
+      "points": [
+        "leftindexBone30"
+      ]
+    },
+    "rightindexBone3": {
+      "type": "rigidHex",
+      "points": [
+        "rightindexBone30",
+        "rightindexBone31",
+        "rightindexBone32",
+        "rightindexBone22",
+        "rightindexBone34",
+        "rightindexBone35",
+        "rightindexBone36",
+        "rightindexBone26"
+      ],
+      "density": 1800
+    },
+    "rightindexCap0": {
+      "type": "softHex",
+      "points": [
+        "rightindexBone31",
+        "rightindexBone32",
+        "rightindexBone36",
+        "rightindexBone35",
+        "rightindexCap0P0",
+        "rightindexCap0P1",
+        "rightindexCap0P2",
+        "rightindexCap0P3"
+      ],
+      "bone": "rightindexBone3",
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8,
+        "strainLimit": 0.25
+      }
+    },
+    "rightindexCap0Skin0154": {
+      "type": "quad",
+      "flesh": "rightindexCap0",
+      "points": [
+        "rightindexBone31",
+        "rightindexBone32",
+        "rightindexCap0P1",
+        "rightindexCap0P0"
+      ]
+    },
+    "rightindexCap0Skin1265": {
+      "type": "quad",
+      "flesh": "rightindexCap0",
+      "points": [
+        "rightindexBone32",
+        "rightindexBone36",
+        "rightindexCap0P2",
+        "rightindexCap0P1"
+      ]
+    },
+    "rightindexCap0Skin2376": {
+      "type": "quad",
+      "flesh": "rightindexCap0",
+      "points": [
+        "rightindexBone36",
+        "rightindexBone35",
+        "rightindexCap0P3",
+        "rightindexCap0P2"
+      ]
+    },
+    "rightindexCap0Skin3047": {
+      "type": "quad",
+      "flesh": "rightindexCap0",
+      "points": [
+        "rightindexBone35",
+        "rightindexBone31",
+        "rightindexCap0P0",
+        "rightindexCap0P3"
+      ]
+    },
+    "rightindexCap1": {
+      "type": "softHex",
+      "points": [
+        "rightindexCap0P0",
+        "rightindexCap0P1",
+        "rightindexCap0P2",
+        "rightindexCap0P3",
+        "rightindexCap1P0",
+        "rightindexCap1P1",
+        "rightindexCap1P2",
+        "rightindexCap1P3"
+      ],
+      "bone": "rightindexBone3",
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8,
+        "strainLimit": 0.25
+      },
+      "under": "rightindexCap0"
+    },
+    "rightindexCap1Skin0154": {
+      "type": "quad",
+      "flesh": "rightindexCap1",
+      "points": [
+        "rightindexCap0P0",
+        "rightindexCap0P1",
+        "rightindexCap1P1",
+        "rightindexCap1P0"
+      ]
+    },
+    "rightindexCap1Skin1265": {
+      "type": "quad",
+      "flesh": "rightindexCap1",
+      "points": [
+        "rightindexCap0P1",
+        "rightindexCap0P2",
+        "rightindexCap1P2",
+        "rightindexCap1P1"
+      ]
+    },
+    "rightindexCap1Skin2376": {
+      "type": "quad",
+      "flesh": "rightindexCap1",
+      "points": [
+        "rightindexCap0P2",
+        "rightindexCap0P3",
+        "rightindexCap1P3",
+        "rightindexCap1P2"
+      ]
+    },
+    "rightindexCap1Skin3047": {
+      "type": "quad",
+      "flesh": "rightindexCap1",
+      "points": [
+        "rightindexCap0P3",
+        "rightindexCap0P0",
+        "rightindexCap1P0",
+        "rightindexCap1P3"
+      ]
+    },
+    "rightindexCap2": {
+      "type": "softHex",
+      "points": [
+        "rightindexCap1P0",
+        "rightindexCap1P1",
+        "rightindexCap1P2",
+        "rightindexCap1P3",
+        "rightindexCap2P0",
+        "rightindexCap2P1",
+        "rightindexCap2P2",
+        "rightindexCap2P3"
+      ],
+      "bone": "rightindexBone3",
+      "density": 1050,
+      "material": {
+        "frequencyHz": 18,
+        "dampingRatio": 0.8,
+        "strainLimit": 0.25
+      },
+      "under": "rightindexCap1"
+    },
+    "rightindexCap2Skin0154": {
+      "type": "quad",
+      "flesh": "rightindexCap2",
+      "points": [
+        "rightindexCap1P0",
+        "rightindexCap1P1",
+        "rightindexCap2P1",
+        "rightindexCap2P0"
+      ]
+    },
+    "rightindexCap2Skin1265": {
+      "type": "quad",
+      "flesh": "rightindexCap2",
+      "points": [
+        "rightindexCap1P1",
+        "rightindexCap1P2",
+        "rightindexCap2P2",
+        "rightindexCap2P1"
+      ]
+    },
+    "rightindexCap2Skin2376": {
+      "type": "quad",
+      "flesh": "rightindexCap2",
+      "points": [
+        "rightindexCap1P2",
+        "rightindexCap1P3",
+        "rightindexCap2P3",
+        "rightindexCap2P2"
+      ]
+    },
+    "rightindexCap2Skin3047": {
+      "type": "quad",
+      "flesh": "rightindexCap2",
+      "points": [
+        "rightindexCap1P3",
+        "rightindexCap1P0",
+        "rightindexCap2P0",
+        "rightindexCap2P3"
+      ]
+    },
+    "rightindexCap2Skin4567": {
+      "type": "quad",
+      "flesh": "rightindexCap2",
+      "points": [
+        "rightindexCap2P0",
+        "rightindexCap2P1",
+        "rightindexCap2P2",
+        "rightindexCap2P3"
+      ]
+    },
+    "right": {
+      "type": "slider",
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "origin": [
+        17.0,
+        2.5,
+        -8.0
+      ],
+      "points": [
+        "rightindexBone30"
+      ]
+    }
+  },
+  "rig": {
+    "leftindexBone3": {
+      "parent": null,
+      "joint": "left"
+    },
+    "rightindexBone3": {
+      "parent": null,
+      "joint": "right"
+    }
+  }
+}

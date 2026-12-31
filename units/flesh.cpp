@@ -1,3 +1,4 @@
+#include "gap.h"
 #include "units.h"
 #include <QQuaternion>
 #include <algorithm>
@@ -639,6 +640,8 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     }
   }
   A fleshHits;
+  // Track solver correction requests separately from first-pass contacts.
+  std::map<std::pair<S,S>, O> corrections;
   int contacts = 0;
   const int iterations = pools.size() == bodies.size() ? 120 : 600;
   for (int i = 0; i <= iterations; ++i) {
@@ -694,6 +697,13 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
           fleshHits.append(O{{"a", a->id}, {"b", b->id}, {"depthMM", c.depth}});
       }
       if (i < iterations) {
+        if (state && (b->cell->kind == Kind::SoftHex || b->cell->kind == Kind::SoftTet)) {
+          auto &hit = corrections[{a->id, b->id}];
+          if (hit.isEmpty())
+            hit = O{{"a", a->id}, {"b", b->id}, {"firstPass", i + 1}};
+          hit["passes"] = hit.value("passes").toInt() + 1;
+          hit["peakDepthMM"] = std::max(double(c.depth), hit.value("peakDepthMM").toDouble());
+        }
         separate(*a, *b, c,
                  state && state->collectReactions &&
                          (b->cell->kind == Kind::RigidHex || b->cell->kind == Kind::RigidTet)
@@ -832,6 +842,12 @@ O Model::deform(const O &controls, Motion *state, double dt, double omega,
     result["skinAreas"] = skinAreas;
   result["boneContacts"] = boneHits;
   result["fleshContacts"] = fleshHits;
+  if (state) {
+    A applied;
+    for (const auto &entry : corrections)
+      applied.append(entry.second);
+    result["fleshCorrections"] = applied;
+  }
   result["initialContacts"] = contacts;
   if (initial) {
     // Keep the uncompressed attachment goals distinct from solved positions.
@@ -854,6 +870,17 @@ O Model::step(Motion &state, const O &req) const {
       fail("invalid " + key);
     return v;
   };
+  auto pair = req.value("gapPair").toArray();
+  if (req.contains("gapPair")) {
+    if (pair.size()!=2 || pair[0]==pair[1])
+      fail("gapPair expects two distinct flesh IDs");
+    for (auto id : pair) {
+      auto it = cells.find(id.toString());
+      if (!id.isString() || it==cells.end() ||
+          (it->second.kind!=Kind::SoftHex && it->second.kind!=Kind::SoftTet))
+        fail("gapPair expects flesh IDs");
+    }
+  }
   double tolerance = number("contactToleranceMM", 0, 0, 1e-4);
   double dt = number("dt", -1, 0.0001, 0.1);
   double hz = number("frequencyHz", 6, 0.1, 60),
@@ -905,7 +932,7 @@ O Model::step(Motion &state, const O &req) const {
     trial.reactions.clear();
     O result;
     int contacts = 0, boneSteps = 0;
-    A fleshEvents;
+    A fleshEvents, correctionEvents, gaps;
     double worst = 0;
     bool retry = false;
     for (int i = 1; i <= count; ++i) {
@@ -934,15 +961,26 @@ O Model::step(Motion &state, const O &req) const {
         retry = true;
         break;
       }
+      if (!pair.isEmpty()) {
+        auto world = result.value("points").toObject();
+        auto a = gap::hull(cells.at(pair[0].toString()),world);
+        auto b = gap::hull(cells.at(pair[1].toString()),world);
+        gaps.append(O{{"substep",i},{"endOffsetSeconds",dt*i/count},
+                      {"stepSeconds",dt/count},{"gapMM",gap::distance(a,b)}});
+      }
       boneSteps += !result["boneContacts"].toArray().isEmpty();
       contacts += result["initialContacts"].toInt() > 0;
-      for (auto hit : result.value("fleshContacts").toArray()) {
-        O event = hit.toObject();
-        event["substep"] = i;
-        event["stepSeconds"] = dt / count;
-        event["endOffsetSeconds"] = dt * i / count;
-        fleshEvents.append(event);
-      }
+      auto appendEvents = [&](const QJsonArray &source, QJsonArray &events) {
+        for (auto hit : source) {
+          O event = hit.toObject();
+          event["substep"] = i;
+          event["stepSeconds"] = dt / count;
+          event["endOffsetSeconds"] = dt * i / count;
+          events.append(event);
+        }
+      };
+      appendEvents(result.value("fleshContacts").toArray(), fleshEvents);
+      appendEvents(result.value("fleshCorrections").toArray(), correctionEvents);
       worst = std::max(worst, result["penetrationMM"].toDouble());
     }
     if (retry)
@@ -956,6 +994,11 @@ O Model::step(Motion &state, const O &req) const {
     result["boneContactSteps"] = boneSteps;
     result["contactSteps"] = contacts;
     result["fleshEvents"] = fleshEvents;
+    result["correctionEvents"] = correctionEvents;
+    if (!pair.isEmpty()) {
+      result["gapPair"] = pair;
+      result["gapSamples"] = gaps;
+    }
     result["peakResidualMM"] = worst;
     result.remove("travelMM");
     return result;

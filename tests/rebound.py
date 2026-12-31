@@ -34,3 +34,18 @@ assert all(not r["ok"] for r in attempt[1:5])
 assert attempt[5] == rows[1] and attempt[-1] == rows[0]
 fast = run([dict(first,dt=0.001,controls={"slide":{"mm":-9}})])[0]
 assert fast["result"]["substeps"] >= 5
+
+# End-of-substep distances must be observational, including failed requests.
+pair = ['lower','upper']
+probed = run([dict(first,gapPair=p) for p in
+              (['lower','lower'],['lower','missing'],[],['lower'],None)] +
+             [dict(s,gapPair=pair) for s in steps[:6]])
+assert all(not r['ok'] for r in probed[:5])
+for frame,row in zip(frames,probed[5:]):
+    result = row['result']
+    assert result.pop('gapPair')==pair
+    samples = result.pop('gapSamples')
+    assert result==frame
+    assert [s['substep'] for s in samples]==list(range(1,frame['substeps']+1))
+    assert abs(samples[-1]['endOffsetSeconds']-first['dt'])<1e-9
+    assert min(s['gapMM'] for s in samples)>=-1e-4

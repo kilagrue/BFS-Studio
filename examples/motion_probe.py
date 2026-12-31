@@ -103,6 +103,23 @@ def sample_group(r, names):
                 strainExcess=max(cells[k].get('strainExcess', 0) for k in names))
 
 
+def read_gaps(result, duration):
+    pair, samples = result['gapPair'], result['gapSamples']
+    if (len(pair)!=2 or pair[0]==pair[1] or any(k not in result['flesh'] for k in pair)
+            or not samples or len(samples)!=result['substeps']):
+        raise ValueError('invalid gap pair or sample count')
+    previous = 0
+    for i,sample in enumerate(samples,1):
+        end,dt = sample['endOffsetSeconds'],sample['stepSeconds']
+        if (sample['substep']!=i or not math.isfinite(sample['gapMM']) or not dt>0
+                or not math.isclose(previous+dt,end,abs_tol=1e-9)):
+            raise ValueError('invalid gap sample')
+        previous = end
+    if not math.isclose(previous,duration,abs_tol=1e-9):
+        raise ValueError('incomplete gap timeline')
+    return dict(gapPair=pair,gapSamples=samples)
+
+
 def analyze(rows, groups):
     rows = iter(rows)
     load = next(rows)
@@ -111,7 +128,8 @@ def analyze(rows, groups):
     if not groups or any(not names for names in groups.values()):
         raise ValueError('empty probe group')
     frames = []
-    intervals = {}
+    intervals, corrections = {}, {}
+    has_corrections = None
     prior = 0
     seeded = False
     for row in rows:
@@ -130,16 +148,37 @@ def analyze(rows, groups):
         if duration > (r['timeS']-prior)*1000+1e-6:
             raise ValueError(f'contact duration exceeds frame {i}')
         record_intervals(intervals,r['fleshEvents'],i,prior,r['timeS'],r['substeps'])
+        if has_corrections is None:
+            has_corrections = 'correctionEvents' in r
+        if has_corrections != ('correctionEvents' in r):
+            raise ValueError('incomplete correction trace')
+        if has_corrections:
+            events = r['correctionEvents']
+            keys = set()
+            for event in events:
+                key = (event['substep'],tuple(sorted((event['a'],event['b']))))
+                if (key in keys or event['firstPass']<1 or event['passes']<1
+                        or not 0 < event['peakDepthMM'] < math.inf):
+                    raise ValueError('invalid correction record')
+                keys.add(key)
+            record_intervals(corrections,events,i,prior,r['timeS'],r['substeps'])
+        gap = read_gaps(r,r['timeS']-prior) if 'gapSamples' in r else {}
+        if 'gapPair' in r and not gap:
+            raise ValueError('missing gap samples')
         prior = r['timeS']
         frames.append(dict(frame=i, timeS=prior, converged=r['converged'],
             substeps=r['substeps'], residualMM=r['peakResidualMM'],
             contactMS=duration, contacts=pairs, boneSteps=r['boneContactSteps'],
             rigidEvents=r.get('rigidEvents', []),
             groups={key:sample_group(r, names) for key,names in groups.items()}))
+        frames[-1].update(gap)
+        if has_corrections:
+            frames[-1]['corrections'] = events
+            frames[-1]['correctionMS'] = contacts(events)[0]
     if not frames:
         raise ValueError('no motion frames')
     runs = contact_runs(intervals)
-    return dict(format='BFS-MotionProbe/1', frames=frames, contactRuns=runs,
+    report = dict(format='BFS-MotionProbe/1', frames=frames, contactRuns=runs,
                 contactGaps=contact_gaps(runs),
                 longestPairContactMS=max((r['durationMS'] for r in runs),default=0),
                 contactMS=sum(f['contactMS'] for f in frames),
@@ -147,6 +186,11 @@ def analyze(rows, groups):
                 failedFrames=[f['frame'] for f in frames if not f['converged']],
                 peakStrainFrames={g:max(frames,key=lambda f:abs(f['groups'][g]['strain']))['frame']
                                   for g in groups})
+
+    if has_corrections:
+        report['correctionRuns'] = contact_runs(corrections)
+        report['correctionGaps'] = contact_gaps(report['correctionRuns'])
+    return report
 
 
 if __name__=='__main__':

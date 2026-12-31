@@ -103,6 +103,47 @@ S filename(O req) {
     error("Use a local .bfsu filename");
   return name;
 }
+// Generate a proposal only. A normal revision-checked patch commits it.
+O skinPlan(const Model &model, int revision) {
+  auto key = [](QStringList ids) {
+    std::sort(ids.begin(), ids.end());
+    return ids;
+  };
+  std::map<QStringList, int> incidence;
+  std::set<QStringList> covered;
+  for (const auto &[id, c] : model.cells) {
+    if (c.kind == Kind::Triangle || c.kind == Kind::Quad)
+      covered.insert(key(c.points));
+    if (c.kind == Kind::RigidHex || c.kind == Kind::RigidTet ||
+        c.kind == Kind::SoftHex || c.kind == Kind::SoftTet)
+      for (auto face : boundary(c.points))
+        ++incidence[key(face)];
+  }
+  O add;
+  int serial = 0;
+  for (const auto &[id, c] : model.cells) {
+    if (c.kind != Kind::SoftHex && c.kind != Kind::SoftTet)
+      continue;
+    for (auto face : boundary(c.points)) {
+      auto f = key(face);
+      if (incidence.at(f) != 1 || covered.count(f))
+        continue;
+      S name;
+      do {
+        name = "autoSkin" + S::number(++serial);
+      } while (model.cells.count(name) || model.points.count(name));
+      add[name] = O{{"type", face.size() == 3 ? "triangle" : "quad"},
+                    {"flesh", id},
+                    {"points", A::fromStringList(face)}};
+    }
+  }
+  O result{{"covered", int(covered.size())}, {"missing", int(add.size())}};
+  if (!add.isEmpty())
+    result["patch"] = O{{"op", "patch"},
+                        {"revision", revision},
+                        {"changes", O{{"units", add}}}};
+  return result;
+}
 struct Session {
   Model current = Model::compile(
       {{"format", "BFS-Units/1"}, {"points", O{}}, {"units", O{}}});
@@ -135,6 +176,8 @@ struct Session {
                               req.value("activation").toObject());
       return current.pose(req["controls"].toObject());
     }
+    if (op == "skinPlan")
+      return skinPlan(current, revision);
     if (op == "skinTopology")
       return skinTopology(current, req);
     if (op == "attachments")

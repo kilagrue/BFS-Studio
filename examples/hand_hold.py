@@ -14,6 +14,9 @@ pair = {'indexSide','thumbPad3'}
 
 def pinch_diagnostics(report):
     # A change of contacting cell can leave the two digits in contact.
+    if 'correctionRuns' in report:
+        report['pinchCorrections'] = continuity(
+            r for r in report['correctionRuns'] if set(r['cells'])==pair)
     runs = report['contactRuns']
     report['pinchContinuity'] = continuity(r for r in runs if set(r['cells'])==pair)
     report['digitContinuity'] = continuity(
@@ -80,7 +83,17 @@ def coupled_command(nominal,correction):
     return cmd
 
 
-def simulate(binary,folder,feedback,tendon=False,coupled=False,model_file='rounded.bfsu'):
+def track_hold(correction,measured,touch,nominal,next_nominal):
+    """Maintain closure during hold under a changing nominal drive."""
+    error = 1.45*(.105-measured) if touch else .16
+    delta = nominal-next_nominal+error
+    return max(-.35,min(.95,correction+max(-.17,min(.17,delta))))
+
+
+def simulate(binary,folder,feedback,tendon=False,coupled=False,model_file='rounded.bfsu',linear=False,tracking=False):
+    previous = {}
+    if linear and not coupled:
+        raise ValueError('linear mode requires coupled tendons')
     tendon = tendon or coupled
     folder.mkdir(parents=True,exist_ok=True)
     log,rows = [],[]
@@ -108,6 +121,12 @@ def simulate(binary,folder,feedback,tendon=False,coupled=False,model_file='round
             c,nominal = drive(j,correction)
             if tendon:
                 cmd = (coupled_command if coupled else tendon_command)(nominal,correction)
+                if linear:
+                    cmd['gapPair'] = sorted(pair)
+                    for key,path in cmd['tendons'].items():
+                        if key in previous:
+                            path['startPullMM'] = previous[key]
+                        previous[key] = path['pullMM']
                 row = send(cmd)
             else:
                 if send(dict(op='rigidContacts',controls=c),False)['result']['contacts']:
@@ -127,13 +146,19 @@ def simulate(binary,folder,feedback,tendon=False,coupled=False,model_file='round
                                tensionN=chain['lastStepTendons']['axisB']['tensionN'],
                                actualDeg=chain['controls']['thumb1']['degB'])
             if coupled:
+                if linear:
+                    log[-1]['pullSamplesMM'] = (chain['pullSamplesMM']['axisB'] if j else
+                                                [previous['axisB']]*chain['jointSteps'])
                 flex = chain['lastStepTendons']['indexFlexor']
                 log[-1].update(indexDeg=[chain['controls'][k]['deg'] for k in ('index1','index2','index3')],
                                indexPullMM=cmd['tendons']['indexFlexor']['pullMM'],
                                indexTensionN=flex['tensionN'],indexTorqueNm=flex['torqueNm'])
             print(j+1,round(nominal,3),round(correction,3),round(measured,4),round(ms,3),flush=True)
             if feedback and 6<=j<21:
-                correction = adjust(correction,measured,bool(steps))
+                if tracking:
+                    correction = track_hold(correction,measured,bool(steps),nominal,drive(j+1,0)[1])
+                else:
+                    correction = adjust(correction,measured,bool(steps))
             elif tendon and feedback and j>=22 and steps:
                 limit = .12 if coupled else .35
                 correction = max(-.35,correction-min(limit,4*max(0,measured)))
@@ -142,6 +167,9 @@ def simulate(binary,folder,feedback,tendon=False,coupled=False,model_file='round
         process.stdin.close()
     report = analyze(rows,json.loads((root/'rounded.probes.json').read_text()))
     pinch_diagnostics(report)
+    if linear:
+        report['holdController'] = 'tracking' if tracking else 'legacy'
+        report.update(pullMode='linear', feedbackMode='closed' if feedback else 'open')
     report["compressionBaselineMM"] = baseline
     for frame,entry in zip(report['frames'],log):
         frame.update(entry)
@@ -154,8 +182,15 @@ def simulate(binary,folder,feedback,tendon=False,coupled=False,model_file='round
 if __name__=='__main__':
     if sys.argv[3] not in ('open','closed'):
         raise ValueError('expected open or closed')
-    if sys.argv[4:] not in ([],['--tendon'],['--coupled'],['--gusset']):
-        raise ValueError('expected --tendon, --coupled or --gusset')
-    simulate(sys.argv[1],Path(sys.argv[2])/sys.argv[3],sys.argv[3]=='closed',tendon=sys.argv[4:]==['--tendon'],
-             coupled=sys.argv[4:] in (['--coupled'],['--gusset']),
-             model_file='gusset.bfsu' if sys.argv[4:]==['--gusset'] else 'rounded.bfsu')
+    mode = sys.argv[4:]
+    if mode not in ([],['--tendon'],['--coupled'],['--gusset'],['--linear'],['--tracking']):
+        raise ValueError('invalid hand drive mode')
+    tracking = mode==['--tracking']
+    if tracking and sys.argv[3]!='closed':
+        raise ValueError('tracking requires closed feedback')
+    linear = tracking or mode==['--linear']
+    gusset = linear or mode==['--gusset']
+    simulate(sys.argv[1],Path(sys.argv[2])/sys.argv[3],sys.argv[3]=='closed',
+             tendon=mode==['--tendon'],coupled=gusset or mode==['--coupled'],
+             model_file='gusset.bfsu' if gusset else 'rounded.bfsu',
+             linear=linear,tracking=tracking)

@@ -96,3 +96,24 @@ assert report['pinchContinuity']['gapMS']==1
 assert report['digitContinuity']['gapMS']==0
 assert report['digitContinuity']['longestMS']==5
 assert continuity([a,dict(b,firstFrame=1,lastFrame=1)])['gapMS']==1
+
+# Two projection passes in one substep are not two intervals of contact.
+from copy import deepcopy
+demo = deepcopy(list(map(json.loads,raw.splitlines()))[:2])
+r = demo[1]['result']
+dt = r['timeS']/r['substeps']
+event = dict(a='indexSide',b='thumbPad3',firstPass=3,passes=2,
+             substep=1,stepSeconds=dt,endOffsetSeconds=dt,peakDepthMM=.02)
+r['correctionEvents'] = [event]
+trace = analyze(demo,{'pads':['lower','upper']})
+assert trace['contactMS']==0 and math.isclose(trace['frames'][0]['correctionMS'],dt*1000)
+assert len(trace['correctionRuns'])==1
+r['correctionEvents'].append(dict(event,a=event['b'],b=event['a']))
+try:
+    analyze(demo,{'pads':['lower','upper']})
+except ValueError as exc:
+    assert 'correction' in str(exc)
+else:
+    raise AssertionError('duplicate pair correction accepted')
+del r['correctionEvents']
+assert 'correctionRuns' not in analyze(demo,{'pads':['lower','upper']})

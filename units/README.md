@@ -15,6 +15,7 @@ cd examples
 
 | op | 参数 | 行为 |
 |---|---|---|
+| skinPlan | 无 | 只读检查未贴皮的肉外表面，返回可提交的 patch |
 | catalog | 无 | 返回类型、所属系、连接点数、参数及质量归属 |
 | create | revision、model | 校验整个文档后替换当前模型 |
 | patch | revision、changes | points、units 和 rig 按 ID 整条替换或新增，null 删除，整批校验后提交 |
@@ -49,7 +50,7 @@ cd examples
 
 ## 边界
 
-当前完成数据建模、几何检查及质量统计。已支持树形骨链正向运动学。尚未接入关节限位、闭环求解、柔性体元动态模拟、毛壳碰撞和四系出图。Origin 03 保留独立的模型与渲染路径。
+首版历史状态（后续能力见下文各版本）。当时完成数据建模、几何检查及质量统计。已支持树形骨链正向运动学。尚未接入关节限位、闭环求解、柔性体元动态模拟、毛壳碰撞和四系出图。Origin 03 保留独立的模型与渲染路径。
 
 ## 骨链正向运动学
 
@@ -726,3 +727,80 @@ python3 -B tests/coupled_hold.py build/bfs-units hold48 --gusset
 python3 -B tests/gusset.py build/bfs-units hold48/open/results.jsonl
 python3 -B tests/gusset.py build/bfs-units hold48/closed/results.jsonl
 ```
+
+### V51 逐子步分离请求
+
+step 和 driveChain 新增 correctionEvents。原有 fleshEvents 保留首轮检测及阈值规则，反馈控制仍使用该通道。新通道记录每个已接受子步内、所有迭代中超过接触容差并调用肉间分离求解的单元对。同一子步同一对仅记录一次。firstPass 从 1 开始，passes 是触发分离的轮数，peakDepthMM 为这些轮次中最大的求解前重叠深度。子步号从 1 开始，endOffsetSeconds 相对于当前帧起点。fleshCorrections 仅表示末子步。重试废弃的子步不会记入输出。
+
+motion_probe.py 新增 correctionRuns、correctionGaps、每帧 corrections 与 correctionMS。旧数据缺少该通道时不生成这些字段。hand_hold.py 的 pinchCorrections 汇总指定肉单元对的分离请求。时长按触发请求的子步计算，不能等同于实测接触时间。无请求可能是间隙、恰好贴合或重叠低于阈值。分离请求也不能证明顶点实际位移。该记录不能直接推算接触力。
+
+可重放已有反馈组并复用通过一致性检查的旧帧。audit_replay.py 要求 Python 3.10+，比较新旧求解结果中除两个新增字段外的全部字段，发现差异即停止。以下假设原始记录在 hold50/closed，图片和固定驱动参考组与之配套。
+
+```sh
+(cd examples && ../build/bfs-units < ../hold50/closed/commands.jsonl) > replay51.jsonl
+python3 -B examples/audit_replay.py hold50/closed < replay51.jsonl > probe51.json
+python3 -B examples/rounded_view.py hold50/frames probe51.json Hand51.html hold50/open/probe.json replay51.jsonl
+```
+
+### V52 子步末肉单元有符号间距
+
+在 step 或 driveChain 请求中加入 `"gapPair":["indexSide","thumbPad3"]`。指定两个不同的柔性四面体或六面体 ID。返回 gapPair 和 gapSamples。每个已接受的子步只有一个末端样本，其中 substep 从 1 开始，stepSeconds 和 endOffsetSeconds 单位为秒，后者从帧起点计。gapMM 正值为两凸包的欧氏间距，负值绝对值为分离所需的最小平移长度，零为贴合。
+
+计算使用双精度投影，枚举面法线、边对叉积及点边和点点方向。输入仍来自单精度求解坐标。接近数值精度和接触容差时，应结合量级解释。间距只针对所选肉单元的凸包，不能代表整根手指、皮面或整个子步内的连续状态。探针不施加力，不改变碰撞阈值。
+
+使用已有侧捏记录重新求解，核对旧版物理输出，再生成带子步选择器的回放。要求 Python 3.10+。hold50 目录结构参见 V51。切换帧后默认显示首个子步，柱图按当前帧缩放。
+
+```sh
+python3 -B examples/gap_replay.py build/bfs-units hold50/closed indexSide thumbPad3 > probe52.json
+python3 -B examples/rounded_view.py hold50/frames probe52.json Hand52.html hold50/open/probe.json hold50/closed/results.jsonl
+```
+
+### V53 帧内肌腱牵引插值
+
+driveChain 的每条 tendon 可选填 startPullMM（范围与 pullMM 相同，0 至 10000 毫米）。若提供，关节步 k 使用 startPullMM + (pullMM - startPullMM) × k / jointSteps，k 从 1 开始，末步到达目标。chain.pullSamplesMM 按肌腱名列出实际输入。未指定时沿用原来整帧恒定的目标。采样随关节时钟推进，肉求解重试不会重复推进牵引。该输入只影响肌腱张力和力矩，肉和皮的约束保持不变。
+
+ramp_pulls.py 以同名肌腱的上一帧目标为起点，保留显式起点。首次出现或动作重置后第一帧保持原指令。以下示例使用 V52 的侧捏重放输入（每条 driveChain 带 gapPair 选择 indexSide、thumbPad3）以及配套的 probe52.json。两组沿用已记录的补偿量，比较同一组帧末目标的两种驱动方式。未重新运行外层反馈控制器。两组自适应子步数可不同，按时间比较。命令示例假设当前目录为工程根目录。
+
+```sh
+mkdir -p ramp53
+python3 -B examples/ramp_pulls.py < commands52.jsonl > ramp53/commands.jsonl
+(cd examples && ../build/bfs-units < ../ramp53/commands.jsonl) > ramp53/results.jsonl
+python3 -B examples/ramp_report.py ramp53 probe52.json > ramp53/probe.json
+node examples/finger_shell.cjs ramp53/frames examples/gusset.bfsu examples/dorsal.skin.json < ramp53/results.jsonl
+python3 -B examples/rounded_view.py ramp53/frames ramp53/probe.json Hand53.html probe52.json ramp53/results.jsonl
+```
+
+### V54 连续牵引下的逐帧反馈
+
+hand_hold.py 的 --linear 用连续肌腱牵引重新运行原控制器。--tracking 只适用于 closed，在保持阶段用当前与下一帧名义角之差抵消计划扰动，再按本帧压缩误差调整下一帧目标。只读取预先给定的动作曲线和已经完成的测量，不读取未来的求解结果。目标压缩量为相对于起始姿态的 0.105 毫米。控制增益为试验值 1.45 度/毫米，每帧最多改变 0.17 度补偿，总补偿限于 −0.35 至 0.95 度。没有检测到接触时使用 0.16 度的恢复量。每条肌腱以上一帧的末端牵引量为下一帧的起点。保持结束后沿用原释放策略。
+
+该控制器只影响手部示例的骨骼驱动输入。模型的接触、体积和弹性求解沿用通用规则。名义角在此例中包含人为施加的已知扰动，未知外力和其他抓握类型需要独立验证。逐帧反馈在离线求解中执行，未测试交互帧率。
+
+以下命令在源代码根目录运行，ramp53/probe.json 为上一版录制补偿回放的报告。将 --tracking 换成 --linear 并改用另一输出目录可复现实验对照。feedback_compare.py 校验每帧补偿与实际测量的一致性，按第 7 至 21 帧统计压缩平均绝对误差，峰值压缩量则覆盖全序列。
+
+```sh
+python3 -B examples/hand_hold.py build/bfs-units hold54 closed --tracking
+python3 -B examples/feedback_compare.py hold54/closed ramp53/probe.json
+python3 -B tests/gusset.py build/bfs-units hold54/closed/results.jsonl
+node examples/finger_shell.cjs hold54/frames examples/gusset.bfsu examples/dorsal.skin.json < hold54/closed/results.jsonl
+python3 -B examples/rounded_view.py hold54/frames hold54/closed/probe.json Hand54.html ramp53/probe.json hold54/closed/results.jsonl
+```
+
+### V55 通用皮面与渲染
+
+向已载入模型的 bfs-units 发送 `{"op":"skinPlan"}`。covered 为已贴皮面数，missing 为建议新增数。若有缺面，可检查 result.patch.changes.units 后将整个 result.patch 作为下一条指令提交。旧 revision 会被拒绝。接口按完整面点 ID 统计骨与肉体元的共同边界，排除内面，保留现有皮面。几何上靠近或重合但 ID 不同的面不会自动焊接。覆盖率不代表水密性。
+
+在工程根目录执行（Node.js 22.2+）。cover.py 只创建新文件。输入模型应经过四系编译器校验。先用四系样例出图，再用受压回弹序列检查相机。
+
+```sh
+python3 -B examples/cover.py build/bfs-units examples/four.bfsu covered.bfsu
+node units/render.cjs covered.bfsu still examples/oblique.json
+python3 -B examples/cover.py build/bfs-units examples/press.bfsu covered-press.bfsu
+(cd examples && ../build/bfs-units < rebound.jsonl) > rebound-results.jsonl
+node units/render.cjs covered-press.bfsu sequence examples/oblique.json rebound-results.jsonl
+node tests/render.cjs
+```
+
+参数依次为模型、输出目录、可选配置、可选求解结果 JSONL。请使用新目录，已有同名 PNG 会覆盖。静态模式读取源点。序列使用同一模型的完整 points，跳过初始化，整段共用正交相机。可在原物理模型上仅添皮后复用旧轨迹。size 为正方形边长 32 至 2048，right、up 为观察平面方向，color 为皮面 RGB，level 为 0 至 2。默认 beauty 只渲染皮与毛壳外壁，debug 显示刚性与柔性体元及毛壳。使用自研深度光栅化和每像素四次采样。
+
+Catmull-Clark 细分仅在渲染副本上计算，开边和非双邻接边的顶点固定。细分会改变显示轮廓，不保证细分点位于物理平面上。壳沿折线构管，随根点平移，尚无毛发动力学。未支持 UV、指甲专用贴图、投影阴影、透视相机或自动补肉。无皮的骨面在正式视图中不可见。

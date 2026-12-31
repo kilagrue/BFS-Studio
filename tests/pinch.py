@@ -17,6 +17,20 @@ for i, frame in enumerate(frames,1):
     assert not r['rigidEvents'] and not r['boneContactSteps']
     assert min(p['minCornerJacobian'] for p in r['flesh'].values()) > .2
     events = r['fleshEvents']
+    if len(sys.argv)!=4 or 'correctionEvents' in r:
+        def key(e):
+            return (e['substep'],tuple(sorted((e['a'],e['b']))))
+        corrections = r['correctionEvents']
+        by_pair = {key(e):e for e in corrections}
+        assert len(by_pair)==len(corrections)
+        for e in corrections:
+            assert 1<=e['substep']<=r['substeps']
+            assert e['firstPass']>=1 and e['passes']>=1 and e['peakDepthMM']>0
+            assert 0<e['stepSeconds']<=e['endOffsetSeconds']<=1/60+1e-12
+        for e in events:
+            hit = by_pair[key(e)]
+            assert hit['firstPass']==1 and hit['peakDepthMM']>=e['depthMM']
+            assert hit['endOffsetSeconds']==e['endOffsetSeconds']
     steps = [e['substep'] for e in events]
     assert sorted(steps) == steps
     assert len(set(steps)) == r['contactSteps']

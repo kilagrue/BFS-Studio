@@ -16,6 +16,17 @@ if len(sys.argv)>4:
         if a['timeS']!=b['timeS'] or a['nominalDeg']!=b['nominalDeg']:
             raise ValueError('different input motion')
         a['referenceMS'] = b['pinchMS']
+        if data.get('pullMode')=='linear':
+            if data.get('feedbackMode')=='closed':
+                if other.get('pullMode')!='linear' or other.get('feedbackMode') or a['gapPair']!=b['gapPair']:
+                    raise ValueError('expected matching linear replay')
+                a['referencePull'] = b['pullMM']
+                a['referenceSamples'] = b['pullSamplesMM']
+                a['referenceCompression'] = b['compressionMM']
+                a['referenceCorrection'] = b['correctionDeg']
+            elif any(a[k]!=b[k] for k in ('pullMM','indexPullMM','gapPair')):
+                raise ValueError('different tendon targets or probe pair')
+            a['referenceGaps'] = b['gapSamples']
     if 'pinchContinuity' in other:
         data['referencePinch'] = other['pinchContinuity']
         data['referenceDigits'] = other['digitContinuity']
@@ -38,4 +49,11 @@ for view in ('back','palm'):
         f[view] = 'data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode()
 data['roll'] = json.loads(Path(__file__).with_name('dorsal.skin.json').read_text())['rollDeg']
 template = Path(__file__).with_name('rounded_view.html.in').read_text()
+if data.get('pullMode')=='linear':
+    if 'referencePinch' not in data:
+        raise ValueError('ramp comparison requires a reference')
+    if data.get('feedbackMode')=='closed':
+        template = template.replace('固定驱动','录制补偿').replace('反馈控制','逐帧反馈').replace('反馈组','逐帧反馈组')
+    else:
+        template = template.replace('固定驱动','阶跃牵引').replace('反馈控制','线性牵引').replace('反馈组','线性组')
 out.write_text(template.replace('/*DATA*/',json.dumps(data,separators=(',',':')).replace('<','\\u003c')))
